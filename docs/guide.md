@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.16
+# Abuse for Playdate · v0.17
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -163,7 +163,7 @@ The converter calls [launcher.py](../tools/launcher.py) to generate the
 ant poses. The wrapping paper reserves space for the system ribbon and bow.
 In Simulator, use **Playdate → Wrap Current Game**. Check card and list
 views, including selection and button-down artwork. The nine-frame card
-transition runs at 20 fps and ends on the opening background.
+transition runs at 20 fps and ends on a dim studio logo.
 List view uses a static loading screen.
 
 [opening.py](../tools/opening.py) extracts the four paragraphs of `plot_start`
@@ -171,7 +171,11 @@ from `english.lsp`, wraps them to 26 characters and renders a masked strip
 using `screen11_hires` from `fonts.spe`. The runtime moves it one pixel per
 frame over `gray_pict_hires` from `smoke.spe`. Five smoke poses advance every
 120 ms at 30 fps. The title uses both versions of the art in `title.spe`.
-The original logo sequence and intro audio are outside this build.
+The opening uses the standard `cdc_logo` from `title.spe`. Its 800 ms
+fade-in, 400 ms hold and 800 ms fade-out take 60 frames at 30 fps.
+Reduce Flashing replaces the fades with a static logo. Story replay skips
+the logo. The original intro music, logo sound and ambience are absent from
+the supplied game data.
 
 The first sector uses zero-based columns 14–80 and rows 85–114 from
 `level01.spe`. The lift occupies column 56. The shaft and lower passage
@@ -203,6 +207,7 @@ the corridor’s background density so the targets stay visible.
 | 0.14 | Ground ants jump onto low ledges in Service Lift and Relay Hall using the original dive pose. |
 | 0.15 | Custom wrapping paper, animated card and icon, pressed states and launch transition. |
 | 0.16 | Skippable story crawl, animated smoke and full-width title artwork. |
+| 0.17 | Original studio logo, timed fades and a static Reduce Flashing option. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

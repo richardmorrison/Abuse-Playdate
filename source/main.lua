@@ -123,19 +123,26 @@ local function reset()
     end
 end
 local intro
-local function showIntro()
+-- game.cpp uses 32 x 25 ms fades and a 400 ms hold for the developer logo.
+local fadeFrames,holdFrames=24,12
+local logoFrames=2*fadeFrames+holdFrames
+local function showIntro(withLogo)
     state="intro"
     intro={age=0,back=assert(g.image.new("intro")),story=assert(g.image.new("story")),
         smoke=assert(g.imagetable.new("smoke")),quiet=pd.getReduceFlashing()}
     local _,height=intro.story:getSize()
     intro.height=height
+    if withLogo then
+        intro.logo=assert(g.image.new("studio"))
+        intro.age=-logoFrames
+    end
 end
 local function showTitle()
     if not intro then selection=unlocked end
     intro=nil
     state="title"
 end
-showIntro()
+showIntro(true)
 local menu=pd.getSystemMenu()
 menu:addMenuItem("Restart sector",function() if state~="title" and state~="intro" then reset() end end)
 menu:addMenuItem("Sector select",showTitle)
@@ -681,6 +688,18 @@ local function introFrame()
         return
     end
     g.setDrawOffset(0,0)
+    if intro.age<0 then
+        g.clear(g.kColorBlack)
+        local elapsed=logoFrames+intro.age
+        local alpha=math.min(1,0.125+0.875*elapsed/fadeFrames,(-intro.age-1)/fadeFrames)
+        if intro.quiet or alpha>=1 then
+            intro.logo:draw(40,79)
+        elseif alpha>0 then
+            intro.logo:drawFaded(40,79,alpha,g.image.kDitherTypeBayer8x8)
+        end
+        intro.age=intro.age+1
+        return
+    end
     intro.back:draw(0,0)
     local frame=intro.quiet and 1 or 1+math.floor(intro.age*5/18)%5
     intro.smoke:getImage(frame):draw(38,17)

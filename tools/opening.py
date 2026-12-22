@@ -17,11 +17,14 @@ def build_opening(out, data, spe):
         return {key: raw for key, _, raw in spe('art/'+name)}
 
     # Keep the full figure, omitting the Macintosh subtitle.
-    art = picture(archive('title'), 'title_screen_hires', 'palette_hires')
+    titles = archive('title')
+    logo = picture(titles, 'cdc_logo')
+    logo.point(lambda v: min(255, max(0, (v-15)*4.4))).convert('1').save(out/'studio.png')
+    art = picture(titles, 'title_screen_hires', 'palette_hires')
     title = Image.new('L', (400, 200))
     figure = art.crop((0, 122, 378, 460)).resize((224, 200), Image.Resampling.LANCZOS)
     title.paste(figure.point(lambda v: min(255, (v/170)**0.74*255)), (174, 0))
-    logo = picture(archive('title'), 'title_screen').crop((85, 165, 231, 197))
+    logo = picture(titles, 'title_screen').crop((85, 165, 231, 197))
     logo = logo.resize((178, 40), Image.Resampling.LANCZOS)
     title.paste(logo.point(lambda v: min(255, v*1.25)), (10, 76))
     title.convert('1').save(out/'title.png')

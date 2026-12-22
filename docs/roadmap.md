@@ -12,6 +12,9 @@ essential to play, correctness or hardware performance.
 - Measure frame timing and memory on hardware, especially during explosions.
 - Compare movement, aiming, weapons and enemy behaviour with the original
   C++ and Lisp. Restore original timing, attacks and placement where possible.
+- Restore intro audio when the original files and redistribution permissions
+  are available. The [supplied data](../original/data/README.md) omits
+  `music/intro.hmi`, `sfx/logo09.wav` and `sfx/ambcave1.wav`.
 - Check the scripted route after each change. Retain the current map sections
   until the core gameplay runs well.
 

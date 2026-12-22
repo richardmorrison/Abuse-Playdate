@@ -9,7 +9,11 @@ with Image.open(source/'story.png') as story:
 
 lua.execute("""
 local noop=function() end
-local image={draw=noop,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
+fades={}
+local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
+ assert(x==40 and y==79 and alpha>0 and alpha<1 and pattern==8)
+ table.insert(fades,alpha)
+end,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
 local sizes={smoke=5,guns=48,actors=56,flies=10,warden=5,effects=23,lights=4}
 local function atlas(name)
@@ -20,7 +24,7 @@ local function atlas(name)
   return image
  end}
 end
-local g={pushContext=noop,popContext=noop,clear=noop,image={new=function() return image end},imagetable={new=atlas},
+local g={pushContext=noop,popContext=noop,clear=noop,image={kDitherTypeBayer8x8=8,new=function() return image end},imagetable={new=atlas},
  drawLine=noop,drawRect=noop,fillRect=noop,setColor=noop,drawText=noop,setImageDrawMode=noop,setDrawOffset=noop}
 playdate={setMenuImage=function(im) assert(im) end,datastore={read=function(key)
  if key=="controls" then return controls end
@@ -72,8 +76,20 @@ print("Effects and reduced flashing passed")
 lua.globals().quietMode=False
 # Relaunch with the previous run's persisted data.
 lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','')+"""
-assert(state=="intro" and selection==24)
+assert(state=="intro" and selection==24 and intro.age==-60)
 keys={}
+fades={}
+for i=1,60 do playdate.update() end
+assert(intro.age==0 and #fades==47 and fades[1]<fades[24] and fades[25]>fades[47])
+quietMode=true
+showIntro(true)
+fades={}
+for i=1,60 do playdate.update() end
+assert(#fades==0 and intro.age==0)
+quietMode=false
+showIntro()
+assert(intro.age==0)
+print("Studio logo timing, fades and reduced flashing passed")
 for i=1,240+storyHeight do playdate.update() end
 assert(state=="intro")
 playdate.update()
@@ -276,7 +292,10 @@ for item in ('launchImage', 'launchImage-list', 'wrapping-pattern'):
 assert len({launcher_frame(f'launchImages/{i}', (400, 240)) for i in range(1, 10)}) == 9
 print("Launcher artwork, animation sequences and wrapping paper passed")
 
-assert launcher_frame('launchImage', (400, 240)) == Image.open(source/'intro.png').tobytes()
+with Image.open(source/'studio.png') as logo, Image.open(launcher/'launchImage.png') as launch:
+    assert logo.size == (320, 82)
+    assert launch.crop((40,79,360,161)).getbbox()
+    assert launch.tobytes() == launcher_frame('launchImage-list', (400, 240))
 with Image.open(source/'title.png') as title:
     assert title.size == (400, 200)
 with Image.open(source/'smoke-table-24-126.png') as smoke:

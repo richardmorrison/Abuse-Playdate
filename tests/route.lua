@@ -5,6 +5,14 @@ for i=1,20 do advance() end
 keys={a=true}
 advance()
 assert(state=="title" and last==24)
+keys={u=true}
+advance()
+assert(state=="intro" and intro.age==0)
+keys={}
+for i=1,80 do advance() end
+keys={b=true}
+advance()
+assert(state=="title")
 pd.gameWillPause()
 keys={r=true}
 advance()

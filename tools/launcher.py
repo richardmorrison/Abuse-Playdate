@@ -83,7 +83,10 @@ def build_launcher(out, archive, actors):
 
     # Expand from the launcher's pressed-card rectangle to the opening scene.
     launch = Image.new('1', (400, 240))
-    launch.paste(Image.open(out/'intro.png'), (0, 0))
+    # Leave the plaque dim at launch so the runtime can finish fading it in.
+    studio = Image.open(out/'studio.png')
+    dim = studio.point(lambda v: 32 if v else 0, 'L').convert('1')
+    launch.paste(dim, (40, 79))
     save('launchImage', launch)
     save('launchImage-list', launch)
     # Split in the gap between the logo and the barrel. Both slide outwards.
