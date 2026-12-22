@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.4 · Three-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.5 · Three-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run, jump and fire in one direction while aiming independently with the crank.
 This project adapts part of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -11,6 +11,9 @@ monochrome screen. The full campaign is still outside the scope of this build.
 | 01 · Service lift | Explore two floors of the original first level, restore power and open the security gate. |
 | 02 · Relay Hall | Cross three raised decks while fighting ground enemies and diving flyers. |
 | 03 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+Version 0.5 adds dithered lights that follow the action, animated impacts,
+enemy death sequences and a staged explosion when the Warden falls.
 
 ## Quick start
 
@@ -40,7 +43,7 @@ and press **Down**.
    synthesized sound. The original C++ engine and Lisp scripts remain in the
    desktop project. The Playdate build runs independently of SDL.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise the three
-   sectors with scripted inputs. The v0.4 route also passed in Playdate
+   sectors with scripted inputs. The v0.5 route also passed in Playdate
    Simulator with SDK 3.1.2. Physical hardware performance is still unverified.
 
 See the [Playdate guide](docs/guide.md) for controls, packaging, asset

@@ -1,7 +1,7 @@
 # Playdate development
 
-Version 0.4 includes three sectors, two weapons, lift and gate interactions,
-session checkpoints and the Warden fight. See the [guide](guide.md) for the
+Version 0.5 includes three sectors, two weapons, lift and gate interactions,
+session checkpoints, dynamic lighting, animated enemy deaths and the Warden fight. See the [guide](guide.md) for the
 build and test process.
 
 ## Before a public release
@@ -13,4 +13,4 @@ build and test process.
 ## Possible follow-up work
 
 - Evaluate more original level sections and scripted interactions.
-- Prototype monochrome lighting and enemy death effects.
+- Profile overlapping lights and explosions on hardware.

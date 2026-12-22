@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.4
+# Abuse for Playdate · v0.5
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -98,13 +98,26 @@ placements were added for this adaptation. The Warden uses five poses from
 | 0.2 | Relay Hall, flying enemies, railgun and sector checkpoints. |
 | 0.3 | Vault arena and Warden boss encounter. |
 | 0.4 | Vertical scrolling, lower passage, lift, power gate and health kit. |
+| 0.5 | Dynamic lights, animated impacts, ant collapses, falling flyers and Warden explosions. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
-dynamic lighting and original audio are not included. See [COPYING](../COPYING)
+and original audio are not included. See [COPYING](../COPYING)
 for the repository’s source and asset notices.
 
-The v0.4 scripted route passed in Playdate Simulator. On a device, check
+The v0.5 scripted route passed in Playdate Simulator. On a device, check
 docked and undocked aiming, sprite visibility on the moving lift, input
 responsiveness in Relay Hall and the Warden’s shot warnings. Include the
 version, sector, device or simulator, crank position and reproduction steps
 when reporting issues.
+
+## Combat effects
+
+[effects.lua](../source/effects.lua) draws ordered dither patterns behind actors.
+Lights follow the player, muzzle, projectiles and explosions. The power switch
+lights up when activated. These are local overlays with no shadow casting.
+Ants collapse, flyers fall and burst, and the Warden triggers a sequence of
+explosions. These effects do not inflict extra damage or delay sector completion.
+
+With Reduce Flashing enabled before starting a sector, muzzle and projectile
+glows are suppressed and explosions use dimmer frames without a light pulse.
+Check visibility with both settings, especially during rapid fire near the gate.

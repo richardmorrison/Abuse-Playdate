@@ -13,7 +13,7 @@ def spe(file):
 from PIL import Image, ImageFilter
 out=ROOT/'source'
 palette=next(b[2:] for n,t,b in spe('art/back/backgrnd') if n=='palette')
-def bitmap(b,actor=False):
+def bitmap(b,actor=False,threshold=65):
  w,h=struct.unpack_from('<HH',b)
  raw=b[4:4+w*h]
  im=Image.frombytes('P',(w,h),raw)
@@ -24,7 +24,7 @@ def bitmap(b,actor=False):
   result=Image.new('RGBA',(w+2,h+2))
   result.paste('white',(1,1,w+1,h+1),mask)
   result.paste('white',(0,0,w+2,h+2),result.getchannel('A').filter(ImageFilter.MaxFilter(3)))
-  result.paste(gray.point(lambda p:255 if p>65 else 0),(1,1),mask)
+  result.paste(gray.point(lambda p:255 if p>threshold else 0),(1,1),mask)
   return result,b[5+w*h]+1
  return gray
 
@@ -116,3 +116,25 @@ for i,(_,_,b) in enumerate((entry for entry in spe('art/boss') if entry[1]==21 a
  im=im.resize((im.width*2,im.height*2),Image.NEAREST)
  boss.paste(im,(144*i+(144-im.width)//2,86-im.height))
 boss.save(out/'warden-table-144-88.png')
+
+# Anchor the ant at its feet and center expanding blasts on the impact.
+effects=Image.new('RGBA',(64*8,56*3))
+for archive,prefix,count,start in [('ant','adib',9,0),('exp1','fire',7,9),('blowups','b1',7,16)]:
+ frames={n:b for n,t,b in spe('art/'+archive)}
+ for i in range(count):
+  im,_=bitmap(frames[f'{prefix}{i+1:04}.pcx'],True,165 if prefix=='fire' else 65)
+  k=start+i
+  top=55-im.height if start==0 else (56-im.height)//2
+  effects.paste(im,(64*(k%8)+(64-im.width)//2,56*(k//8)+top))
+effects.save(out/'effects-table-64-56.png')
+
+# Ordered radial masks. Transparent pixels preserve the scenery underneath.
+bayer=((0,8,2,10),(12,4,14,6),(3,11,1,9),(15,7,13,5))
+lights=Image.new('RGBA',(128*4,128))
+for i,radius in enumerate((12,24,40,64)):
+ for y in range(-radius,radius):
+  for x in range(-radius,radius):
+   falloff=1-(x*x+y*y)/(radius*radius)
+   if falloff>0 and bayer[y%4][x%4]+0.5<6*falloff*falloff:
+    lights.putpixel((128*i+64+x,64+y),(255,255,255,255))
+lights.save(out/'lights-table-128-128.png')

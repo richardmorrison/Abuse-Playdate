@@ -1,4 +1,5 @@
 import "map"
+import "effects"
 local pd,g=playdate,playdate.graphics
 pd.display.setRefreshRate(30)
 local scenes={assert(g.image.new("sector")),assert(g.image.new("relay")),assert(g.image.new("vault"))}
@@ -14,6 +15,7 @@ tone:setVolume(0.12)
 local function beep(hz) tone:playNote(hz,0.5,0.065) end
 local p,enemies,shots,tick,state
 local function reset()
+    Effects.reset()
     p={x=110,y=180,vy=0,hp=5,face=1,immune=0,cool=0,ground=true}
     enemies={}
     shots,tick,state={},0,"play"
@@ -181,6 +183,7 @@ local function update()
     p.frame=13+math.floor(angle/15+0.5)%24
     p.ax,p.ay=math.cos(math.rad(angle)),-math.sin(math.rad(angle))
     if held(pd.kButtonA)==1 and p.cool<=0 then
+        Effects.muzzle(p.x+18*p.ax,p.y-19+18*p.ay)
         shots[#shots+1]={x=p.x,y=p.y-19,dx=p.ax*4,dy=p.ay*4,rail=rail}
         p.cool=rail and 15 or 4
         beep(rail and 680 or 125)
@@ -193,13 +196,21 @@ local function update()
         local b=shots[i]
         for step=1,(b.rail and 8 or 4) do
             b.x,b.y=b.x+b.dx,b.y+b.dy
-            if solid(b.x,b.y) or math.abs(b.x-p.x)>360 then b.hit=true break end
+            if solid(b.x,b.y) then
+                Effects.impact(b.x,b.y)
+                b.hit=true
+                break
+            end
+            if math.abs(b.x-p.x)>360 then b.hit=true break end
             if boss and b.x>=263 and b.y>=101 then
                 b.hit=true
+                Effects.impact(b.x,b.y)
                 if boss.open then
                     boss.hp=math.max(0,boss.hp-(b.rail and 4 or 1))
                     boss.flash=2
                     if boss.hp==0 then
+                        Effects.vault()
+                        shots,boss.bolts={},{}
                         state="MISSION CLEAR"
                         beep(880)
                         return
@@ -212,7 +223,11 @@ local function update()
                 if math.abs(b.x-a.x)<17 and b.y<a.y and b.y>a.y-26 then
                     a.hp=a.hp-(b.rail and 3 or 1)
                     a.flash=3
-                    if a.hp<=0 then table.remove(enemies,j) beep(65) end
+                    if a.hp<=0 then
+                        Effects.defeat(a,b.dx)
+                        table.remove(enemies,j)
+                        beep(65)
+                    end
                     if not b.rail then b.hit=true break end
                 end
             end
@@ -316,6 +331,7 @@ local function stationHint()
 end
 
 function pd.update()
+    Effects.step(solid)
     if state=="play" then update()
     elseif pd.buttonJustPressed(pd.kButtonB) then
         if state=="SECTOR CLEAR" then sector=sector+1 rail=true
@@ -329,6 +345,8 @@ function pd.update()
     if scroll>0 then camera=math.min(1610,math.max(0,p.x-158)) end
     g.setDrawOffset(-camera,-scroll)
     scenes[sector]:draw(0,0)
+    Effects.light(p,shots,boss,station)
+    Effects.draw(flies)
     g.setColor(g.kColorWhite)
     for _,a in ipairs(enemies) do
         if a.flash==0 and math.abs(a.x-camera-200)<235 then

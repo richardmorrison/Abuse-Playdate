@@ -5,16 +5,27 @@ lua=LuaRuntime()
 lua.execute("""
 local noop=function() end
 local image={draw=noop,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
-local g={image={new=function() return image end},imagetable={new=function() return image end},
+seen={}
+local sizes={actors=46,flies=10,warden=5,effects=23,lights=4}
+local function atlas(name)
+ seen[name]={}
+ return {getImage=function(self,id)
+  assert(id>=1 and id<=sizes[name])
+  seen[name][id]=true
+  return image
+ end}
+end
+local g={image={new=function() return image end},imagetable={new=atlas},
  drawRect=noop,fillRect=noop,setColor=noop,drawText=noop,setImageDrawMode=noop,setDrawOffset=noop}
-playdate={graphics=g,display={setRefreshRate=noop},sound={synth={new=function() return {setVolume=noop,playNote=noop} end}},
+playdate={getReduceFlashing=function() return quietMode or false end,graphics=g,display={setRefreshRate=noop},sound={synth={new=function() return {setVolume=noop,playNote=noop} end}},
  getSystemMenu=function() return {addMenuItem=noop} end,
  kButtonRight='r',kButtonLeft='l',kButtonA='a',kButtonB='b',kButtonUp='u',kButtonDown='d',
  buttonIsPressed=function(k) return keys[k] end,buttonJustPressed=function(k) return keys[k] end,
  isCrankDocked=function() return crank==nil end,getCrankPosition=function() return crank or 0 end}
 """)
 lua.execute((source/'map.lua').read_text())
-lua.execute((source/'main.lua').read_text().replace('import "map"','')+"""
+lua.execute((source/'effects.lua').read_text())
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','')+"""
 keys={}
 for i=0,359 do crank=i playdate.update() end
 assert(p.hp==5)
@@ -125,7 +136,28 @@ for i=1,1200 do
 end
 print(state,boss.hp,p.hp,tick)
 assert(state=='MISSION CLEAR' and p.hp==5)
+keys={}
+for i=1,32 do playdate.update() end
 keys={b=true}
 playdate.update()
 assert(sector==1 and not rail and #enemies==9 and station.med and not station.enabled)
+""")
+
+lua.execute("""
+for i=1,23 do assert(seen.effects[i], "missing effect "..i) end
+for i=1,4 do assert(seen.lights[i]) end
+quietMode=true
+Effects.reset()
+seen.effects,seen.lights={},{}
+Effects.muzzle(100,100)
+Effects.vault()
+Effects.light({x=100,y=100},{{x=125,y=100,rail=true}})
+Effects.draw()
+assert(seen.lights[3] and not seen.lights[2] and not seen.lights[4])
+assert(seen.effects[14] and not seen.effects[10])
+for i=1,30 do Effects.step() end
+seen.effects={}
+Effects.draw()
+assert(next(seen.effects)==nil)
+print("Effects and reduced flashing passed")
 """)
