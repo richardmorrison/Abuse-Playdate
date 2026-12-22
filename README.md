@@ -1,24 +1,34 @@
 # Abuse for Playdate
 
-**v0.7 · Four-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.8 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
-monochrome screen. The full campaign is still outside the scope of this build.
+monochrome screen. The 24 sectors include short playable sections from all 22 numbered
+maps (including the trainer), plus two custom rooms. These are selected
+areas with new encounters. Full original layouts, scripted events and
+the separate 27 Frabs maps are outside this build.
 
 | Sector | Objective |
 | --- | --- |
 | 01 · Service lift | Explore two floors of the original first level, restore power and open the security gate. |
 | 02 · Relay Hall | Cross three raised decks while fighting ground enemies and diving flyers. |
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
-| 04 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+| 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
+| 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
 
-## New in v0.7
+## New in v0.8
 
-Security Grid uses a corridor from the original fourth level. Stand on a
-floor marker and aim at the square above it. With the crank docked, face
-right and hold **Up + A**. Each broken node opens a barrier, releasing
-the enemies waiting behind it.
+Press **A** on the title screen to start at the furthest unlocked sector.
+Use **Left / Right** to replay an earlier sector. The game saves each unlock
+locally when you clear a sector. Replaying a room keeps your unlocks.
+Choose **Sector select** in the system menu to return to the title screen.
+
+Press **Menu** during play for a map of the current sector. The triangle
+marks your position, the flag marks the exit or boss, and the line below
+the map shows your current objective.
+
+See the [sector guide](docs/guide.md#sector-guide) for source maps and objectives.
 
 ## Weapons
 
@@ -55,7 +65,7 @@ and press **Down**.
 
 1. **Extract the original data.** The [Python converter](tools/convert.py)
    reads the repository’s SPEC archives to recover the palette, tiles, character
-   poses and sections of [level01](original/data/levels/level01.spe) and [level04](original/data/levels/level04.spe).
+   poses and sections of the [numbered levels](original/data/levels).
 2. **Prepare the artwork offline.** The converter dithers scenery, outlines
    sprites for contrast and exports monochrome images and collision grids.
    Relay Hall and the Vault use new layouts built from the original tiles.
@@ -63,8 +73,8 @@ and press **Down**.
    handles movement, crank aiming, combat, lifts, switches, checkpoints and
    synthesized sound. The original C++ engine and Lisp scripts remain in the
    desktop project. The Playdate build runs independently of SDL.
-4. **Test the route.** [Gameplay tests](tests/test.py) exercise all four
-   sectors with scripted inputs. The v0.7 route also passed in Playdate
+4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
+   sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. Physical hardware performance is still unverified.
 
 See the [Playdate guide](docs/guide.md) for controls, packaging, asset

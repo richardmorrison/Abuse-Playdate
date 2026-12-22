@@ -14,6 +14,8 @@ with TemporaryDirectory() as tmp:
     if original.count(marker) != 1:
         raise RuntimeError("Expected one Playdate API binding in main.lua")
     game = original.replace(marker, """local keys,crank
+-- Use only the dedicated test bundle's data. Start every test at sector 1.
+playdate.datastore.write({version=1,unlocked=1},"campaign")
 local pd=setmetatable({
     buttonIsPressed=function(k) return keys[k] end,
     buttonJustPressed=function(k) return keys[k] end,
@@ -29,14 +31,8 @@ local function advance()
 end
 local route=coroutine.create(function()
 """ + route + """
-    -- Leave the new room on screen for visual inspection after the route.
-    sector,weapon=3,2
-    reset()
-    keys={r=true,a=true}
-    crank=90
-    for i=1,14 do advance() end
+    showTitle()
     keys={}
-    crank=45
     advance()
 end)
 function playdate.update()

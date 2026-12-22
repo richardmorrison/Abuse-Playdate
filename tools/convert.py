@@ -45,7 +45,7 @@ def corridor(name,level_name,left,top,cols,rows):
  for y in range(scene.height):
   for x in range(scene.width):
    v=scene.getpixel((x,y))
-   if name=="grid" and 90<=y<180: v=v if x%4==0 and y%4==0 else v//2
+   if name!="sector" and 90<=y<180: v=v if x%4==0 and y%4==0 else v//2
    edge=y%15==0 and walls[y//15][x//30]=='#' and walls[y//15-1][x//30]=='.'
    scene.putpixel((x,y),255 if edge or v>[32,135,170,80][x%2+2*(y%2)] else 0)
  scene.convert('1').save(out/(name+'.png'))
@@ -154,3 +154,41 @@ for row,prefix in enumerate(('4gbf','4gre')):
   assert im.height<=47 and 0<=32-cx<=64-im.width
   guns.paste(im,(64*(i%8)+32-cx,48*(3*row+i//8)+47-im.height))
 guns.save(out/'guns-table-64-48.png')
+
+# Each entry selects a walkable run in the original foreground map.
+# Map, first column, floor row, length, title, enemy pattern, gates, live floor strips.
+# A = ant, F = diving flyer. Distances are relative to the left edge of the run.
+rooms=[
+ (0,33,46,20,"Intake","AAA",[],[310]),
+ (2,68,32,19,"Lockdown","AAAA",[285],[]),
+ (3,76,58,18,"Aerie","FAFA",[],[]),
+ (5,25,79,20,"The Line","AAFAA",[],[210,420]),
+ (6,76,90,17,"Switchyard","AAAA",[210,405],[]),
+ (7,67,47,9,"Airlock","AA",[],[146]),
+ (8,2,26,14,"Drop Zone","FFA",[],[240]),
+ (9,10,29,21,"Cold Storage","AAAFA",[330],[]),
+ (10,24,37,24,"Conduit","AFAFAA",[],[242,520]),
+ (11,7,35,29,"Block Eleven","AAAAAAA",[260,535],[705]),
+ (12,81,61,21,"Quarantine","FAFAA",[380],[185]),
+ (13,2,20,8,"Choke Point","FA",[],[]),
+ (14,108,118,21,"Blackout","AAAAAA",[235,488],[]),
+ (15,37,34,12,"The Nest","FFA",[],[170]),
+ (16,17,70,14,"Bulkhead","AAAA",[238],[]),
+ (17,86,37,16,"Hot Zone","FAAA",[],[160,345]),
+ (18,96,24,42,"Long March","AAFAAAFAAAA",[320,830],[530,1060]),
+ (19,115,93,29,"Containment","FAFAAFA",[],[200,460,690]),
+ (20,112,71,25,"Interlock","AAAAAAA",[224,460,660],[]),
+ (21,83,36,10,"Antechamber","AAA",[],[156]),
+]
+assert {r[0] for r in rooms} | {1,4} == set(range(22))
+with (out/'map.lua').open('a') as f:
+ f.write('rooms = {\n')
+ for number,x,y,length,title,pattern,gates,strips in rooms:
+  name=f'room{number:02}'
+  rows=corridor(name,f'level{number:02}',x,y-12,length,16)
+  assert all(set(row)=={'.'} for row in rows[6:12]) and set(rows[12])=={'#'}
+  def array(values):
+   return '{'+','.join(map(str,values))+'}'
+  f.write(f'  {{art="{name}",name="{title}",width={length*30},wave="{pattern}",gates={array(gates)},strips={array(strips)}}},\n')
+ f.write('}\n')
+bitmap(next(b for n,t,b in spe('art/title') if n=='title_screen')).convert('1').save(out/'title.png')

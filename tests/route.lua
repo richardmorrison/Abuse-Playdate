@@ -1,6 +1,14 @@
+assert(state=="title" and last==24)
+pd.gameWillPause()
+keys={r=true}
+advance()
+assert(selection==1)
+keys={a=true}
+advance()
 keys={}
 for i=0,359 do crank=i advance() end
 assert(p.hp==5)
+pd.gameWillPause()
 -- Put a target in the cone, then switch while the pellets are in flight.
 crank=90
 swap()
@@ -63,6 +71,7 @@ assert(state=='SECTOR CLEAR')
 keys={b=true}
 advance()
 assert(sector==2 and weapon==2 and #enemies==14)
+pd.gameWillPause()
 keys={r=true}
 for i=1,40 do advance() end
 keys={}
@@ -118,6 +127,7 @@ keys={b=true}
 crank=nil
 advance()
 assert(sector==3 and #nodes==3 and #enemies==6)
+pd.gameWillPause()
 -- Fire from spawn using absolute crank aim, then retry the checkpoint.
 crank=90-math.deg(math.atan(53,219-p.x))
 keys={a=true}
@@ -159,7 +169,40 @@ print(state,p.x,p.y,#enemies,p.hp)
 assert(state=="SECTOR CLEAR" and #nodes==0)
 keys={b=true}
 advance()
-assert(sector==4 and boss.hp==60 and weapon==2)
+for n=4,last-1 do
+ pd.gameWillPause()
+ assert(sector==n and room and loadProgress()>=n)
+ for frame=1,600 do
+  keys={a=true,r=true}
+  local tx,ty=p.x+50,p.y-19
+  local dist=230
+  for _,e in ipairs(enemies) do
+   local d=math.abs(e.x-p.x)
+   if d<dist and (not nodes or not nodes[1] or e.x<nodes[1]) then
+    tx,ty,dist=e.x,e.y-13,d
+   end
+  end
+  if dist<100 then keys.r=false end
+  if nodes and nodes[1] and nodes[1]-p.x<145 and dist==230 then
+   tx,ty=nodes[1]-16,108
+   keys.r=false
+  end
+  for _,x in ipairs(room.strips) do
+   if p.ground and x-p.x<=36 and x>p.x then keys.b=true end
+  end
+  if not p.ground then keys.r=true end
+  crank=90+math.deg(math.atan(ty-(p.y-19),tx-p.x))
+  advance()
+  if state~="play" then break end
+ end
+ print(state,n,room.name,p.hp,p.x,#enemies)
+ assert(state=="SECTOR CLEAR" and loadProgress()>=n+1)
+ keys={b=true}
+ crank=nil
+ advance()
+end
+assert(sector==last and boss.hp==60 and weapon==2)
+pd.gameWillPause()
 keys={a=true}
 for i=1,30 do advance() end
 assert(boss.hp==60)
@@ -168,7 +211,7 @@ for i=1,900 do advance() end
 assert(state=='SIGNAL LOST')
 keys={b=true}
 advance()
-assert(sector==4 and p.hp==5 and boss.hp==60)
+assert(sector==last and p.hp==5 and boss.hp==60)
 keys={a=true}
 for i=1,1200 do
  local bolt=boss.bolts[1]
@@ -182,5 +225,11 @@ keys={}
 for i=1,32 do advance() end
 keys={b=true}
 advance()
+assert(state=="title" and selection==24 and loadProgress()==24)
+keys={r=true}
+advance()
+keys={a=true}
+advance()
 assert(sector==1 and weapon==1 and #enemies==9 and station.med and not station.enabled)
-print("FOUR SECTOR TEST PASSED")
+assert(loadProgress()==24)
+print("24 SECTOR TEST PASSED")

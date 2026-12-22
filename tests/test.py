@@ -15,9 +15,9 @@ local function atlas(name)
   return image
  end}
 end
-local g={image={new=function() return image end},imagetable={new=atlas},
+local g={pushContext=noop,popContext=noop,clear=noop,image={new=function() return image end},imagetable={new=atlas},
  drawRect=noop,fillRect=noop,setColor=noop,drawText=noop,setImageDrawMode=noop,setDrawOffset=noop}
-playdate={getReduceFlashing=function() return quietMode or false end,graphics=g,display={setRefreshRate=noop},sound={synth={new=function() return {setVolume=noop,playNote=noop} end}},
+playdate={setMenuImage=function(im) assert(im) end,datastore={read=function() return saved end,write=function(data) saved=data end},getReduceFlashing=function() return quietMode or false end,graphics=g,display={setRefreshRate=noop},sound={synth={new=function() return {setVolume=noop,playNote=noop} end}},
  getSystemMenu=function() return {addMenuItem=noop} end,
  kButtonRight='r',kButtonLeft='l',kButtonA='a',kButtonB='b',kButtonUp='u',kButtonDown='d',
  buttonIsPressed=function(k) return keys[k] end,buttonJustPressed=function(k) return keys[k] end,
@@ -26,6 +26,14 @@ playdate={getReduceFlashing=function() return quietMode or false end,graphics=g,
 lua.execute((source/'map.lua').read_text())
 lua.execute((source/'effects.lua').read_text())
 lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','')+"""
+assert(loadProgress()==1)
+saved={version=1,unlocked=25}
+assert(loadProgress()==1)
+saved={version=1,unlocked=1.5}
+assert(loadProgress()==1)
+saved={version=2,unlocked=4}
+assert(loadProgress()==1)
+saved=nil
 local advance=playdate.update
 """+(source.parent/"tests/route.lua").read_text())
 
@@ -47,4 +55,13 @@ seen.effects={}
 Effects.draw()
 assert(next(seen.effects)==nil)
 print("Effects and reduced flashing passed")
+""")
+
+# Relaunch with the previous run's persisted data.
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','')+"""
+assert(state=="title" and selection==24)
+keys={a=true}
+playdate.update()
+assert(boss.hp==60 and sector==24)
+print("Resume after relaunch passed")
 """)

@@ -1,7 +1,7 @@
 # Playdate development
 
-Version 0.7 includes four sectors, three weapons, lift and gate interactions,
-destructible power nodes, session checkpoints, dynamic lighting, animated enemy deaths and the Warden fight. See the [guide](guide.md) for the
+Version 0.8 includes 24 sectors, three weapons, lift and gate interactions,
+destructible power nodes, persistent sector unlocks, dynamic lighting, animated enemy deaths and the Warden fight. See the [guide](guide.md) for the
 build and test process.
 
 ## Before a public release
@@ -12,5 +12,7 @@ build and test process.
 
 ## Possible follow-up work
 
-- Evaluate more original level sections and scripted interactions.
+- Stabilize the 24-sector route and test checkpoints and performance on device first.
+- Later, load full foreground and background maps, translate linked objects,
+  doors, triggers and moving platforms, and test each spawn-to-exit route.
 - Profile overlapping lights and explosions on hardware.

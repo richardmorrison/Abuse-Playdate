@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.7
+# Abuse for Playdate · v0.8
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -26,21 +26,37 @@ and are excluded from Git.
 | --- | --- |
 | Left / Right | Run and change facing direction. |
 | A | Hold to fire. AUTO fires rapidly. RAIL pierces enemies. SCATTER fires five short-range pellets. |
-| B | Jump. After a sector, press B to advance. After death, retry the current sector. After victory, start a new run. |
+| B | Jump. After a sector, press B to advance. After death, retry the current sector. After victory, return to sector select. |
 | Crank | Aim independently of movement. 90° points right. |
 | Up / Down with crank docked | Aim diagonally while facing left or right. |
 | Up with crank undocked | Swap weapons away from the lift landings. |
 | Down at LIFT or POWER | Descend from the upper landing or activate the power switch. |
 | Up at the lower landing | Ride back to the upper corridor. |
-| System menu | Swap weapon, restart sector or start a new run. |
+| System menu | Swap weapon, restart sector or return to sector select. |
 
-Checkpoints last for the current session. Restarting a sector resets its
-enemies, switches and pickups. Quitting or selecting **New run** clears progress.
+Press **A** at the title screen to play the selected sector. Left and Right
+wrap through unlocked sectors. The game saves the highest unlocked number
+in the Playdate datastore under `campaign` when you clear a sector. Press B
+to advance. The title screen defaults to that highest unlock, even after
+quitting. Replaying sector 01 starts from the beginning without erasing
+progress. Each restart restores health, enemies, switches and pickups.
+Mid-sector state is not saved. A save failure leaves the unlock available
+in memory for the current session.
 
 Weapons cycle from AUTO to RAIL to SCATTER and back. The five SCATTER
 pellets fan out over 32 degrees and travel up to 160 pixels. Each stops
 at its first hit. Switching weapons preserves the cooldown shown under
 the weapon name and leaves shots already in flight unchanged.
+
+## Pause map
+
+Press **Menu** during play. The left panel shows a schematic of the current
+sector, updated each time you pause. The triangle is your position and the
+flag marks the exit or the Warden. In Service Lift, the shaft connects both
+floors, a plus marks the health kit and a square marks the power switch.
+Vertical bars mark active gates and short raised blocks mark spikes.
+The objective line shows remaining threats, power status or boss health.
+At the title screen the same panel shows sector selection help.
 
 ## Sector guide
 
@@ -57,9 +73,41 @@ the weapon name and leaves shots already in flight unchanged.
    floor chevron, face right and hold Up + A. Release Up to fire straight
    at the approaching ants. Clear all six and head right. Retrying restores
    all three barriers.
-4. **The Vault.** The dotted line shows the Warden’s next shot. Jump as a low
+4. **Intake through Antechamber.** Clear enemies, shoot overhead nodes,
+   jump over spike strips and reach the exit to the right. Each room
+   adapts one short stretch of the original map with new enemy and hazard
+   placements. Intake uses the trainer as a combat room.
+5. **The Vault (sector 24).** The dotted line shows the Warden’s next shot. Jump as a low
    bolt approaches and stay grounded for high bolts. Fire while the shield is
    down. Bolts speed up at half health.
+
+### Added rooms
+
+Columns and floor rows are zero-based in the source foreground tile map.
+Each crop includes 12 rows above the floor and three below it.
+
+| Sector | Room | Map | Columns | Floor | Ants | Flyers | Gates | Spikes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 04 | Intake | level00 | 33–52 | 46 | 3 | 0 | 0 | 1 |
+| 05 | Lockdown | level02 | 68–86 | 32 | 4 | 0 | 1 | 0 |
+| 06 | Aerie | level03 | 76–93 | 58 | 2 | 2 | 0 | 0 |
+| 07 | The Line | level05 | 25–44 | 79 | 4 | 1 | 0 | 2 |
+| 08 | Switchyard | level06 | 76–92 | 90 | 4 | 0 | 2 | 0 |
+| 09 | Airlock | level07 | 67–75 | 47 | 2 | 0 | 0 | 1 |
+| 10 | Drop Zone | level08 | 2–15 | 26 | 1 | 2 | 0 | 1 |
+| 11 | Cold Storage | level09 | 10–30 | 29 | 4 | 1 | 1 | 0 |
+| 12 | Conduit | level10 | 24–47 | 37 | 4 | 2 | 0 | 2 |
+| 13 | Block Eleven | level11 | 7–35 | 35 | 7 | 0 | 2 | 1 |
+| 14 | Quarantine | level12 | 81–101 | 61 | 3 | 2 | 1 | 1 |
+| 15 | Choke Point | level13 | 2–9 | 20 | 1 | 1 | 0 | 0 |
+| 16 | Blackout | level14 | 108–128 | 118 | 6 | 0 | 2 | 0 |
+| 17 | The Nest | level15 | 37–48 | 34 | 1 | 2 | 0 | 1 |
+| 18 | Bulkhead | level16 | 17–30 | 70 | 4 | 0 | 1 | 0 |
+| 19 | Hot Zone | level17 | 86–101 | 37 | 3 | 1 | 0 | 2 |
+| 20 | Long March | level18 | 96–137 | 24 | 9 | 2 | 2 | 2 |
+| 21 | Containment | level19 | 115–143 | 93 | 4 | 3 | 0 | 3 |
+| 22 | Interlock | level20 | 112–136 | 71 | 7 | 0 | 3 | 0 |
+| 23 | Antechamber | level21 | 83–92 | 36 | 3 | 0 | 0 | 1 |
 
 ## Development
 
@@ -74,7 +122,7 @@ python3 tests/test.py
 ```
 
 The [test script](../tests/test.py) runs the Lua game with stand-ins for Playdate APIs.
-A successful run prints three `SECTOR CLEAR` lines followed by `MISSION CLEAR`.
+A successful run prints 23 `SECTOR CLEAR` lines followed by `MISSION CLEAR`.
 It checks aiming, the lift and gate, healing, weapon changes, retries, boss
 shield timing and a fresh run after victory. It does not validate SDK rendering,
 audio or device performance. Rebuild and check those separately in the simulator
@@ -85,8 +133,8 @@ and on hardware.
 Run `python3 tests/simulator.py` with `pdc` on PATH, then open `RouteTest.pdx`
 in the Simulator. This separate build runs [the shared route](../tests/route.lua)
 with scripted inputs and real SDK graphics and audio. Check the console for
-three `SECTOR CLEAR` lines, then `MISSION CLEAR` and `FOUR SECTOR TEST PASSED`.
-The test ends on a still frame of Security Grid. Open `Abuse.pdx` to play
+23 `SECTOR CLEAR` lines, then `MISSION CLEAR` and `24 SECTOR TEST PASSED`.
+The test ends on the unlocked title screen. Open `Abuse.pdx` to play
 with normal controls. The accelerated test does not measure device performance.
 
 ### Regenerate graphics and maps
@@ -124,12 +172,13 @@ the corridor’s background density so the targets stay visible.
 | 0.5 | Dynamic lights, animated impacts, ant collapses, falling flyers and Warden explosions. |
 | 0.6 | SCATTER, distinct weapon poses, cooldown bar and shared simulator route. |
 | 0.7 | Security Grid, destructible power nodes and a four-sector test route. |
+| 0.8 | 20 more rooms, spike strips, title screen, persistent unlocks, pause maps and the 24-sector route. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)
 for the repository’s source and asset notices.
 
-The v0.7 scripted route passed in Playdate Simulator. On a device, check
+The v0.8 scripted route passed in Playdate Simulator. On a device, check
 docked and undocked aiming, sprite visibility on the moving lift, input
 responsiveness in Relay Hall and the Warden’s shot warnings. Include the
 version, sector, device or simulator, crank position and reproduction steps

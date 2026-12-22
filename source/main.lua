@@ -8,7 +8,29 @@ local warden=assert(g.imagetable.new("warden"))
 local boss,station,nodes
 local maps={walls,relay,grid}
 local exits={1770,1770,810}
-local nextRoom={"Enter relay hall","Enter grid","Enter vault"}
+local names={"Service Lift","Relay Hall","Security Grid"}
+for _,r in ipairs(rooms) do names[#names+1]=r.name end
+names[#names+1]="Vault"
+local last=#names
+local title=assert(g.image.new("title"))
+local room,background,exitX
+local function loadProgress()
+    local ok,data=pcall(pd.datastore.read,"campaign")
+    if ok and type(data)=="table" and data.version==1 then
+        local n=data.unlocked
+        if type(n)=="number" and n>=1 and n<=last and n%1==0 then return n end
+    end
+    return 1
+end
+local unlocked=loadProgress()
+local selection=unlocked
+local saveFailed=false
+local function unlock(n)
+    if n<=unlocked and not saveFailed then return end
+    unlocked=math.max(n,unlocked)
+    local ok=pcall(pd.datastore.write,{version=1,unlocked=unlocked},"campaign")
+    saveFailed=not ok or loadProgress()~=unlocked
+end
 local shaft,upper,lower=1275,180,375
 local gate,switch,kit=1320,1910,1540
 local guns=assert(g.imagetable.new("guns"))
@@ -30,6 +52,26 @@ local function reset()
     shots,tick,state={},0,"play"
     boss,nodes=nil,nil
     station=sector==1 and {door=0,med=true,notice=0} or nil
+    room=rooms[sector-3]
+    background=room and assert(g.image.new(room.art)) or scenes[sector==last and 4 or sector]
+    exitX=room and room.width-35 or exits[sector]
+    if room then
+        p.x=40
+        if #room.gates>0 then
+            nodes={}
+            for i,x in ipairs(room.gates) do nodes[i]=x end
+        end
+        for i=1,#room.wave do
+            local x=math.floor(130+(room.width-165)*i/#room.wave)
+            for _,nx in ipairs(room.gates) do
+                if math.abs(x-nx)<24 then x=nx+25 end
+            end
+            local flying=room.wave:sub(i,i)=="F"
+            enemies[i]={x=x,y=flying and 123 or 180,hp=flying and 2 or 3,
+                flying=flying,face=-1}
+        end
+        return
+    end
     if sector==3 then
         nodes={235,485,735}
         for _,x in ipairs({198,380,435,625,694,805}) do
@@ -37,7 +79,7 @@ local function reset()
         end
         return
     end
-    if sector==4 then
+    if sector==last then
         p.x,p.y=68,165
         boss={hp=60,clock=0,low=true,bolts={},flash=0,open=false}
         return
@@ -61,10 +103,14 @@ local function reset()
         end
     end
 end
-reset()
+local function showTitle()
+    state="title"
+    selection=unlocked
+end
+showTitle()
 local menu=pd.getSystemMenu()
-menu:addMenuItem("Restart sector",reset)
-menu:addMenuItem("New run",function() sector=1 weapon=1 reset() end)
+menu:addMenuItem("Restart sector",function() if state~="title" then reset() end end)
+menu:addMenuItem("Sector select",showTitle)
 local function swap()
     weapon=weapon%#weapons+1
     beep(weapons[weapon].tone)
@@ -74,7 +120,7 @@ menu:addMenuItem("Swap weapon",swap)
 local function solid(x,y)
     if boss then return x<20 or x>=380 or y<45 or y>=165 end
     if nodes then
-        if x<30 or x>=840 then return true end
+        if not room and (x<30 or x>=840) then return true end
         for _,nx in ipairs(nodes) do
             if x>=nx and x<nx+6 then return true end
         end
@@ -84,6 +130,7 @@ local function solid(x,y)
         if x>=1260 and x<1290 and y>=upper and y<upper+6 then return true end
         if x>=gate and x<gate+12 and y>=75 and y<upper-station.door then return true end
     end
+    if room then return x<0 or x>=room.width or y<90 or y>=180 end
     local row=maps[sector][1+math.floor(y/15)]
     local i=1+math.floor(x/30)
     return not row or row:sub(i,i)~="."
@@ -231,6 +278,11 @@ local function update()
         if pd.buttonJustPressed(pd.kButtonB) and p.ground then p.vy=-10 beep(310) end
         vertical(p)
     end
+    if room then
+        for _,x in ipairs(room.strips) do
+            if math.abs(p.x-x)<17 and p.y>171 then damage() end
+        end
+    end
     if not riding and not landing() and not pd.isCrankDocked() and pd.buttonJustPressed(pd.kButtonUp) then swap() end
     local angle=(90-pd.getCrankPosition())%360
     if pd.isCrankDocked() then
@@ -310,7 +362,7 @@ local function update()
             if a.flying then
                 -- Approach above the decks, then dive into the firing lane.
                 if a.y<=144 then a.climbing=false end
-                local target=(a.climbing or math.abs(d)>115) and 85 or p.y-6
+                local target=(a.climbing or math.abs(d)>115) and (room and 123 or 85) or p.y-6
                 local dy=math.max(-3,math.min(3,target-a.y))
                 if not blocked(a.x,a.y+dy) then a.y=a.y+dy end
                 if math.abs(d)>9 then
@@ -329,8 +381,9 @@ local function update()
             end
         end
     end
-    if state=="play" and not boss and p.x>=exits[sector] and (not nodes or #nodes==0) and #enemies==0 and (not station or p.y<=upper and station.enabled) then
+    if state=="play" and not boss and p.x>=exitX and (not nodes or #nodes==0) and #enemies==0 and (not station or p.y<=upper and station.enabled) then
         state="SECTOR CLEAR"
+        unlock(sector+1)
         beep(880)
     end
 end
@@ -398,21 +451,122 @@ local function stationHint()
     if p.x>1150 and p.x<1320 and s.enabled then return "Gate open  >>" end
 end
 
+-- Draw only on pause. The system menu covers the right half of this image.
+local pauseImage=g.image.new(400,240,g.kColorBlack)
+function pd.gameWillPause()
+    g.pushContext(pauseImage)
+    g.setDrawOffset(0,0)
+    g.clear(g.kColorBlack)
+    g.setColor(g.kColorWhite)
+    local index=state=="title" and selection or sector
+    label(string.format("SECTOR  %02d / %02d",index,last),10,6)
+    label(names[index],10,28)
+    g.fillRect(10,52,178,1)
+    if state=="title" then
+        label("Sector select",10,76)
+        label("Left / Right   Browse",10,108)
+        label("A   Play",10,132)
+        label(unlocked.." unlocked",10,195)
+    else
+        local width=room and room.width or boss and 400 or station and 2010 or sector==2 and 1860 or 870
+        local height=station and 450 or 240
+        local function X(x) return 14+math.floor(169*x/width) end
+        local function Y(y) return 63+math.floor(90*y/height) end
+        local function line(left,y,right)
+            g.fillRect(X(left),Y(y),math.max(1,X(right)-X(left)),2)
+        end
+        if room or boss then
+            line(0,boss and 165 or 180,width)
+        else
+            local rows=maps[sector]
+            for y=2,#rows do
+                for x=1,#rows[y] do
+                    if rows[y]:sub(x,x)=="#" and rows[y-1]:sub(x,x)=="." then
+                        line((x-1)*30,(y-1)*15,x*30)
+                    end
+                end
+            end
+        end
+        if station then
+            g.drawRect(X(shaft)-2,Y(upper),5,Y(lower)-Y(upper))
+            if not station.enabled then g.drawRect(X(switch)-3,Y(lower)-9,7,7) end
+            if station.med then
+                g.fillRect(X(kit)-3,Y(lower)-6,7,2)
+                g.fillRect(X(kit),Y(lower)-9,2,7)
+            end
+        end
+        if nodes then
+            for _,x in ipairs(nodes) do g.drawRect(X(x)-2,Y(108),5,Y(180)-Y(108)) end
+        end
+        if room then
+            for _,x in ipairs(room.strips) do g.fillRect(X(x)-3,Y(180)-4,7,4) end
+        end
+        local target=X(boss and 320 or exitX)
+        local base=Y((boss or station) and 165 or 180)
+        g.fillRect(target,base-14,2,14)
+        g.drawRect(target,base-14,8,6)
+        local px,py=X(p.x),Y(p.y)-4
+        g.setColor(g.kColorBlack)
+        g.fillRect(px-5,py-12,11,12)
+        g.setColor(g.kColorWhite)
+        for i=0,4 do g.fillRect(px-4+i,py-7+i,9-2*i,1) end
+        g.fillRect(px-1,py-2,3,3)
+        g.fillRect(10,162,178,1)
+        for i=0,4 do g.fillRect(12+i,175+i,9-2*i,1) end
+        label("You",27,168)
+        g.fillRect(91,172,2,13)
+        g.drawRect(91,172,8,6)
+        label(boss and "Warden" or "Exit",105,168)
+        local goal
+        if state~="play" then goal=state
+        elseif station and not station.enabled then goal="Power below  >>"
+        elseif boss then goal="Warden  "..boss.hp.." / 60"
+        elseif nodes and #nodes>0 then goal="Gates left  "..#nodes
+        elseif #enemies>0 then goal="Hostiles  "..#enemies
+        else goal="Reach the exit" end
+        label(goal,10,203)
+    end
+    g.popContext()
+    pd.setMenuImage(pauseImage)
+end
+
+local function titleFrame()
+    if pd.buttonJustPressed(pd.kButtonLeft) then selection=selection>1 and selection-1 or unlocked end
+    if pd.buttonJustPressed(pd.kButtonRight) then selection=selection%unlocked+1 end
+    g.setDrawOffset(0,0)
+    g.clear(g.kColorBlack)
+    title:draw(40,0)
+    label(string.format("< %02d / %02d >",selection,last),8,210)
+    label(names[selection],128,210)
+    label("A  Play",322,210)
+    if pd.buttonJustPressed(pd.kButtonA) then
+        sector=selection
+        weapon=sector==1 and 1 or 2
+        reset()
+    end
+end
+
 function pd.update()
+    if state=="title" then titleFrame() return end
     Effects.step(solid)
     if state=="play" then update()
     elseif pd.buttonJustPressed(pd.kButtonB) then
         if state=="SECTOR CLEAR" then sector=sector+1 weapon=2
-        elseif state=="MISSION CLEAR" then sector=1 weapon=1 end
+        elseif state=="MISSION CLEAR" then showTitle() return end
         reset()
         p.frame,p.ax,p.ay=13,1,0
         for _,a in ipairs(enemies) do a.flash=0 end
     end
     local camera=boss and 0 or math.max(0,math.min(nodes and 470 or 1460,p.x-158))
+    if room then
+        if room.width<400 then camera=math.floor((room.width-400)/2)
+        else camera=math.min(room.width-400,math.max(0,p.x-158)) end
+    end
     local scroll=station and math.min(210,math.max(0,p.y-180)) or 0
     if scroll>0 then camera=math.min(1610,math.max(0,p.x-158)) end
     g.setDrawOffset(-camera,-scroll)
-    scenes[sector]:draw(0,0)
+    if room and room.width<400 then g.clear(g.kColorBlack) end
+    background:draw(0,0)
     Effects.light(p,shots,boss,station)
     Effects.draw(flies)
     g.setColor(g.kColorWhite)
@@ -441,13 +595,21 @@ function pd.update()
     end
     g.drawRect(p.x+p.ax*40-3,p.y-22+p.ay*40,6,6)
     if station then drawStation() end
+    if room then
+        for _,x in ipairs(room.strips) do
+            g.fillRect(x-13,178,27,3)
+            for offset=-12,12,6 do
+                for j=0,2 do g.fillRect(x+offset-j,171+j*2,1+j*2,3) end
+            end
+        end
+    end
     if nodes then drawGrid() end
-    if boss then drawBoss() else label("EXIT",exits[sector],124) end
+    if boss then drawBoss() else label("EXIT",exitX-10,124) end
     g.setDrawOffset(0,0)
     g.setColor(g.kColorBlack)
     g.fillRect(0,0,400,27)
     g.fillRect(0,210,400,30)
-    label("0"..sector.."  /  "..weapons[weapon].name,9,4)
+    label(string.format("%02d",sector).."  /  "..weapons[weapon].name,9,4)
     label(boss and "WARDEN" or "HOSTILES  "..#enemies,278,4)
     g.setColor(g.kColorWhite)
     if p.cool>0 then
@@ -460,21 +622,28 @@ function pd.update()
     if state=="play" then
         local hint=pd.isCrankDocked() and "Menu: Swap weapon" or "Up: Swap weapon"
         if tick<100 and sector==2 then hint="Checkpoint   /   Relay hall" end
+        if room then
+            hint=room.name
+            for _,x in ipairs(room.strips) do
+                if x>p.x-12 and x<p.x+110 then hint="B  Jump over spikes" end
+            end
+        end
         if boss then
             hint=boss.open and "Shield down   /   Fire!" or
                 (boss.low and "Low shot   /   Jump over it" or "High shot   /   Stay grounded")
-        elseif nodes and #nodes>0 then
+        elseif nodes and #nodes>0 and (not room or nodes[1]-p.x<150) then
             local dist=nodes[1]-p.x
             if dist<60 then hint="Step left to the floor marker"
             elseif dist<=78 then hint=pd.isCrankDocked() and "Face right   /   Hold Up + A" or "Aim at the overhead square"
             else hint="Shoot the nodes above each gate" end
         elseif #enemies==0 then hint="Sector secure. Reach the exit  >>"
         elseif tick<100 and sector==1 then hint="A  Fire      B  Jump      Crank  Aim"
-        elseif p.x>=exits[sector] then hint="Clear remaining hostiles  <<" end
+        elseif p.x>=exitX then hint="Clear remaining hostiles  <<" end
         label(station and stationHint() or hint,12,215)
     else
-        local action=state=="SECTOR CLEAR" and nextRoom[sector] or
-            state=="MISSION CLEAR" and "New run" or "Retry sector"
+        local action=state=="SECTOR CLEAR" and names[sector+1] or
+            state=="MISSION CLEAR" and "Sector select" or "Retry sector"
         label(state.."    B  "..action,12,215)
+        if saveFailed then label("Save failed",12,32) end
     end
 end
