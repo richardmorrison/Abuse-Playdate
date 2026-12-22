@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.8 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.9 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -17,7 +17,27 @@ the separate 27 Frabs maps are outside this build.
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
 
-## New in v0.8
+## Original backgrounds in v0.9
+
+The [original renderer](original/src/game.cpp#L775) scrolls a map of 60 × 30
+background images behind 30 × 15 foreground tiles. The converter reads both
+maps and the original horizontal and vertical scroll ratios. Nine sections
+have visible background artwork. Lua draws those layers separately, preserving
+the original map offset even when a section starts halfway through a level.
+The remaining sections need no separate background image.
+
+The current build prepares cropped images offline. A shared tile set looks
+promising for full levels. See the [size comparison and roadmap](docs/roadmap.md).
+
+## Fidelity and Playdate controls
+
+The art and numbered map sections come from Abuse. Monochrome conversion,
+crank aiming, docked controls and the pause map adapt them for Playdate.
+Movement, enemy behaviour and weapon timing are Lua approximations.
+The sector progression, encounters, Relay Hall and Vault are custom.
+Restoring original behaviour takes priority over adding features.
+
+## Sector selection and map
 
 Press **A** on the title screen to start at the furthest unlocked sector.
 Use **Left / Right** to replay an earlier sector. The game saves each unlock

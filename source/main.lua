@@ -13,7 +13,7 @@ for _,r in ipairs(rooms) do names[#names+1]=r.name end
 names[#names+1]="Vault"
 local last=#names
 local title=assert(g.image.new("title"))
-local room,background,exitX
+local room,foreground,backdrop,layer,exitX
 local function loadProgress()
     local ok,data=pcall(pd.datastore.read,"campaign")
     if ok and type(data)=="table" and data.version==1 then
@@ -53,7 +53,10 @@ local function reset()
     boss,nodes=nil,nil
     station=sector==1 and {door=0,med=true,notice=0} or nil
     room=rooms[sector-3]
-    background=room and assert(g.image.new(room.art)) or scenes[sector==last and 4 or sector]
+    local key=room and room.art or sector==1 and "sector" or sector==3 and "grid"
+    layer=layers[key]
+    backdrop=layer and assert(g.image.new("back-"..key)) or nil
+    foreground=room and assert(g.image.new(room.art)) or scenes[sector==last and 4 or sector]
     exitX=room and room.width-35 or exits[sector]
     if room then
         p.x=40
@@ -566,7 +569,14 @@ function pd.update()
     if scroll>0 then camera=math.min(1610,math.max(0,p.x-158)) end
     g.setDrawOffset(-camera,-scroll)
     if room and room.width<400 then g.clear(g.kColorBlack) end
-    background:draw(0,0)
+    if backdrop then
+        -- Cancel the world offset and apply the original level's scroll rate.
+        local x=math.max(0,math.floor(camera))
+        local y=math.floor(scroll)
+        backdrop:draw(x-math.floor((x*layer.xm+layer.xp)/layer.xd),
+                      y-math.floor((y*layer.ym+layer.yp)/layer.yd))
+    end
+    foreground:draw(0,0)
     Effects.light(p,shots,boss,station)
     Effects.draw(flies)
     g.setColor(g.kColorWhite)

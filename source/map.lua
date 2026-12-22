@@ -88,3 +88,14 @@ rooms = {
   {art="room20",name="Interlock",width=750,wave="AAAAAAA",gates={224,460,660},strips={}},
   {art="room21",name="Antechamber",width=300,wave="AAA",gates={},strips={156}},
 }
+layers = {
+  sector={xm=1,xd=8,ym=1,yd=8,xp=4,yp=3},
+  grid={xm=5,xd=8,ym=1,yd=1,xp=4,yp=0},
+  room09={xm=5,xd=7,ym=1,yd=1,xp=2,yp=0},
+  room12={xm=1,xd=8,ym=1,yd=8,xp=6,yp=7},
+  room13={xm=5,xd=7,ym=1,yd=1,xp=6,yp=0},
+  room14={xm=1,xd=2,ym=1,yd=2,xp=0,yp=0},
+  room16={xm=1,xd=8,ym=1,yd=8,xp=6,yp=6},
+  room17={xm=5,xd=8,ym=1,yd=1,xp=4,yp=0},
+  room18={xm=5,xd=8,ym=1,yd=1,xp=0,yp=0},
+}

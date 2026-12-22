@@ -1,18 +1,37 @@
 # Playdate development
 
-Version 0.8 includes 24 sectors, three weapons, lift and gate interactions,
-destructible power nodes, persistent sector unlocks, dynamic lighting, animated enemy deaths and the Warden fight. See the [guide](guide.md) for the
-build and test process.
+The priority is to preserve the original game. Change controls and presentation
+where the handheld needs it. Keep new features at the end unless they are
+essential to play, correctness or hardware performance.
 
-## Before a public release
+## Current work
 
-- Review asset provenance, redistribution permissions and license choices.
-- Validate frame timing, readability, controls and audio on a physical Playdate.
-- Prepare a tested sideloadable ZIP and release notes.
+- Verify the v0.9 background scroll, contrast, controls, checkpoints, frame
+  timing and memory on hardware, especially during explosions.
+- Compare movement, aiming, weapons and enemy behaviour with the original
+  C++ and Lisp. Restore original timing, attacks and placement where possible.
+- Check the scripted route after each change. Retain the current map sections
+  until the core gameplay runs well.
 
-## Possible follow-up work
+## Full original maps
 
-- Stabilize the 24-sector route and test checkpoints and performance on device first.
-- Later, load full foreground and background maps, translate linked objects,
-  doors, triggers and moving platforms, and test each spawn-to-exit route.
-- Profile overlapping lights and explosions on hardware.
+- Benchmark a shared background tile set against cropped images on device.
+  The nine current backgrounds compile to 43,537 bytes. A trial with 109
+  separately dithered 60 × 30 tiles compiled to 14,579 bytes plus 761 bytes
+  of raw one-byte indices, before metadata and renderer code. Check seams,
+  memory and scrolling speed before switching.
+- Load full foreground and background maps with original scroll rates.
+  Restore linked objects, doors, platforms, triggers, encounters and exits.
+  Verify every route from spawn to exit in the original order.
+- Separate custom rooms and encounters from the original campaign.
+
+## Before public release
+
+- Review asset provenance, redistribution permissions and licenses.
+- Test on hardware and prepare a sideloadable ZIP and release notes.
+
+## Optional extras last
+
+- Consider difficulty modes, new rush attacks and additional HUD indicators.
+- Consider a separate bonus mode for Relay Hall, the Vault and custom fights.
+- Consider the 27 Frabs maps after the original campaign.

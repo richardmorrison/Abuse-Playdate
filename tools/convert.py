@@ -29,17 +29,46 @@ def bitmap(b,actor=False,threshold=65):
  return gray
 
 tiles={int(n.split()[0]):b for f in (DATA/'art/fore').glob('*.spe') for n,t,b in spe(f.relative_to(DATA).with_suffix('').as_posix()) if t==5 and n.split()[0].isdigit()}
+back_tiles={int(n.split()[0]):bitmap(b) for f in sorted((DATA/'art/back').glob('*.spe')) for n,t,b in spe(f.relative_to(DATA).with_suffix('').as_posix()) if t==6 and n.split()[0].isdigit()}
+layers={}
+def backdrop(name,data,left,top,scene,mask):
+ # Preserve the fractional scroll phase at the original crop origin.
+ xm,xd,ym,yd=struct.unpack_from('<IIII',data['bg_scroll_rate'],1)
+ ox,xp=divmod(left*30*xm,xd)
+ oy,yp=divmod(top*15*ym,yd)
+ w=min(400,scene.width)+(max(0,scene.width-400)*xm+xp)//xd
+ h=240+((scene.height-240)*ym+yp)//yd
+ bg=data['bgmap']
+ cols,rows=struct.unpack_from('<II',bg)
+ layer=Image.new('L',(w,h))
+ for y in range(oy//30,(oy+h+29)//30):
+  for x in range(ox//60,(ox+w+59)//60):
+   num=struct.unpack_from('<H',bg,8+2*(y*cols+x))[0] if x<cols and y<rows else 0
+   layer.paste(back_tiles[num],(60*x-ox,30*y-oy))
+ path=out/('back-'+name+'.png')
+ if not layer.getbbox() or mask.getextrema()[0]==255:
+  path.unlink(missing_ok=True)
+  return scene
+ layer.convert('1').save(path)
+ layers[name]=(xm,xd,ym,yd,xp,yp)
+ result=scene.convert('RGBA')
+ result.putalpha(mask)
+ return result
+
 def corridor(name,level_name,left,top,cols,rows):
- level=next(b for n,t,b in spe('levels/'+level_name) if n=='fgmap')
+ data={n:b for n,t,b in spe('levels/'+level_name)}
+ level=data['fgmap']
  width,height=struct.unpack_from('<II',level)
  assert left+cols<=width and top+rows<=height
  scene=Image.new('L',(cols*30,rows*15))
+ mask=Image.new("L",scene.size)
  walls=[]
  for y in range(rows):
   row=''
   for x,num in enumerate(struct.unpack_from(f'<{cols}H',level,8+2*((top+y)*width+left))):
    tile=tiles[num&16383]
    row+='#' if tile[457] else '.'
+   mask.paste(Image.frombytes('L',(30,15),tile[4:454]).point(lambda v:255 if v else 0),(30*x,15*y))
    scene.paste(bitmap(tile),(30*x,15*y))
   walls.append(row)
  for y in range(scene.height):
@@ -47,8 +76,9 @@ def corridor(name,level_name,left,top,cols,rows):
    v=scene.getpixel((x,y))
    if name!="sector" and 90<=y<180: v=v if x%4==0 and y%4==0 else v//2
    edge=y%15==0 and walls[y//15][x//30]=='#' and walls[y//15-1][x//30]=='.'
+   if edge: mask.putpixel((x,y),255)
    scene.putpixel((x,y),255 if edge or v>[32,135,170,80][x%2+2*(y%2)] else 0)
- scene.convert('1').save(out/(name+'.png'))
+ backdrop(name,data,left,top,scene.convert('1'),mask).save(out/(name+'.png'))
  return walls
 
 walls=corridor('sector','level01',14,85,67,30)
@@ -192,3 +222,9 @@ with (out/'map.lua').open('a') as f:
   f.write(f'  {{art="{name}",name="{title}",width={length*30},wave="{pattern}",gates={array(gates)},strips={array(strips)}}},\n')
  f.write('}\n')
 bitmap(next(b for n,t,b in spe('art/title') if n=='title_screen')).convert('1').save(out/'title.png')
+
+with (out/'map.lua').open('a') as f:
+ f.write('layers = {\n')
+ for key,(xm,xd,ym,yd,xp,yp) in layers.items():
+  f.write(f'  {key}={{xm={xm},xd={xd},ym={ym},yd={yd},xp={xp},yp={yp}}},\n')
+ f.write('}\n')

@@ -65,3 +65,16 @@ playdate.update()
 assert(boss.hp==60 and sector==24)
 print("Resume after relaunch passed")
 """)
+
+# At the farthest camera position each layer must still fill the viewport.
+from PIL import Image
+layers = list(lua.globals().layers.items())
+assert len(layers) == 9
+for key, rate in layers:
+    with Image.open(source / (key + '.png')) as front, Image.open(source / ('back-' + key + '.png')) as back:
+        assert front.getchannel('A').getextrema() == (0, 255)
+        for size, extent, viewport, axis in zip(front.size, back.size, (400, 240), 'xy'):
+            mul, div, phase = (rate[axis + suffix] for suffix in 'mdp')
+            assert 0 <= phase < div
+            assert extent == min(size, viewport) + (max(0, size-viewport)*mul + phase)//div
+print('Nine background layers cover the camera range')
