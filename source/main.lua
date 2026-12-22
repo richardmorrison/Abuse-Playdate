@@ -57,9 +57,60 @@ local weapons={
 }
 local sector,weapon=1,1
 local frames=assert(g.imagetable.new("actors"))
-local tone=pd.sound.synth.new(pd.sound.kWaveSquare)
-tone:setVolume(0.12)
-local function beep(hz) tone:playNote(hz,0.5,0.065) end
+-- Keep simultaneous actions independent. The original sample names come
+-- from lisp/sfx.lsp. No add-on audio is used as a substitute.
+local function voice()
+    local synth=pd.sound.synth.new(pd.sound.kWaveSquare)
+    synth:setVolume(0.09)
+    return synth
+end
+local weaponVoice,playerVoice,enemyVoice,worldVoice=voice(),voice(),voice(),voice()
+local samples={}
+local function sample(name)
+    if samples[name]==nil then
+        local path="sfx/"..name
+        local player=pd.file.exists(path..".pda") and pd.sound.sampleplayer.new(path)
+        if player then player:setVolume(0.35) end
+        samples[name]=player or false
+    end
+    return samples[name]
+end
+local function cue(synth,hz,name)
+    local player=name and sample(name)
+    if player then
+        player:play(1)
+    else
+        synth:playNote(hz,0.5,0.065)
+    end
+end
+local function stopOpeningAudio()
+    for _,name in ipairs({"logo09","ambcave1"}) do
+        if samples[name] then samples[name]:stop() end
+    end
+end
+-- Stream one local music track at a time. level.cpp searches downwards
+-- from the numbered source map. Custom sectors have no original cue.
+local music,currentTrack
+local function playMusic(name,once)
+    if name and name==currentTrack and not once then return end
+    if music then music:stop() end
+    music,currentTrack=nil,nil
+    if not name or not pd.file.exists("music/"..name..".pda") then return end
+    local player=pd.sound.fileplayer.new("music/"..name)
+    if player then
+        player:setVolume(0.22)
+        if player:play(once and 1 or 0) then
+            music,currentTrack=player,name
+        end
+    end
+end
+local levelTracks={}
+local previous
+for number=0,21 do
+    local name=string.format("abuse%02d",number)
+    if pd.file.exists("music/"..name..".pda") then previous=name end
+    levelTracks[number]=previous
+end
 local p,enemies,shots,tick,state
 local function reset()
     Effects.reset()
@@ -69,6 +120,9 @@ local function reset()
     boss,nodes=nil,nil
     station=sector==1 and {door=0,med=true,notice=0} or nil
     room=rooms[sector-3]
+    local level=room and tonumber(room.art:match("^room(%d+)$")) or
+        (sector==1 and 1 or sector==3 and 4 or nil)
+    playMusic(levelTracks[level])
     local key=room and room.art or sector==1 and "sector" or sector==3 and "grid"
     layer=layers[key]
     backdrop=layer and assert(g.image.new("back-"..key)) or nil
@@ -127,6 +181,7 @@ local intro
 local fadeFrames,holdFrames=24,12
 local logoFrames=2*fadeFrames+holdFrames
 local function showIntro(withLogo)
+    playMusic("intro")
     state="intro"
     intro={age=0,back=assert(g.image.new("intro")),story=assert(g.image.new("story")),
         smoke=assert(g.imagetable.new("smoke")),quiet=pd.getReduceFlashing()}
@@ -138,6 +193,8 @@ local function showIntro(withLogo)
     end
 end
 local function showTitle()
+    stopOpeningAudio()
+    if not intro then playMusic("intro") end
     if not intro then selection=unlocked end
     intro=nil
     state="title"
@@ -148,7 +205,7 @@ menu:addMenuItem("Restart sector",function() if state~="title" and state~="intro
 menu:addMenuItem("Sector select",showTitle)
 local function swap()
     weapon=weapon%#weapons+1
-    beep(weapons[weapon].tone)
+    cue(weaponVoice,weapons[weapon].tone)
 end
 menu:addMenuItem("Swap weapon",swap)
 
@@ -200,7 +257,7 @@ local function damage()
     if p.immune>0 then return end
     p.hp=p.hp-1
     p.immune=32
-    beep(52)
+    cue(playerVoice,52,"plpain01")
     if p.hp==0 then state="SIGNAL LOST" end
 end
 
@@ -210,7 +267,7 @@ local function attack()
     if boss.clock==36 then
         local speed=boss.hp<=30 and 6 or 5
         table.insert(boss.bolts,{x=260,y=boss.low and 154 or 115,speed=speed})
-        beep(88)
+        cue(enemyVoice,88)
         boss.open=true
     elseif boss.clock>=84 then
         boss.clock=0
@@ -241,7 +298,7 @@ local function stationUpdate()
         if pd.buttonJustPressed(down and pd.kButtonDown or pd.kButtonUp) then
             s.dest=down and lower or upper
             p.x,p.ground,p.vy=shaft,false,0
-            beep(220)
+            cue(worldVoice,220)
         end
     end
     if s.dest then
@@ -249,7 +306,7 @@ local function stationUpdate()
         if p.y==s.dest then
             p.ground=true
             s.dest=nil
-            beep(440)
+            cue(worldVoice,440)
         end
         return true
     end
@@ -258,11 +315,11 @@ local function stationUpdate()
             p.hp=math.min(5,p.hp+2)
             s.med=false
             s.notice=45
-            beep(740)
+            cue(worldVoice,740,"health01")
         end
         if math.abs(p.x-switch)<23 and not s.enabled and pd.buttonJustPressed(pd.kButtonDown) then
             s.enabled=true
-            beep(940)
+            cue(worldVoice,940,"switch01")
         end
     end
     return false
@@ -276,7 +333,7 @@ local function hitNode(b)
             table.remove(nodes,i)
             Effects.impact(nx-16,108)
             Effects.impact(nx,148)
-            beep(760)
+            cue(worldVoice,760)
             return true
         end
     end
@@ -382,7 +439,7 @@ local function update()
         if dx~=0 then p.face=dx end
         move(p,dx*4)
         if boss then p.x=math.min(p.x,215) end
-        if pd.buttonJustPressed(pd.kButtonB) and p.ground then p.vy=-10 beep(310) end
+        if pd.buttonJustPressed(pd.kButtonB) and p.ground then p.vy=-10 cue(playerVoice,310) end
         vertical(p)
     end
     p.walkSince=not riding and p.ground and oldX~=p.x and (wasWalking or tick) or nil
@@ -418,7 +475,7 @@ local function update()
                 rail=gun.pierces,remaining=gun.range}
         end
         p.cool,p.reload=gun.cooldown,gun.cooldown
-        beep(gun.tone)
+        cue(weaponVoice,gun.tone,gun.automatic and "zap2")
     end
     if boss then
         attack()
@@ -469,7 +526,8 @@ local function update()
                         Effects.vault()
                         shots,boss.bolts={},{}
                         state="MISSION CLEAR"
-                        beep(880)
+                        playMusic("victory",true)
+                        cue(worldVoice,880)
                         return
                     end
                 end
@@ -484,7 +542,7 @@ local function update()
                     if a.hp<=0 then
                         Effects.defeat(a,b.dx)
                         table.remove(enemies,j)
-                        beep(65)
+                        cue(enemyVoice,65,not a.flying and "adie05")
                     end
                     if not b.rail then b.hit=true break end
                 end
@@ -523,7 +581,7 @@ local function update()
     if state=="play" and not boss and p.x>=exitX and (not nodes or #nodes==0) and #enemies==0 and (not station or p.y<=upper and station.enabled) then
         state="SECTOR CLEAR"
         unlock(sector+1)
-        beep(880)
+        cue(worldVoice,880)
     end
 end
 local function actor(id,a)
@@ -688,6 +746,17 @@ local function introFrame()
         return
     end
     g.setDrawOffset(0,0)
+    if intro.age==-logoFrames then
+        local logo=sample("logo09")
+        if logo then logo:play(1) end
+    elseif intro.age==0 then
+        stopOpeningAudio()
+        local ambience=sample("ambcave1")
+        if ambience then
+            ambience:setVolume(0.18)
+            ambience:play(0)
+        end
+    end
     if intro.age<0 then
         g.clear(g.kColorBlack)
         local elapsed=logoFrames+intro.age

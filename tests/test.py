@@ -9,6 +9,17 @@ with Image.open(source/'story.png') as story:
 
 lua.execute("""
 local noop=function() end
+audioLog={}
+local function synth()
+    local voice={setVolume=noop}
+    function voice:playNote(hz) audioLog[hz]=self end
+    return voice
+end
+local function loadSample(path)
+    if not audioAssets or not audioAssets[path..".pda"] then return nil,"missing" end
+    return {setVolume=noop,play=function(self,n) audioLog[path]=n end,
+        stop=function() audioLog[path]=nil end}
+end
 fades={}
 local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
  assert(x==40 and y==79 and alpha>0 and alpha<1 and pattern==8)
@@ -26,13 +37,17 @@ local function atlas(name)
 end
 local g={pushContext=noop,popContext=noop,clear=noop,image={kDitherTypeBayer8x8=8,new=function() return image end},imagetable={new=atlas},
  drawLine=noop,drawRect=noop,fillRect=noop,setColor=noop,drawText=noop,setImageDrawMode=noop,setDrawOffset=noop}
-playdate={setMenuImage=function(im) assert(im) end,datastore={read=function(key)
+local function fileplayer(path)
+ return {setVolume=noop,play=function(self,n) audioLog[path]=n return true end,
+    stop=function() audioLog[path]=nil end}
+end
+playdate={file={exists=function(path) return audioAssets and audioAssets[path] end},setMenuImage=function(im) assert(im) end,datastore={read=function(key)
  if key=="controls" then return controls end
  return saved
 end,write=function(data,key)
  if key=="controls" then controls=data else saved=data end
  return true
-end},getReduceFlashing=function() return quietMode or false end,graphics=g,display={setRefreshRate=noop},sound={synth={new=function() return {setVolume=noop,playNote=noop} end}},
+end},getReduceFlashing=function() return quietMode or false end,graphics=g,display={setRefreshRate=noop},sound={fileplayer={new=fileplayer},synth={new=synth},sampleplayer={new=loadSample}},
  getSystemMenu=function() return {addMenuItem=noop} end,
  kButtonRight='r',kButtonLeft='l',kButtonA='a',kButtonB='b',kButtonUp='u',kButtonDown='d',
  buttonIsPressed=function(k) return keys[k] end,buttonJustPressed=function(k) return keys[k] end,
@@ -115,6 +130,9 @@ keys={a=true}
 playdate.update()
 assert(boss.hp==60 and sector==24)
 print("Resume after relaunch passed")
+assert(audioLog[125] and audioLog[52] and audioLog[65] and audioLog[740])
+assert(audioLog[125]~=audioLog[52] and audioLog[65]~=audioLog[125] and audioLog[740]~=audioLog[125])
+print("Independent weapon, player, enemy and world cues passed")
 showTitle()
 assert(not frontRight)
 for i=0,359 do assert(crankAngle(i)==(90-i)%360) end
@@ -301,3 +319,46 @@ with Image.open(source/'title.png') as title:
 with Image.open(source/'smoke-table-24-126.png') as smoke:
     assert smoke.size == (120, 126)
     assert len({smoke.crop((x, 0, x+24, 126)).tobytes() for x in range(0,120,24)}) == 5
+
+# Only simulated files are used here. Real WAVs remain optional and untracked.
+lua.execute("""
+audioAssets={["music/intro.pda"]=true,["music/abuse01.pda"]=true,
+    ["music/abuse04.pda"]=true,["music/victory.pda"]=true,["sfx/ambcave1.pda"]=true,["sfx/logo09.pda"]=true,["sfx/zap2.pda"]=true}
+audioLog={}
+keys={}
+""")
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','')+"""
+pd.update()
+assert(audioLog["sfx/logo09"]==1)
+for i=1,60 do pd.update() end
+assert(not audioLog["sfx/logo09"] and audioLog["sfx/ambcave1"]==0)
+keys={b=true}
+pd.update()
+assert(not audioLog["sfx/ambcave1"])
+sector=1
+reset()
+keys={a=true}
+update()
+assert(audioLog["sfx/zap2"]==1 and not audioLog[125])
+damage()
+assert(audioLog[52]==playerVoice)
+print("Optional sample playback, intro stop and missing-file fallback passed")
+assert(currentTrack=="abuse01" and audioLog["music/abuse01"]==0 and not audioLog["music/intro"])
+sector=2 reset()
+assert(not currentTrack and not audioLog["music/abuse01"])
+sector=3 reset()
+assert(currentTrack=="abuse04")
+sector=4 reset()
+assert(not currentTrack) -- level00 has no earlier track
+sector=5 reset()
+assert(room.art=="room02" and currentTrack=="abuse01")
+sector=23 reset()
+assert(currentTrack=="abuse04")
+sector=24 reset()
+assert(not currentTrack)
+playMusic("victory",true)
+assert(audioLog["music/victory"]==1)
+showTitle()
+assert(audioLog["music/intro"]==0 and not audioLog["music/victory"])
+print("Music map lookup, fallback, custom rooms and title transitions passed")
+""")

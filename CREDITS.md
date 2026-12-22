@@ -8,7 +8,7 @@ Crack dot Com created Abuse. The upstream notices also credit Justin Cassidy
 and other data contributors. See the [original authors](original/AUTHORS),
 [licensing notes](COPYING), [GPL](original/COPYING.GPL) and
 [WTFPL](original/COPYING.WTFPL) for the original materials and exceptions.
-The Playdate build uses synthesized sound effects and omits Bobby Prince’s music and sound files.
+The standard Playdate build uses synthesized sound effects and omits Bobby Prince’s music and sound files.
 
 The upstream notices describe the reference material. A license for the new
 Lua implementation and Python tooling has not yet been selected.

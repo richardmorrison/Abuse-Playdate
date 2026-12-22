@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.17
+# Abuse for Playdate · v0.18
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -19,6 +19,8 @@ For a sideloadable archive, zip the entire bundle, keeping the `Abuse.pdx`
 directory at the top level. On macOS or Linux with `zip` installed, run
 `zip -r Abuse.pdx.zip Abuse.pdx`. The bundle and ZIP are local build outputs
 and are excluded from Git.
+
+See the [local audio guide](audio.md) for optional music and sound effects.
 
 ## Controls
 
@@ -208,6 +210,7 @@ the corridor’s background density so the targets stay visible.
 | 0.15 | Custom wrapping paper, animated card and icon, pressed states and launch transition. |
 | 0.16 | Skippable story crawl, animated smoke and full-width title artwork. |
 | 0.17 | Original studio logo, timed fades and a static Reduce Flashing option. |
+| 0.18 | Independent sound cues and optional local MIDI rendering, music streaming and WAV effects. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)
