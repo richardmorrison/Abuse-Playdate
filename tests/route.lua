@@ -32,6 +32,12 @@ advance()
 assert(p.hp==5 and state=='play')
 keys={r=true,a=true}
 for i=1,340 do
+ -- Hold position before the first jump so the next guard enters AUTO range.
+ if i==135 then
+  keys.r=false
+  for j=1,24 do advance() end
+  keys.r=true
+ end
  keys.b=p.ground and p.x>704 and p.x<750
  advance()
 end
@@ -60,6 +66,11 @@ advance()
 keys={}
 for i=1,40 do advance() end
 assert(p.y==upper and not station.dest)
+-- Face the exit and fire from the lift before approaching the last jump.
+keys={r=true,a=true}
+advance()
+keys={a=true}
+for i=1,42 do advance() end
 keys={r=true,a=true}
 for i=1,200 do
  keys.b=p.ground and p.x>1574 and p.x<1620

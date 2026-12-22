@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.12
+# Abuse for Playdate · v0.13
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -25,7 +25,7 @@ and are excluded from Git.
 | Input | Action |
 | --- | --- |
 | Left / Right | Run and change facing direction. |
-| A | Hold to fire. AUTO fires rapidly. RAIL pierces enemies. SCATTER fires five short-range pellets. |
+| A | Hold to fire. AUTO fires five times per second at 30 fps. RAIL pierces enemies. SCATTER fires five short-range pellets. |
 | B on the title screen | Switch which crank direction aims right. Saved separately in `controls`. |
 | B in game | Jump. After a sector, press B to advance. After death, retry the current sector. After victory, return to sector select. |
 | Crank | Aim independently of movement. Aim right with the crank away from you (90° default) or toward you (270° optional). Up and down stay fixed. |
@@ -182,6 +182,7 @@ the corridor’s background density so the targets stay visible.
 | 0.10 | Original idle, falling and landing sequences with per-frame torso alignment. |
 | 0.11 | Movement-driven player and ant strides and pose-specific muzzle flashes. |
 | 0.12 | Optional horizontal crank reversal on the title screen. The original grip remains the default. |
+| 0.13 | AUTO firing interval, accelerating tracers, short-range collision and closed gate protection. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

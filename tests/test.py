@@ -16,7 +16,7 @@ local function atlas(name)
  end}
 end
 local g={pushContext=noop,popContext=noop,clear=noop,image={new=function() return image end},imagetable={new=atlas},
- drawRect=noop,fillRect=noop,setColor=noop,drawText=noop,setImageDrawMode=noop,setDrawOffset=noop}
+ drawLine=noop,drawRect=noop,fillRect=noop,setColor=noop,drawText=noop,setImageDrawMode=noop,setDrawOffset=noop}
 playdate={setMenuImage=function(im) assert(im) end,datastore={read=function(key)
  if key=="controls" then return controls end
  return saved
@@ -129,6 +129,32 @@ for frame=13,36 do
     end
 end
 print("Stride transitions and 72 muzzle positions passed")
+
+weapon=1
+reset()
+enemies={}
+crank=90
+keys={a=true}
+local start=p.x+17
+for i,distance in ipairs({9,18,28.5,39,51.5,64,79,94,112,130,151.5,173}) do
+    update()
+    assert(#shots==math.ceil(i/6))
+    assert(shots[1].x==start+distance and shots[1].age==i)
+end
+keys={}
+update()
+assert(#shots==1 and shots[1].age==7)
+reset()
+keys={a=true}
+enemies={{x=p.x+4,y=p.y,hp=1,face=-1}}
+update()
+assert(#enemies==0 and #shots==0)
+reset()
+p.x=gate-12
+enemies={{x=gate+15,y=p.y,hp=3,face=-1}}
+update()
+assert(#shots==0 and enemies[1].hp==3)
+print("AUTO cadence, acceleration, expiry, close hit and closed gate passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.

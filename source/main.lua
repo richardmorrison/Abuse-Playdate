@@ -51,7 +51,7 @@ local shaft,upper,lower=1275,180,375
 local gate,switch,kit=1320,1910,1540
 local guns=assert(g.imagetable.new("guns"))
 local weapons={
-    {name="AUTO",cooldown=4,tone=125,angles={0}},
+    {name="AUTO",automatic=true,cooldown=6,tone=125,angles={0}},
     {name="RAIL",cooldown=15,tone=680,angles={0},pierces=true,pose=0,large=true},
     {name="SCATTER",cooldown=18,tone=85,angles={-16,-8,0,8,16},pose=24,range=160},
 }
@@ -136,6 +136,9 @@ local function swap()
 end
 menu:addMenuItem("Swap weapon",swap)
 
+local function gateBlocks(y)
+    return station and y>=75 and y<upper-station.door
+end
 local function solid(x,y)
     if boss then return x<20 or x>=380 or y<45 or y>=165 end
     if nodes then
@@ -147,7 +150,7 @@ local function solid(x,y)
     if station then
         -- A retractable cover keeps walkers from falling down the lift shaft.
         if x>=1260 and x<1290 and y>=upper and y<upper+6 then return true end
-        if x>=gate and x<gate+12 and y>=75 and y<upper-station.door then return true end
+        if x>=gate and x<gate+12 and gateBlocks(y) then return true end
     end
     if room then return x<0 or x>=room.width or y<90 or y>=180 end
     local row=maps[sector][1+math.floor(y/15)]
@@ -316,6 +319,15 @@ local function muzzlePosition(gun)
     return x+offsets[i+1],y-offsets[i+2]
 end
 
+-- guns.lsp starts at 15. cop.cpp multiplies by 6/5 before each of six
+-- physics ticks. Split each tick over two 30 Hz frames without rounding.
+local autoTravel={}
+local speed=15
+for i=1,6 do
+    speed=math.floor(speed*6/5)
+    autoTravel[i]=speed/2
+end
+
 local function update()
     tick=tick+1
     p.immune=math.max(0,p.immune-1)
@@ -353,10 +365,13 @@ local function update()
     p.ax,p.ay=math.cos(math.rad(angle)),-math.sin(math.rad(angle))
     if held(pd.kButtonA)==1 and p.cool<=0 then
         local gun=weapons[weapon]
-        Effects.muzzle(muzzlePosition(gun))
+        local mx,my=muzzlePosition(gun)
+        Effects.muzzle(mx,my)
         for _,offset in ipairs(gun.angles) do
             local theta=math.rad(angle+offset)
-            shots[#shots+1]={x=p.x,y=p.y-19,dx=4*math.cos(theta),dy=-4*math.sin(theta),
+            shots[#shots+1]={x=p.x,y=p.y-19,
+                muzzleX=gun.automatic and mx,muzzleY=gun.automatic and my,
+                age=gun.automatic and 0 or nil,dx=4*math.cos(theta),dy=-4*math.sin(theta),
                 rail=gun.pierces,remaining=gun.range}
         end
         p.cool,p.reload=gun.cooldown,gun.cooldown
@@ -368,13 +383,32 @@ local function update()
     end
     for i=#shots,1,-1 do
         local b=shots[i]
-        for step=1,(b.rail and 8 or 4) do
-            -- Measure travel along the shot so player motion cannot extend its range.
-            if b.remaining then
-                if b.remaining<=0 then b.hit=true break end
-                b.remaining=b.remaining-4
+        local travel=b.rail and 32 or 16
+        local lead=0
+        if b.age then
+            if b.age==0 then
+                -- Sweep to the barrel first so walls and nearby targets block the shot.
+                lead=math.ceil(math.max(math.abs(b.muzzleX-b.x),math.abs(b.muzzleY-b.y))/3)
+                b.lastX,b.lastY=b.muzzleX,b.muzzleY
+            else
+                b.lastX,b.lastY=b.x,b.y
             end
-            b.x,b.y=b.x+b.dx,b.y+b.dy
+            travel=autoTravel[1+math.floor(b.age/2)] or 0
+            b.age=b.age+1
+            if travel==0 then b.hit=true end
+        end
+        for step=1-lead,math.ceil(travel/4) do
+            if step<=0 then
+                b.x=b.muzzleX+(b.muzzleX-p.x)*step/lead
+                b.y=b.muzzleY+(b.muzzleY-p.y+19)*step/lead
+            else
+                if b.remaining then
+                    if b.remaining<=0 then b.hit=true break end
+                    b.remaining=b.remaining-4
+                end
+                local scale=math.min(1,travel/4-step+1)
+                b.x,b.y=b.x+b.dx*scale,b.y+b.dy*scale
+            end
             if nodes and hitNode(b) then b.hit=true break end
             if solid(b.x,b.y) then
                 Effects.impact(b.x,b.y)
@@ -400,7 +434,8 @@ local function update()
             end
             for j=#enemies,1,-1 do
                 local a=enemies[j]
-                if math.abs(b.x-a.x)<17 and b.y<a.y and b.y>a.y-26 then
+                if math.abs(b.x-a.x)<17 and b.y<a.y and b.y>a.y-26
+                    and not (gateBlocks(b.y) and (b.x<gate)~=(a.x<gate)) then
                     a.hp=a.hp-(b.rail and 3 or 1)
                     a.flash=3
                     if a.hp<=0 then
@@ -663,8 +698,12 @@ function pd.update()
         torso:draw(x-32,y-46)
     end
     for _,b in ipairs(shots) do
-        local radius=b.remaining and 1 or 2
-        g.fillRect(b.x-radius,b.y-1,2*radius+1,3)
+        if b.age then
+            g.drawLine(b.lastX,b.lastY,b.x,b.y)
+        else
+            local radius=b.remaining and 1 or 2
+            g.fillRect(b.x-radius,b.y-1,2*radius+1,3)
+        end
         if b.rail then
             for t=1,5 do g.fillRect(b.x-t*b.dx,b.y-t*b.dy,3,2) end
         end
