@@ -29,11 +29,15 @@ local function advance()
 end
 local route=coroutine.create(function()
 """ + route + """
-    keys={a=true}
+    -- Leave the new room on screen for visual inspection after the route.
+    sector,weapon=3,2
+    reset()
+    keys={r=true,a=true}
     crank=90
-    swap()
-    swap()
-    for i=1,3 do advance() end
+    for i=1,14 do advance() end
+    keys={}
+    crank=45
+    advance()
 end)
 function playdate.update()
     for i=1,10 do

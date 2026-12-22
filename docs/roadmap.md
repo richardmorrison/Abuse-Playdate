@@ -1,7 +1,7 @@
 # Playdate development
 
-Version 0.6 includes three sectors, three weapons, lift and gate interactions,
-session checkpoints, dynamic lighting, animated enemy deaths and the Warden fight. See the [guide](guide.md) for the
+Version 0.7 includes four sectors, three weapons, lift and gate interactions,
+destructible power nodes, session checkpoints, dynamic lighting, animated enemy deaths and the Warden fight. See the [guide](guide.md) for the
 build and test process.
 
 ## Before a public release

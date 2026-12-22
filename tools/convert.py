@@ -29,25 +29,30 @@ def bitmap(b,actor=False,threshold=65):
  return gray
 
 tiles={int(n.split()[0]):b for f in (DATA/'art/fore').glob('*.spe') for n,t,b in spe(f.relative_to(DATA).with_suffix('').as_posix()) if t==5 and n.split()[0].isdigit()}
-level=next(b for n,t,b in spe('levels/level01') if n=='fgmap')
-width,height=struct.unpack_from('<II',level)
-left,top,cols,rows=14,85,67,30
-assert left+cols<=width and top+rows<=height
-scene=Image.new('L',(cols*30,rows*15))
-walls=[]
-for y in range(rows):
- row=''
- for x,num in enumerate(struct.unpack_from(f'<{cols}H',level,8+2*((top+y)*width+left))):
-  tile=tiles[num&16383]
-  row+='#' if tile[457] else '.'
-  scene.paste(bitmap(tile),(30*x,15*y))
- walls.append(row)
-for y in range(scene.height):
- for x in range(scene.width):
-  v=scene.getpixel((x,y))
-  edge=y%15==0 and walls[y//15][x//30]=='#' and walls[y//15-1][x//30]=='.'
-  scene.putpixel((x,y),255 if edge or v>[32,135,170,80][x%2+2*(y%2)] else 0)
-scene.convert('1').save(out/'sector.png')
+def corridor(name,level_name,left,top,cols,rows):
+ level=next(b for n,t,b in spe('levels/'+level_name) if n=='fgmap')
+ width,height=struct.unpack_from('<II',level)
+ assert left+cols<=width and top+rows<=height
+ scene=Image.new('L',(cols*30,rows*15))
+ walls=[]
+ for y in range(rows):
+  row=''
+  for x,num in enumerate(struct.unpack_from(f'<{cols}H',level,8+2*((top+y)*width+left))):
+   tile=tiles[num&16383]
+   row+='#' if tile[457] else '.'
+   scene.paste(bitmap(tile),(30*x,15*y))
+  walls.append(row)
+ for y in range(scene.height):
+  for x in range(scene.width):
+   v=scene.getpixel((x,y))
+   if name=="grid" and 90<=y<180: v=v if x%4==0 and y%4==0 else v//2
+   edge=y%15==0 and walls[y//15][x//30]=='#' and walls[y//15-1][x//30]=='.'
+   scene.putpixel((x,y),255 if edge or v>[32,135,170,80][x%2+2*(y%2)] else 0)
+ scene.convert('1').save(out/(name+'.png'))
+ return walls
+
+walls=corridor('sector','level01',14,85,67,30)
+grid=corridor('grid','level04',26,14,29,16)
 sheet=Image.new('RGBA',(64*8,48*6))
 for name,base,count,start in [('cop','4wlk',10,0),('cop','stopped',1,10),('cop','jump_up',1,11),('coptop','4gma',24,12),('ant','awlk',10,36)]:
  archive={n:b for n,t,b in spe('art/'+name)}
@@ -88,6 +93,7 @@ for y in range(240):
   hall.putpixel((x,y),255 if edge or v>[45,145,180,90][x%2+2*(y%2)] else 0)
 hall.convert('1').save(out/'relay.png')
 with (out/'map.lua').open('a') as f:
+ f.write('grid = {\n'+''.join('  "'+r+'",\n' for r in grid)+'}\n')
  f.write('relay = {\n'+''.join('  "'+r+'",\n' for r in relay)+'}\n')
 flies=Image.new('RGBA',(48*5,40*2))
 for i,(_,_,b) in enumerate(list(spe('art/flyer'))[:10]):

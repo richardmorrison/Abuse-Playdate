@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.6
+# Abuse for Playdate · v0.7
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -52,7 +52,12 @@ the weapon name and leaves shots already in flight unchanged.
 2. **Relay Hall.** You start with RAIL equipped. Jump onto the three raised
    decks and watch for four diving flyers among ten ground enemies. Clear the
    hall and reach the right exit.
-3. **The Vault.** The dotted line shows the Warden’s next shot. Jump as a low
+3. **Security Grid.** Target the overhead square immediately left of each
+   barrier. One hit disables the gate. With the crank docked, stand on the
+   floor chevron, face right and hold Up + A. Release Up to fire straight
+   at the approaching ants. Clear all six and head right. Retrying restores
+   all three barriers.
+4. **The Vault.** The dotted line shows the Warden’s next shot. Jump as a low
    bolt approaches and stay grounded for high bolts. Fire while the shield is
    down. Bolts speed up at half health.
 
@@ -69,7 +74,7 @@ python3 tests/test.py
 ```
 
 The [test script](../tests/test.py) runs the Lua game with stand-ins for Playdate APIs.
-A successful run prints two `SECTOR CLEAR` lines followed by `MISSION CLEAR`.
+A successful run prints three `SECTOR CLEAR` lines followed by `MISSION CLEAR`.
 It checks aiming, the lift and gate, healing, weapon changes, retries, boss
 shield timing and a fresh run after victory. It does not validate SDK rendering,
 audio or device performance. Rebuild and check those separately in the simulator
@@ -80,8 +85,8 @@ and on hardware.
 Run `python3 tests/simulator.py` with `pdc` on PATH, then open `RouteTest.pdx`
 in the Simulator. This separate build runs [the shared route](../tests/route.lua)
 with scripted inputs and real SDK graphics and audio. Check the console for
-two `SECTOR CLEAR` lines, then `MISSION CLEAR` and `THREE SECTOR TEST PASSED`.
-The test ends on a still frame of SCATTER firing. Open `Abuse.pdx` to play
+three `SECTOR CLEAR` lines, then `MISSION CLEAR` and `FOUR SECTOR TEST PASSED`.
+The test ends on a still frame of Security Grid. Open `Abuse.pdx` to play
 with normal controls. The accelerated test does not measure device performance.
 
 ### Regenerate graphics and maps
@@ -104,6 +109,10 @@ come from the original map. The lift, gate, switch, health kit and enemy
 placements were added for this adaptation. The Warden uses five poses from
 `art/boss.spe` with a new attack pattern.
 
+Security Grid uses columns 26–54 and rows 14–29 from `level04.spe`.
+Its barriers, firing markers and enemies are new. The converter reduces
+the corridor’s background density so the targets stay visible.
+
 ### Scope and testing
 
 | Version | Milestone |
@@ -114,12 +123,13 @@ placements were added for this adaptation. The Warden uses five poses from
 | 0.4 | Vertical scrolling, lower passage, lift, power gate and health kit. |
 | 0.5 | Dynamic lights, animated impacts, ant collapses, falling flyers and Warden explosions. |
 | 0.6 | SCATTER, distinct weapon poses, cooldown bar and shared simulator route. |
+| 0.7 | Security Grid, destructible power nodes and a four-sector test route. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)
 for the repository’s source and asset notices.
 
-The v0.6 scripted route passed in Playdate Simulator. On a device, check
+The v0.7 scripted route passed in Playdate Simulator. On a device, check
 docked and undocked aiming, sprite visibility on the moving lift, input
 responsiveness in Relay Hall and the Warden’s shot warnings. Include the
 version, sector, device or simulator, crank position and reproduction steps

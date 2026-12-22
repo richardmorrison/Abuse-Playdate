@@ -2,10 +2,13 @@ import "map"
 import "effects"
 local pd,g=playdate,playdate.graphics
 pd.display.setRefreshRate(30)
-local scenes={assert(g.image.new("sector")),assert(g.image.new("relay")),assert(g.image.new("vault"))}
+local scenes={assert(g.image.new("sector")),assert(g.image.new("relay")),assert(g.image.new("grid")),assert(g.image.new("vault"))}
 local flies=assert(g.imagetable.new("flies"))
 local warden=assert(g.imagetable.new("warden"))
-local boss,station
+local boss,station,nodes
+local maps={walls,relay,grid}
+local exits={1770,1770,810}
+local nextRoom={"Enter relay hall","Enter grid","Enter vault"}
 local shaft,upper,lower=1275,180,375
 local gate,switch,kit=1320,1910,1540
 local guns=assert(g.imagetable.new("guns"))
@@ -25,9 +28,16 @@ local function reset()
     p={x=110,y=180,vy=0,hp=5,face=1,immune=0,cool=0,ground=true}
     enemies={}
     shots,tick,state={},0,"play"
-    boss=nil
+    boss,nodes=nil,nil
     station=sector==1 and {door=0,med=true,notice=0} or nil
     if sector==3 then
+        nodes={235,485,735}
+        for _,x in ipairs({198,380,435,625,694,805}) do
+            enemies[#enemies+1]={x=x,y=180,hp=3,face=-1}
+        end
+        return
+    end
+    if sector==4 then
         p.x,p.y=68,165
         boss={hp=60,clock=0,low=true,bolts={},flash=0,open=false}
         return
@@ -63,12 +73,18 @@ menu:addMenuItem("Swap weapon",swap)
 
 local function solid(x,y)
     if boss then return x<20 or x>=380 or y<45 or y>=165 end
+    if nodes then
+        if x<30 or x>=840 then return true end
+        for _,nx in ipairs(nodes) do
+            if x>=nx and x<nx+6 then return true end
+        end
+    end
     if station then
         -- A retractable cover keeps walkers from falling down the lift shaft.
         if x>=1260 and x<1290 and y>=upper and y<upper+6 then return true end
         if x>=gate and x<gate+12 and y>=75 and y<upper-station.door then return true end
     end
-    local row=(sector==1 and walls or relay)[1+math.floor(y/15)]
+    local row=maps[sector][1+math.floor(y/15)]
     local i=1+math.floor(x/30)
     return not row or row:sub(i,i)~="."
 end
@@ -167,6 +183,40 @@ local function stationUpdate()
     return false
 end
 
+-- The node is 53 pixels above the muzzle. Standing 53 pixels to its
+-- left puts the center on the docked 45-degree diagonal.
+local function hitNode(b)
+    for i,nx in ipairs(nodes) do
+        if math.abs(b.x-(nx-16))<=10 and math.abs(b.y-108)<=10 then
+            table.remove(nodes,i)
+            Effects.impact(nx-16,108)
+            Effects.impact(nx,148)
+            beep(760)
+            return true
+        end
+    end
+    return false
+end
+
+local function drawGrid()
+    for _,nx in ipairs(nodes) do
+        g.fillRect(nx-18,90,4,9)
+        g.fillRect(nx-26,98,21,21)
+        g.setColor(g.kColorBlack)
+        g.fillRect(nx-24,100,17,17)
+        g.setColor(g.kColorWhite)
+        g.drawRect(nx-21,103,11,11)
+        g.fillRect(nx-17,107,3,3)
+        g.drawRect(nx,90,6,90)
+        for y=92+tick%8,175,8 do g.fillRect(nx+1,y,4,4) end
+        -- Floor chevron marks a firing position for docked players.
+        g.setColor(g.kColorBlack)
+        g.fillRect(nx-77,168,17,12)
+        g.setColor(g.kColorWhite)
+        for i=0,6 do g.fillRect(nx-75+i,171+i,13-2*i,1) end
+    end
+end
+
 local function update()
     tick=tick+1
     p.immune=math.max(0,p.immune-1)
@@ -212,6 +262,7 @@ local function update()
                 b.remaining=b.remaining-4
             end
             b.x,b.y=b.x+b.dx,b.y+b.dy
+            if nodes and hitNode(b) then b.hit=true break end
             if solid(b.x,b.y) then
                 Effects.impact(b.x,b.y)
                 b.hit=true
@@ -272,12 +323,13 @@ local function update()
                 a.vy=a.vy or 0
                 vertical(a)
             end
-            if math.abs(d)<22 and math.abs(a.y-p.y)<24 and p.immune==0 then
+            local separated=nodes and nodes[1] and p.x<nodes[1] and a.x>nodes[1]
+            if not separated and math.abs(d)<22 and math.abs(a.y-p.y)<24 and p.immune==0 then
                 damage()
             end
         end
     end
-    if p.x>=1770 and #enemies==0 and (not station or p.y<=upper and station.enabled) then
+    if state=="play" and not boss and p.x>=exits[sector] and (not nodes or #nodes==0) and #enemies==0 and (not station or p.y<=upper and station.enabled) then
         state="SECTOR CLEAR"
         beep(880)
     end
@@ -356,7 +408,7 @@ function pd.update()
         p.frame,p.ax,p.ay=13,1,0
         for _,a in ipairs(enemies) do a.flash=0 end
     end
-    local camera=boss and 0 or math.max(0,math.min(1460,p.x-158))
+    local camera=boss and 0 or math.max(0,math.min(nodes and 470 or 1460,p.x-158))
     local scroll=station and math.min(210,math.max(0,p.y-180)) or 0
     if scroll>0 then camera=math.min(1610,math.max(0,p.x-158)) end
     g.setDrawOffset(-camera,-scroll)
@@ -389,7 +441,8 @@ function pd.update()
     end
     g.drawRect(p.x+p.ax*40-3,p.y-22+p.ay*40,6,6)
     if station then drawStation() end
-    if boss then drawBoss() else label("EXIT",1770,124) end
+    if nodes then drawGrid() end
+    if boss then drawBoss() else label("EXIT",exits[sector],124) end
     g.setDrawOffset(0,0)
     g.setColor(g.kColorBlack)
     g.fillRect(0,0,400,27)
@@ -410,12 +463,17 @@ function pd.update()
         if boss then
             hint=boss.open and "Shield down   /   Fire!" or
                 (boss.low and "Low shot   /   Jump over it" or "High shot   /   Stay grounded")
+        elseif nodes and #nodes>0 then
+            local dist=nodes[1]-p.x
+            if dist<60 then hint="Step left to the floor marker"
+            elseif dist<=78 then hint=pd.isCrankDocked() and "Face right   /   Hold Up + A" or "Aim at the overhead square"
+            else hint="Shoot the nodes above each gate" end
         elseif #enemies==0 then hint="Sector secure. Reach the exit  >>"
         elseif tick<100 and sector==1 then hint="A  Fire      B  Jump      Crank  Aim"
-        elseif p.x>=1770 then hint="Clear remaining hostiles  <<" end
+        elseif p.x>=exits[sector] then hint="Clear remaining hostiles  <<" end
         label(station and stationHint() or hint,12,215)
     else
-        local action=state=="SECTOR CLEAR" and (sector==1 and "Enter relay hall" or "Enter vault") or
+        local action=state=="SECTOR CLEAR" and nextRoom[sector] or
             state=="MISSION CLEAR" and "New run" or "Retry sector"
         label(state.."    B  "..action,12,215)
     end

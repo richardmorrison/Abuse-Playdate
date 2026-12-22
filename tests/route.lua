@@ -117,7 +117,49 @@ assert(state=='SECTOR CLEAR')
 keys={b=true}
 crank=nil
 advance()
-assert(sector==3 and boss.hp==60 and weapon==2)
+assert(sector==3 and #nodes==3 and #enemies==6)
+-- Fire from spawn using absolute crank aim, then retry the checkpoint.
+crank=90-math.deg(math.atan(53,219-p.x))
+keys={a=true}
+for i=1,6 do advance() end
+assert(#nodes==2)
+crank=nil
+keys={}
+for i=1,300 do advance() end
+assert(state=="SIGNAL LOST")
+keys={b=true}
+advance()
+assert(sector==3 and #nodes==3 and #enemies==6 and p.hp==5)
+keys={r=true,a=true}
+for i=1,45 do advance() end
+assert(p.x<235 and #nodes==3 and solid(235,120))
+keys={}
+for i=1,80 do advance() end
+assert(#nodes==3 and #enemies==5 and p.hp==5)
+for _,nx in ipairs({235,485,735}) do
+ for i=1,100 do
+  if p.x>=nx-72 and p.x<=nx-66 then break end
+  keys={l=p.x>nx-66,r=p.x<nx-72,a=true}
+  advance()
+ end
+ keys={r=true}
+ advance()
+ keys={u=true,a=true}
+ for i=1,25 do
+  advance()
+  if not solid(nx,120) then break end
+ end
+ assert(not solid(nx,120))
+ keys={a=true}
+ for i=1,32 do advance() end
+end
+keys={r=true,a=true}
+for i=1,80 do advance() end
+print(state,p.x,p.y,#enemies,p.hp)
+assert(state=="SECTOR CLEAR" and #nodes==0)
+keys={b=true}
+advance()
+assert(sector==4 and boss.hp==60 and weapon==2)
 keys={a=true}
 for i=1,30 do advance() end
 assert(boss.hp==60)
@@ -126,7 +168,7 @@ for i=1,900 do advance() end
 assert(state=='SIGNAL LOST')
 keys={b=true}
 advance()
-assert(sector==3 and p.hp==5 and boss.hp==60)
+assert(sector==4 and p.hp==5 and boss.hp==60)
 keys={a=true}
 for i=1,1200 do
  local bolt=boss.bolts[1]
@@ -141,4 +183,4 @@ for i=1,32 do advance() end
 keys={b=true}
 advance()
 assert(sector==1 and weapon==1 and #enemies==9 and station.med and not station.enabled)
-print("THREE SECTOR TEST PASSED")
+print("FOUR SECTOR TEST PASSED")
