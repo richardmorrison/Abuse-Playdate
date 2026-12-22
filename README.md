@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.9 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.10 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,14 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Player animation in v0.10
+
+The player now uses the [original idle, falling and landing poses](original/data/lisp/people.lsp#L602).
+Standing still cycles through six frames. Landing in place plays three frames,
+while a running landing goes straight into the stride. The torso follows the
+height of each pose using the [original alignment rule](original/src/cop.cpp#L761).
+The animations use the Playdate walk cycle cadence. Jump physics and controls are unchanged.
 
 ## Original backgrounds in v0.9
 

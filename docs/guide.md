@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.9
+# Abuse for Playdate · v0.10
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -172,6 +172,7 @@ the corridor’s background density so the targets stay visible.
 | 0.5 | Dynamic lights, animated impacts, ant collapses, falling flyers and Warden explosions. |
 | 0.6 | SCATTER, distinct weapon poses, cooldown bar and shared simulator route. |
 | 0.7 | Security Grid, destructible power nodes and a four-sector test route. |
+| 0.10 | Original idle, falling and landing sequences with per-frame torso alignment. |
 | 0.9 | Separate scrolling background art in nine sections using original map coordinates and rates. |
 | 0.8 | 20 more rooms, spike strips, title screen, persistent unlocks, pause maps and the 24-sector route. |
 

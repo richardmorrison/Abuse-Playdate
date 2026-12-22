@@ -6,7 +6,7 @@ lua.execute("""
 local noop=function() end
 local image={draw=noop,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={guns=48,actors=46,flies=10,warden=5,effects=23,lights=4}
+local sizes={guns=48,actors=55,flies=10,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -38,6 +38,7 @@ local advance=playdate.update
 """+(source.parent/"tests/route.lua").read_text())
 
 lua.execute("""
+for i=47,55 do assert(seen.actors[i],"missing player pose "..i) end
 for i=1,48 do assert(seen.guns[i]) end
 for i=1,23 do assert(seen.effects[i], "missing effect "..i) end
 for i=1,4 do assert(seen.lights[i]) end

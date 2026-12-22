@@ -83,11 +83,17 @@ def corridor(name,level_name,left,top,cols,rows):
 
 walls=corridor('sector','level01',14,85,67,30)
 grid=corridor('grid','level04',26,14,29,16)
-sheet=Image.new('RGBA',(64*8,48*6))
-for name,base,count,start in [('cop','4wlk',10,0),('cop','stopped',1,10),('cop','jump_up',1,11),('coptop','4gma',24,12),('ant','awlk',10,36)]:
+sheet=Image.new('RGBA',(64*8,48*7))
+torso_offsets={}
+for name,base,count,start,first in [('cop','4wlk',10,0,1),('cop','stopped',1,10,1),('cop','jump_up',1,11,1),
+                              ('coptop','4gma',24,12,1),('ant','awlk',10,36,1),
+                              ('cop','jump_down',1,46,1),('cop','4jmp',3,47,3),('cop','stopped',5,50,2)]:
  archive={n:b for n,t,b in spe('art/'+name)}
  for i in range(count):
-  im,cx=bitmap(archive[base if base=='jump_up' else f'{base}{i+1:04}.pcx'],True)
+  key=base if base.startswith('jump_') else f'{base}{i+first:04}.pcx'
+  im,cx=bitmap(archive[key],True)
+  # cop.cpp aligns the torso with the unoutlined lower sprite.
+  if name=='cop': torso_offsets[start+i+1]=29-(im.height-2)
   k=start+i
   sheet.paste(im,(k%8*64+32-cx,k//8*48+47-im.height))
 sheet.save(out/'actors-table-64-48.png')
@@ -228,3 +234,6 @@ with (out/'map.lua').open('a') as f:
  for key,(xm,xd,ym,yd,xp,yp) in layers.items():
   f.write(f'  {key}={{xm={xm},xd={xd},ym={ym},yd={yd},xp={xp},yp={yp}}},\n')
  f.write('}\n')
+
+with (out/'map.lua').open('a') as f:
+ f.write('torsoOffsets = {'+', '.join(f'[{i}]={v}' for i,v in torso_offsets.items())+'}\n')

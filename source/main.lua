@@ -267,10 +267,25 @@ local function drawGrid()
     end
 end
 
+-- Original cop.spe sequences, played at the walk cycle cadence.
+local idleFrames={11,51,52,53,54,55}
+local function bodyFrame()
+    if station and station.dest then return 12 end
+    if not p.ground then return p.vy>0 and 47 or 12 end
+    if p.walk then return 1+math.floor(tick/2)%10 end
+    local elapsed=tick-(p.stillSince or 0)
+    if p.landed then
+        if elapsed<6 then return 48+math.floor(elapsed/2) end
+        elapsed=elapsed-6
+    end
+    return idleFrames[1+math.floor(elapsed/2)%6]
+end
+
 local function update()
     tick=tick+1
     p.immune=math.max(0,p.immune-1)
     p.cool=p.cool-1
+    local wasGrounded,wasWalking=p.ground,p.walk
     local riding=station and stationUpdate()
     local dx=held(pd.kButtonRight)-held(pd.kButtonLeft)
     p.walk=not riding and dx~=0
@@ -280,6 +295,12 @@ local function update()
         if boss then p.x=math.min(p.x,215) end
         if pd.buttonJustPressed(pd.kButtonB) and p.ground then p.vy=-10 beep(310) end
         vertical(p)
+    end
+    if riding or p.walk or not p.ground then
+        p.landed=false
+    elseif not wasGrounded or wasWalking then
+        p.stillSince=tick
+        p.landed=not wasGrounded
     end
     if room then
         for _,x in ipairs(room.strips) do
@@ -591,10 +612,11 @@ function pd.update()
         end
     end
     if p.immune%4<2 then
-        actor(not p.ground and 12 or p.walk and 1+math.floor(tick/2)%10 or 11,p)
+        local body=bodyFrame()
+        actor(body,p)
         local pose=weapons[weapon].pose
         local torso=pose and guns:getImage(pose+p.frame-12) or frames:getImage(p.frame)
-        torso:draw(p.x-32,p.y-46)
+        torso:draw(p.x-32+(p.face<0 and 4 or 0),p.y-46+torsoOffsets[body])
     end
     for _,b in ipairs(shots) do
         local radius=b.remaining and 1 or 2
