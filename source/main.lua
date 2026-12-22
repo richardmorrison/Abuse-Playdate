@@ -8,7 +8,13 @@ local warden=assert(g.imagetable.new("warden"))
 local boss,station
 local shaft,upper,lower=1275,180,375
 local gate,switch,kit=1320,1910,1540
-local sector,rail=1,false
+local guns=assert(g.imagetable.new("guns"))
+local weapons={
+    {name="AUTO",cooldown=4,tone=125,angles={0}},
+    {name="RAIL",cooldown=15,tone=680,angles={0},pierces=true,pose=0},
+    {name="SCATTER",cooldown=18,tone=85,angles={-16,-8,0,8,16},pose=24,range=160},
+}
+local sector,weapon=1,1
 local frames=assert(g.imagetable.new("actors"))
 local tone=pd.sound.synth.new(pd.sound.kWaveSquare)
 tone:setVolume(0.12)
@@ -48,10 +54,10 @@ end
 reset()
 local menu=pd.getSystemMenu()
 menu:addMenuItem("Restart sector",reset)
-menu:addMenuItem("New run",function() sector=1 rail=false reset() end)
+menu:addMenuItem("New run",function() sector=1 weapon=1 reset() end)
 local function swap()
-    rail=not rail
-    beep(rail and 520 or 240)
+    weapon=weapon%#weapons+1
+    beep(weapons[weapon].tone)
 end
 menu:addMenuItem("Swap weapon",swap)
 
@@ -184,9 +190,14 @@ local function update()
     p.ax,p.ay=math.cos(math.rad(angle)),-math.sin(math.rad(angle))
     if held(pd.kButtonA)==1 and p.cool<=0 then
         Effects.muzzle(p.x+18*p.ax,p.y-19+18*p.ay)
-        shots[#shots+1]={x=p.x,y=p.y-19,dx=p.ax*4,dy=p.ay*4,rail=rail}
-        p.cool=rail and 15 or 4
-        beep(rail and 680 or 125)
+        local gun=weapons[weapon]
+        for _,offset in ipairs(gun.angles) do
+            local theta=math.rad(angle+offset)
+            shots[#shots+1]={x=p.x,y=p.y-19,dx=4*math.cos(theta),dy=-4*math.sin(theta),
+                rail=gun.pierces,remaining=gun.range}
+        end
+        p.cool,p.reload=gun.cooldown,gun.cooldown
+        beep(gun.tone)
     end
     if boss then
         attack()
@@ -195,6 +206,11 @@ local function update()
     for i=#shots,1,-1 do
         local b=shots[i]
         for step=1,(b.rail and 8 or 4) do
+            -- Measure travel along the shot so player motion cannot extend its range.
+            if b.remaining then
+                if b.remaining<=0 then b.hit=true break end
+                b.remaining=b.remaining-4
+            end
             b.x,b.y=b.x+b.dx,b.y+b.dy
             if solid(b.x,b.y) then
                 Effects.impact(b.x,b.y)
@@ -334,8 +350,8 @@ function pd.update()
     Effects.step(solid)
     if state=="play" then update()
     elseif pd.buttonJustPressed(pd.kButtonB) then
-        if state=="SECTOR CLEAR" then sector=sector+1 rail=true
-        elseif state=="MISSION CLEAR" then sector=1 rail=false end
+        if state=="SECTOR CLEAR" then sector=sector+1 weapon=2
+        elseif state=="MISSION CLEAR" then sector=1 weapon=1 end
         reset()
         p.frame,p.ax,p.ay=13,1,0
         for _,a in ipairs(enemies) do a.flash=0 end
@@ -360,10 +376,13 @@ function pd.update()
     end
     if p.immune%4<2 then
         actor(not p.ground and 12 or p.walk and 1+math.floor(tick/2)%10 or 11,p)
-        frames:getImage(p.frame):draw(p.x-32,p.y-46)
+        local pose=weapons[weapon].pose
+        local torso=pose and guns:getImage(pose+p.frame-12) or frames:getImage(p.frame)
+        torso:draw(p.x-32,p.y-46)
     end
     for _,b in ipairs(shots) do
-        g.fillRect(b.x-2,b.y-1,5,3)
+        local radius=b.remaining and 1 or 2
+        g.fillRect(b.x-radius,b.y-1,2*radius+1,3)
         if b.rail then
             for t=1,5 do g.fillRect(b.x-t*b.dx,b.y-t*b.dy,3,2) end
         end
@@ -375,9 +394,12 @@ function pd.update()
     g.setColor(g.kColorBlack)
     g.fillRect(0,0,400,27)
     g.fillRect(0,210,400,30)
-    label("0"..sector.."  /  "..(rail and "RAIL" or "AUTO"),9,4)
+    label("0"..sector.."  /  "..weapons[weapon].name,9,4)
     label(boss and "WARDEN" or "HOSTILES  "..#enemies,278,4)
     g.setColor(g.kColorWhite)
+    if p.cool>0 then
+        g.fillRect(10,24,math.ceil(108*p.cool/p.reload),2)
+    end
     for i=1,5 do
         local draw=i<=p.hp and g.fillRect or g.drawRect
         draw(148+i*16,8,12,10)

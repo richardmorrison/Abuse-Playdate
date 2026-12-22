@@ -138,3 +138,13 @@ for i,radius in enumerate((12,24,40,64)):
    if falloff>0 and bayer[y%4][x%4]+0.5<6*falloff*falloff:
     lights.putpixel((128*i+64+x,64+y),(255,255,255,255))
 lights.save(out/'lights-table-128-128.png')
+
+# Two alternate weapon silhouettes, anchored exactly like the AUTO torso.
+guns=Image.new('RGBA',(64*8,48*6))
+tops={n:b for n,t,b in spe('art/coptop')}
+for row,prefix in enumerate(('4gbf','4gre')):
+ for i in range(24):
+  im,cx=bitmap(tops[f'{prefix}{i+1:04}.pcx'],True)
+  assert im.height<=47 and 0<=32-cx<=64-im.width
+  guns.paste(im,(64*(i%8)+32-cx,48*(3*row+i//8)+47-im.height))
+guns.save(out/'guns-table-64-48.png')

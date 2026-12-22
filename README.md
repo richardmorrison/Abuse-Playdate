@@ -1,8 +1,8 @@
 # Abuse for Playdate
 
-**v0.5 · Three-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.6 · Three-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
-Run, jump and fire in one direction while aiming independently with the crank.
+Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts part of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
 monochrome screen. The full campaign is still outside the scope of this build.
 
@@ -12,8 +12,21 @@ monochrome screen. The full campaign is still outside the scope of this build.
 | 02 · Relay Hall | Cross three raised decks while fighting ground enemies and diving flyers. |
 | 03 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
 
-Version 0.5 adds dithered lights that follow the action, animated impacts,
-enemy death sequences and a staged explosion when the Warden falls.
+## Weapons in v0.6
+
+Tap **Up** with the crank undocked away from a lift landing, or choose
+**Swap weapon** in the system menu. Hold **A** to fire. The line below
+the weapon name shrinks until the next shot is ready.
+
+| Weapon | Best use |
+| --- | --- |
+| AUTO | Keep firing as you move through corridors. |
+| RAIL | Line up several enemies and pierce them with one shot. |
+| SCATTER | Catch a diving flyer or hit a nearby target with several of five pellets. |
+
+All three weapons have distinct aiming poses. Dynamic lights follow the player,
+projectiles and explosions. Enable Reduce Flashing before entering a sector
+to soften these effects.
 
 ## Quick start
 
@@ -43,7 +56,7 @@ and press **Down**.
    synthesized sound. The original C++ engine and Lisp scripts remain in the
    desktop project. The Playdate build runs independently of SDL.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise the three
-   sectors with scripted inputs. The v0.5 route also passed in Playdate
+   sectors with scripted inputs. The v0.6 route also passed in Playdate
    Simulator with SDK 3.1.2. Physical hardware performance is still unverified.
 
 See the [Playdate guide](docs/guide.md) for controls, packaging, asset

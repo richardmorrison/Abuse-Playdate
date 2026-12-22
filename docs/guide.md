@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.5
+# Abuse for Playdate · v0.6
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -25,7 +25,7 @@ and are excluded from Git.
 | Input | Action |
 | --- | --- |
 | Left / Right | Run and change facing direction. |
-| A | Hold to fire. AUTO fires rapidly. RAIL fires more slowly and pierces enemies. |
+| A | Hold to fire. AUTO fires rapidly. RAIL pierces enemies. SCATTER fires five short-range pellets. |
 | B | Jump. After a sector, press B to advance. After death, retry the current sector. After victory, start a new run. |
 | Crank | Aim independently of movement. 90° points right. |
 | Up / Down with crank docked | Aim diagonally while facing left or right. |
@@ -36,6 +36,11 @@ and are excluded from Git.
 
 Checkpoints last for the current session. Restarting a sector resets its
 enemies, switches and pickups. Quitting or selecting **New run** clears progress.
+
+Weapons cycle from AUTO to RAIL to SCATTER and back. The five SCATTER
+pellets fan out over 32 degrees and travel up to 160 pixels. Each stops
+at its first hit. Switching weapons preserves the cooldown shown under
+the weapon name and leaves shots already in flight unchanged.
 
 ## Sector guide
 
@@ -70,6 +75,15 @@ shield timing and a fresh run after victory. It does not validate SDK rendering,
 audio or device performance. Rebuild and check those separately in the simulator
 and on hardware.
 
+### Run the scripted route in Playdate Simulator
+
+Run `python3 tests/simulator.py` with `pdc` on PATH, then open `RouteTest.pdx`
+in the Simulator. This separate build runs [the shared route](../tests/route.lua)
+with scripted inputs and real SDK graphics and audio. Check the console for
+two `SECTOR CLEAR` lines, then `MISSION CLEAR` and `THREE SECTOR TEST PASSED`.
+The test ends on a still frame of SCATTER firing. Open `Abuse.pdx` to play
+with normal controls. The accelerated test does not measure device performance.
+
 ### Regenerate graphics and maps
 
 [convert.py](../tools/convert.py) reads [the original game data](../original/data) using paths
@@ -99,12 +113,13 @@ placements were added for this adaptation. The Warden uses five poses from
 | 0.3 | Vault arena and Warden boss encounter. |
 | 0.4 | Vertical scrolling, lower passage, lift, power gate and health kit. |
 | 0.5 | Dynamic lights, animated impacts, ant collapses, falling flyers and Warden explosions. |
+| 0.6 | SCATTER, distinct weapon poses, cooldown bar and shared simulator route. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)
 for the repository’s source and asset notices.
 
-The v0.5 scripted route passed in Playdate Simulator. On a device, check
+The v0.6 scripted route passed in Playdate Simulator. On a device, check
 docked and undocked aiming, sprite visibility on the moving lift, input
 responsiveness in Relay Hall and the Warden’s shot warnings. Include the
 version, sector, device or simulator, crank position and reproduction steps
