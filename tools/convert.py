@@ -249,3 +249,6 @@ with (out/'map.lua').open('a') as f:
   values=re.findall(r'-?\d+',re.sub(r'//.*','',block))
   assert len(values)==48
   f.write(size+'Muzzle = {'+', '.join(values)+'}\n')
+
+from launcher import build_launcher
+build_launcher(out,{n:b for n,t,b in spe('art/title')},sheet)

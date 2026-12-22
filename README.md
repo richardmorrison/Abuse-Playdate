@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.14 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.15 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,21 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Playdate launcher in v0.15
+
+![Abuse launcher card](source/launcher/card.png) ![Ant icon](source/launcher/icon.png)
+
+The launcher now shows **Abuse**. Select the card to see a glint travel
+across the armour, or switch to list view for the running ant. Press A to
+open the card and reveal the original title screen. The game keeps its
+existing bundle ID, sector progress and control preferences.
+
+![Wrapping paper before the system adds its ribbon](source/launcher/wrapping-pattern.png)
+
+The wrapping pattern appears on newly wrapped downloads. To preview it
+without removing an existing installation, open the build in Playdate
+Simulator and choose **Playdate → Wrap Current Game**.
 
 ## Enemy movement in v0.14
 

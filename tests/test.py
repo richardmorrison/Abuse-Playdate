@@ -224,3 +224,27 @@ lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('
 assert(frontRight and unlocked==1)
 local advance=playdate.update
 """+(source.parent/"tests/route.lua").read_text())
+
+# Check the source assets consumed directly by the Playdate launcher.
+launcher = source / 'launcher'
+assert 'imagePath=launcher' in (source / 'pdxinfo').read_text().splitlines()
+
+def launcher_frame(name, size):
+    with Image.open(launcher / (name + '.png')) as frame:
+        assert frame.size == size and frame.mode == '1', name
+        assert 'transparency' not in frame.info and frame.getextrema() == (0, 255), name
+        return frame.tobytes()
+
+for item, dimensions in [('card', (350, 155)), ('icon', (32, 32))]:
+    normal = launcher_frame(item, dimensions)
+    assert normal != launcher_frame(item+'-pressed', dimensions)
+    folder = item+'-highlighted'
+    frames = [launcher_frame(f'{folder}/{i}', dimensions) for i in range(1, 11)]
+    assert frames[0] == normal and len(set(frames)) == 10
+    sequence = (launcher / folder / 'animation.txt').read_text().split('=')[1]
+    assert [int(token.split('x')[0]) for token in sequence.split(',')] == list(range(1, 11))
+
+for item in ('launchImage', 'launchImage-list', 'wrapping-pattern'):
+    launcher_frame(item, (400, 240))
+assert len({launcher_frame(f'launchImages/{i}', (400, 240)) for i in range(1, 10)}) == 9
+print("Launcher artwork, animation sequences and wrapping paper passed")

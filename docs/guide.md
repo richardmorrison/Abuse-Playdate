@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.14
+# Abuse for Playdate · v0.15
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -156,6 +156,14 @@ python3 tests/test.py
 pdc source Abuse.pdx
 ```
 
+The converter calls [launcher.py](../tools/launcher.py) to generate the
+[launcher assets](../source/launcher) from the original title archive and
+ant poses. The wrapping paper reserves space for the system ribbon and bow.
+In Simulator, use **Playdate → Wrap Current Game**. Check card and list
+views, including selection and button-down artwork. The nine-frame card
+transition runs at 20 fps and ends on the same image as the title screen.
+List view uses a static loading screen.
+
 The first sector uses zero-based columns 14–80 and rows 85–114 from
 `level01.spe`. The lift occupies column 56. The shaft and lower passage
 come from the original map. The lift, gate, switch, health kit and enemy
@@ -184,6 +192,7 @@ the corridor’s background density so the targets stay visible.
 | 0.12 | Optional horizontal crank reversal on the title screen. The original grip remains the default. |
 | 0.13 | AUTO firing interval, accelerating tracers, short-range collision and closed gate protection. |
 | 0.14 | Ground ants jump onto low ledges in Service Lift and Relay Hall using the original dive pose. |
+| 0.15 | Custom wrapping paper, animated card and icon, pressed states and launch transition. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)
