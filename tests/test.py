@@ -1,12 +1,17 @@
 from lupa import LuaRuntime
 from pathlib import Path
+from PIL import Image
 source=Path(__file__).resolve().parents[1]/'source'
 lua=LuaRuntime()
+with Image.open(source/'story.png') as story:
+    lua.globals().storyHeight=story.height
+    assert story.width==368 and story.mode=='RGBA'
+
 lua.execute("""
 local noop=function() end
-local image={draw=noop,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
+local image={draw=noop,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={guns=48,actors=56,flies=10,warden=5,effects=23,lights=4}
+local sizes={smoke=5,guns=48,actors=56,flies=10,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -64,9 +69,32 @@ assert(next(seen.effects)==nil)
 print("Effects and reduced flashing passed")
 """)
 
+lua.globals().quietMode=False
 # Relaunch with the previous run's persisted data.
 lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','')+"""
-assert(state=="title" and selection==24)
+assert(state=="intro" and selection==24)
+keys={}
+for i=1,240+storyHeight do playdate.update() end
+assert(state=="intro")
+playdate.update()
+assert(state=="title" and selection==24 and intro==nil)
+for i=1,5 do assert(seen.smoke[i]) end
+quietMode=true
+keys={l=true}
+playdate.update()
+keys={u=true}
+playdate.update()
+assert(state=="intro")
+keys={}
+for i=1,30 do playdate.update() end
+assert(seen.smoke[1] and not seen.smoke[2])
+keys={b=true}
+playdate.update()
+assert(state=="title" and selection==23 and not frontRight)
+quietMode=false
+keys={r=true}
+playdate.update()
+print("Opening scroll, replay, skip, smoke and reduced flashing passed")
 keys={a=true}
 playdate.update()
 assert(boss.hp==60 and sector==24)
@@ -199,7 +227,6 @@ print("Ant ledge pursuit, landing and gate blocking passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.
-from PIL import Image
 layers = list(lua.globals().layers.items())
 assert len(layers) == 9
 for key, rate in layers:
@@ -248,3 +275,10 @@ for item in ('launchImage', 'launchImage-list', 'wrapping-pattern'):
     launcher_frame(item, (400, 240))
 assert len({launcher_frame(f'launchImages/{i}', (400, 240)) for i in range(1, 10)}) == 9
 print("Launcher artwork, animation sequences and wrapping paper passed")
+
+assert launcher_frame('launchImage', (400, 240)) == Image.open(source/'intro.png').tobytes()
+with Image.open(source/'title.png') as title:
+    assert title.size == (400, 200)
+with Image.open(source/'smoke-table-24-126.png') as smoke:
+    assert smoke.size == (120, 126)
+    assert len({smoke.crop((x, 0, x+24, 126)).tobytes() for x in range(0,120,24)}) == 5

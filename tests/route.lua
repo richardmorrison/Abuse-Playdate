@@ -1,3 +1,9 @@
+assert(state=="intro")
+keys={}
+pd.gameWillPause()
+for i=1,20 do advance() end
+keys={a=true}
+advance()
 assert(state=="title" and last==24)
 pd.gameWillPause()
 keys={r=true}

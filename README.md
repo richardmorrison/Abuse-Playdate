@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.15 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.16 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -17,13 +17,27 @@ the separate 27 Frabs maps are outside this build.
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
 
+## Opening story and title screen in v0.16
+
+![Abuse title artwork](source/title.png)
+
+Launch the game to watch the original [English opening story](original/data/lisp/english.lsp#L374)
+scroll over the prison artwork and animated smoke. The crawl lasts about
+50 seconds at 30 fps. **A or B** skips to the title. **Up** on the title
+screen replays the story and keeps your sector selection.
+
+The new title combines the higher-resolution figure with the original
+block lettering, using the full screen width. The intro uses the original
+bitmap font at twice its native size. Reduce Flashing holds the smoke still.
+The intro is silent.
+
 ## Playdate launcher in v0.15
 
 ![Abuse launcher card](source/launcher/card.png) ![Ant icon](source/launcher/icon.png)
 
 The launcher now shows **Abuse**. Select the card to see a glint travel
 across the armour, or switch to list view for the running ant. Press A to
-open the card and reveal the original title screen. The game keeps its
+open the card and reveal the opening scene. The game keeps its
 existing bundle ID, sector progress and control preferences.
 
 ![Wrapping paper before the system adds its ribbon](source/launcher/wrapping-pattern.png)
@@ -158,8 +172,8 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.14 route passed scripted tests with both crank grips.
-   The optional grip, AUTO timing and ledge jumps still need hardware testing.
+   hardware test. The v0.16 route passed scripted tests with both crank grips.
+   The optional grip, AUTO timing, ledge jumps and crawl readability still need hardware testing.
 
 See the [Playdate guide](docs/guide.md) for controls, packaging, asset
 regeneration, tests and known limitations. Hardware feedback is particularly

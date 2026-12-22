@@ -122,13 +122,22 @@ local function reset()
         end
     end
 end
-local function showTitle()
-    state="title"
-    selection=unlocked
+local intro
+local function showIntro()
+    state="intro"
+    intro={age=0,back=assert(g.image.new("intro")),story=assert(g.image.new("story")),
+        smoke=assert(g.imagetable.new("smoke")),quiet=pd.getReduceFlashing()}
+    local _,height=intro.story:getSize()
+    intro.height=height
 end
-showTitle()
+local function showTitle()
+    if not intro then selection=unlocked end
+    intro=nil
+    state="title"
+end
+showIntro()
 local menu=pd.getSystemMenu()
-menu:addMenuItem("Restart sector",function() if state~="title" then reset() end end)
+menu:addMenuItem("Restart sector",function() if state~="title" and state~="intro" then reset() end end)
 menu:addMenuItem("Sector select",showTitle)
 local function swap()
     weapon=weapon%#weapons+1
@@ -581,6 +590,15 @@ function pd.gameWillPause()
     g.setDrawOffset(0,0)
     g.clear(g.kColorBlack)
     g.setColor(g.kColorWhite)
+    if state=="intro" then
+        label("Opening story",10,12)
+        label("A or B   Skip",10,50)
+        label("Up on title screen",10,94)
+        label("to replay",10,116)
+        g.popContext()
+        pd.setMenuImage(pauseImage)
+        return
+    end
     local index=state=="title" and selection or sector
     label(string.format("SECTOR  %02d / %02d",index,last),10,6)
     label(names[index],10,28)
@@ -590,7 +608,8 @@ function pd.gameWillPause()
         label("Left / Right   Browse",10,108)
         label("A   Play",10,132)
         label("B   Flip crank aim",10,156)
-        label(unlocked.." unlocked",10,195)
+        label("Up   Story",10,180)
+        label(unlocked.." unlocked",10,207)
     else
         local width=room and room.width or boss and 400 or station and 2010 or sector==2 and 1860 or 870
         local height=station and 450 or 240
@@ -654,13 +673,30 @@ function pd.gameWillPause()
     pd.setMenuImage(pauseImage)
 end
 
+local function introFrame()
+    -- Scroll one physical pixel per frame. The original smoke advances every 120 ms.
+    local y=240-intro.age
+    if y<=-intro.height or pd.buttonJustPressed(pd.kButtonA) or pd.buttonJustPressed(pd.kButtonB) then
+        showTitle()
+        return
+    end
+    g.setDrawOffset(0,0)
+    intro.back:draw(0,0)
+    local frame=intro.quiet and 1 or 1+math.floor(intro.age*5/18)%5
+    intro.smoke:getImage(frame):draw(38,17)
+    intro.story:draw(16,y)
+    intro.age=intro.age+1
+end
+
 local function titleFrame()
+    if pd.buttonJustPressed(pd.kButtonUp) then showIntro() return end
     if pd.buttonJustPressed(pd.kButtonB) then toggleGrip() end
     if pd.buttonJustPressed(pd.kButtonLeft) then selection=selection>1 and selection-1 or unlocked end
     if pd.buttonJustPressed(pd.kButtonRight) then selection=selection%unlocked+1 end
     g.setDrawOffset(0,0)
     g.clear(g.kColorBlack)
-    title:draw(40,0)
+    title:draw(0,0)
+    label("Up  Story",12,172)
     label(frontRight and "Aim right: crank toward you" or "Aim right: crank away from you",8,200)
     label("B  Flip",322,200)
     if gripSaveFailed then label("Grip not saved",8,5) end
@@ -675,6 +711,7 @@ local function titleFrame()
 end
 
 function pd.update()
+    if state=="intro" then introFrame() return end
     if state=="title" then titleFrame() return end
     Effects.step(solid)
     if state=="play" then update()

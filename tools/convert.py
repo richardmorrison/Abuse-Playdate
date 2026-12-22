@@ -229,7 +229,8 @@ with (out/'map.lua').open('a') as f:
    return '{'+','.join(map(str,values))+'}'
   f.write(f'  {{art="{name}",name="{title}",width={length*30},wave="{pattern}",gates={array(gates)},strips={array(strips)}}},\n')
  f.write('}\n')
-bitmap(next(b for n,t,b in spe('art/title') if n=='title_screen')).convert('1').save(out/'title.png')
+from opening import build_opening
+build_opening(out,DATA,spe)
 
 with (out/'map.lua').open('a') as f:
  f.write('layers = {\n')

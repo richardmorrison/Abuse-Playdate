@@ -81,9 +81,9 @@ def build_launcher(out, archive, actors):
         paper.paste(sprite, (x-32,y-29), sprite)
     save('wrapping-pattern', paper)
 
-    # Expand from the launcher's pressed-card rectangle to the game's title.
+    # Expand from the launcher's pressed-card rectangle to the opening scene.
     launch = Image.new('1', (400, 240))
-    launch.paste(Image.open(out/'title.png'), (40, 0))
+    launch.paste(Image.open(out/'intro.png'), (0, 0))
     save('launchImage', launch)
     save('launchImage-list', launch)
     # Split in the gap between the logo and the barrel. Both slide outwards.
