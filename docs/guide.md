@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.20
+# Abuse for Playdate · v0.21
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -213,13 +213,14 @@ the corridor’s background density so the targets stay visible.
 | 0.18 | Independent sound cues and optional local MIDI rendering, music streaming and WAV effects. |
 | 0.19 | Original four-voice synth score and optional compressed music import. |
 | 0.20 | Ground ants crouch and pounce on clear stretches of floor. Jump as the ant launches. |
+| 0.21 | Aimed ant fire, seven warning poses, projectile collision and a defensive leap. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)
 for the repository’s source and asset notices.
 
 The v0.8 scripted route passed in Playdate Simulator. On a device, check
-docked and undocked aiming, sprite visibility on the moving lift, input
+enemy shot visibility and warning time, docked and undocked aiming, sprite visibility on the moving lift, input
 responsiveness in Relay Hall and the Warden’s shot warnings. Include the
 version, sector, device or simulator, crank position and reproduction steps
 when reporting issues.

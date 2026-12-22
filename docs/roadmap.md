@@ -15,6 +15,8 @@ essential to play, correctness or hardware performance.
 - Compare the new synth score and [optional local streams](audio.md).
   Check tempo, instrument balance, transitions and loops on device. The [supplied data](../original/data/README.md) omits
   `music/intro.hmi`, `sfx/logo09.wav` and `sfx/ambcave1.wav`.
+- Check the v0.21 firing warning and dodge on hardware. Compare ceiling
+  movement and attack selection against the original ant AI.
 - Check the scripted route after each change. Retain the current map sections
   until the core gameplay runs well.
 

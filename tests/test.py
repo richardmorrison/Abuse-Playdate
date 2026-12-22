@@ -26,7 +26,7 @@ local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
  table.insert(fades,alpha)
 end,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={smoke=5,guns=48,actors=57,flies=10,warden=5,effects=23,lights=4}
+local sizes={smoke=5,guns=48,actors=64,flies=10,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -36,7 +36,7 @@ local function atlas(name)
  end}
 end
 local g={pushContext=noop,popContext=noop,clear=noop,image={kDitherTypeBayer8x8=8,new=function() return image end},imagetable={new=atlas},
- drawLine=noop,drawRect=noop,fillRect=noop,setColor=noop,drawText=noop,setImageDrawMode=noop,setDrawOffset=noop}
+ drawLine=function(x,y,x2,y2) assert(x and y and x2 and y2) end,drawRect=noop,fillRect=noop,setColor=noop,drawText=noop,setImageDrawMode=noop,setDrawOffset=noop}
 local function fileplayer(path)
  return {setVolume=noop,play=function(self,n) audioLog[path]=n return true end,
     stop=function() audioLog[path]=nil end}
@@ -286,6 +286,60 @@ for _,dir in ipairs({-1,1}) do
     end
 end
 print("Pounce wind-up, direction lock, contact and jump evasion passed")
+
+local function firingLane()
+    sector=2
+    reset()
+    keys={}
+    crank=nil
+    p.x=140
+    local a={x=300,y=180,hp=3,face=-1}
+    enemies={a}
+    for i=1,16 do
+        pd.update()
+        if a.aim then break end
+    end
+    assert(a.aim and #antShots==0)
+    return a
+end
+for _,evade in ipairs({false,true}) do
+    local a=firingLane()
+    for i=1,13 do pd.update() assert(#antShots==0) end
+    for i=58,64 do assert(seen.actors[i]) end
+    pd.update()
+    assert(#antShots==1 and antShots[1].dx==-1 and antShots[1].dy==0)
+    enemies={}
+    for i=1,32 do
+        keys.b=evade and i==13
+        pd.update()
+    end
+    assert(p.hp==(evade and 5 or 4))
+    reset()
+    assert(#antShots==0)
+end
+local a=firingLane()
+shots={{x=a.x+5,y=165,dx=-4,dy=0}}
+pd.update()
+assert(a.dodging and a.hp==2 and not a.aim)
+for i=1,18 do pd.update() end
+assert(a.ground and not a.dodging and #antShots==0)
+sector=1
+reset()
+p.x=gate-70
+local guard={x=gate+70,y=180,hp=3,face=-1}
+enemies={guard}
+for i=1,36 do pd.update() assert(not guard.aim and #antShots==0) end
+assert(p.hp==5)
+sector=3
+reset()
+p.x=170
+local guard2={x=320,y=180,hp=3,face=-1}
+enemies={guard2}
+for i=1,24 do pd.update() assert(not guard2.aim and #antShots==0) end
+antShots={{x=244,y=165,dx=-1,dy=0,age=0}}
+for i=1,4 do pd.update() end
+assert(#antShots==0 and #nodes==3 and p.hp==5)
+print("Ranged warning, hits, jump evasion, dodge, gate and node collision passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.

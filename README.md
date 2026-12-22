@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.20 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.21 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,20 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Ant fire and dodging in v0.21
+
+At medium range, ground ants can stop, raise their weapon and fire. Watch
+for the outlined shot, then jump or move behind cover. They aim ahead of
+movement at launch. Once fired, the shot travels straight. Closed gates and
+security barriers stop enemy fire.
+
+The [original AI](original/src/ant.cpp#L106) and
+[weapon poses](original/data/lisp/ant.lsp#L498) guide this behaviour.
+For Playdate, the seven poses give just under half a second of warning.
+The firing schedule is staggered, and a surviving ant can make one short
+forward dodge after a hit if it has space. Ceiling jumps and the original
+random attack selection remain outstanding.
 
 ## Ant pounce in v0.20
 
@@ -211,7 +225,7 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.20 route passed scripted tests with both crank grips.
+   hardware test. The v0.21 route passed scripted tests with both crank grips.
    The optional grip, AUTO timing, ledge jumps, logo fades and crawl readability still need hardware testing.
 
 See the [Playdate guide](docs/guide.md) for controls, packaging, asset

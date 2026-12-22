@@ -88,7 +88,8 @@ torso_offsets={}
 for name,base,count,start,first in [('cop','4wlk',10,0,1),('cop','stopped',1,10,1),('cop','jump_up',1,11,1),
                               ('coptop','4gma',24,12,1),('ant','awlk',10,36,1),
                               ('cop','jump_down',1,46,1),('cop','4jmp',3,47,3),('cop','stopped',5,50,2),
-                              ('ant','dive',1,55,1),('ant','acff',1,56,1)]:
+                              ('ant','dive',1,55,1),('ant','acff',1,56,1),
+                              ('ant','asht',4,57,2),('ant','wait',3,61,1)]:
  archive={n:b for n,t,b in spe('art/'+name)}
  for i in range(count):
   key=base if base.startswith('jump_') or base=='dive' else f'{base}{i+first:04}.pcx'

@@ -118,11 +118,12 @@ for number=0,21 do
     if pd.file.exists("music/"..name..".pda") then previous=name end
     levelTracks[number]=previous
 end
-local p,enemies,shots,tick,state
+local p,enemies,shots,tick,state,antShots
 local function reset()
     Effects.reset()
     p={x=110,y=180,vy=0,hp=5,face=1,immune=0,cool=0,ground=true}
     enemies={}
+    antShots={}
     shots,tick,state={},0,"play"
     boss,nodes=nil,nil
     station=sector==1 and {door=0,med=true,notice=0} or nil
@@ -384,8 +385,83 @@ local function canPounce(a,d)
     return true
 end
 
-local function pursueAnt(a,d)
+-- As in ant.cpp, check both the barrel and the projected target. Four
+-- pixels is less than the width of the narrowest security barrier.
+local function clearRay(x,y,tx,ty)
+    local dx,dy=tx-x,ty-y
+    local n=math.max(1,math.ceil(math.max(math.abs(dx),math.abs(dy))/4))
+    for i=1,n do
+        if solid(x+dx*i/n,y+dy*i/n) then return false end
+    end
+    return true
+end
+
+local function antAim(a,d,vx)
+    local x,y=a.x+a.face*15,a.y-15
+    if a.aim then
+        if tick-a.aim<14 then return true end
+        a.aim=nil
+        a.ready=tick+60
+        local tx,ty=p.x+vx*16,p.y-15+p.vy*4
+        local dx,dy=tx-x,ty-y
+        local length=math.sqrt(dx*dx+dy*dy)
+        if d*a.face>22 and dx*a.face>0 and clearRay(a.x,y,x,y) and clearRay(x,y,tx,ty) then
+            antShots[#antShots+1]={x=x,y=y,lastX=x,lastY=y,dx=dx/length,dy=dy/length,age=0}
+            cue(enemyVoice,180,"zap2")
+        end
+        return true
+    end
+    if a.ground and not a.crouch and tick>=(a.ready or 0)
+        and math.abs(d)>=100 and math.abs(d)<180 and math.abs(p.y-a.y)<100
+        and (tick+math.floor(a.x/8))%8==0 and clearRay(a.x,y,x,y)
+        and clearRay(x,y,p.x,p.y-15) then
+        a.aim=tick
+        return true
+    end
+end
+
+local function stepAntShots()
+    for i=#antShots,1,-1 do
+        local b=antShots[i]
+        b.lastX,b.lastY=b.x,b.y
+        b.age=b.age+1
+        local hit=false
+        for j=1,3 do
+            b.x,b.y=b.x+b.dx*2,b.y+b.dy*2
+            if solid(b.x,b.y) then
+                Effects.impact(b.x,b.y)
+                hit=true
+                break
+            elseif math.abs(p.x-b.x)<7 and b.y<p.y and b.y>p.y-28 then
+                damage()
+                hit=true
+                break
+            end
+        end
+        if hit or b.age>=60 then table.remove(antShots,i) end
+    end
+end
+
+local function dodge(a,d)
+    if a.flash~=2 or a.dodged or not a.ground or a.crouch or math.abs(d)<110 then return false end
+    for x=a.x,a.x+64*a.face,4*a.face do
+        if not solid(x,a.y) or blocked(x,a.y-28) or blocked(x,a.y) then return false end
+    end
+    a.dodged,a.dodging,a.aim=true,true,nil
+    a.vy=-8
+    a.ready=tick+45
+    return true
+end
+
+local function pursueAnt(a,d,vx)
     a.vy=a.vy or 0
+    if a.dodging or dodge(a,d) then
+        move(a,a.face*4)
+        vertical(a)
+        if a.ground then a.dodging=false a.nextPounce=tick+30 end
+        return
+    end
+    if antAim(a,d,vx) then return end
     if a.crouch then
         if tick<a.crouch then return end
         a.crouch=nil
@@ -433,6 +509,8 @@ local function pursueAnt(a,d)
 end
 
 local function antFrame(a)
+    if a.aim then return 58+math.min(6,math.floor((tick-a.aim)/2)) end
+    if a.dodging then return 56 end
     if a.crouch then return 57 end
     if a.jumping or a.pouncing then return 56 end
     return a.walkSince and 37+stride(a) or 37
@@ -594,12 +672,14 @@ local function update()
         end
         if b.hit then table.remove(shots,i) end
     end
+    stepAntShots()
+    local vx=p.x-oldX
     for _,a in ipairs(enemies) do
         local d=p.x-a.x
-        if not a.crouch and not a.pouncing then a.face=d>0 and 1 or -1 end
+        if not a.aim and not a.dodging and not a.crouch and not a.pouncing then a.face=d>0 and 1 or -1 end
         a.flash=math.max(0,(a.flash or 0)-1)
         local oldX=a.x
-        if a.crouch or a.pouncing or a.jumping or (math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70)) then
+        if a.aim or a.dodging or a.crouch or a.pouncing or a.jumping or (math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70)) then
             if a.flying then
                 -- Approach above the decks, then dive into the firing lane.
                 if a.y<=144 then a.climbing=false end
@@ -612,7 +692,7 @@ local function update()
                     if before==a.x then a.climbing=true end
                 end
             else
-                pursueAnt(a,d)
+                pursueAnt(a,d,vx)
             end
             local separated=nodes and nodes[1] and p.x<nodes[1] and a.x>nodes[1]
             if not separated and not a.crouch and math.abs(p.x-a.x)<22 and math.abs(a.y-p.y)<24 and p.immune==0 then
@@ -883,6 +963,13 @@ function pd.update()
                 actor(antFrame(a),a)
             end
         end
+    end
+    for _,b in ipairs(antShots) do
+        g.setColor(g.kColorBlack)
+        g.fillRect(b.x-3,b.y-3,7,7)
+        g.setColor(g.kColorWhite)
+        g.drawLine(b.lastX,b.lastY,b.x,b.y)
+        g.drawRect(b.x-2,b.y-2,5,5)
     end
     if p.immune%4<2 then
         actor(bodyFrame(),p)

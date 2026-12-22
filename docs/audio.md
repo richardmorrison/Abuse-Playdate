@@ -54,7 +54,7 @@ before compiling. See the [original sound definitions](../original/data/lisp/sfx
 | --- | --- |
 | logo09.wav | Developer logo |
 | ambcave1.wav | Story ambience, stops on skip or completion |
-| zap2.wav | AUTO shot |
+| zap2.wav | AUTO and ranged ant shots |
 | plpain01.wav | Player hit |
 | health01.wav | Health kit |
 | switch01.wav | Power switch |
