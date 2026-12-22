@@ -1,0 +1,5 @@
+*.pdx/
+*.pdx.zip
+.DS_Store
+__pycache__/
+.venv/
