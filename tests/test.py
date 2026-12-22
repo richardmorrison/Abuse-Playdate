@@ -6,7 +6,7 @@ lua.execute("""
 local noop=function() end
 local image={draw=noop,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={guns=48,actors=55,flies=10,warden=5,effects=23,lights=4}
+local sizes={guns=48,actors=56,flies=10,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -155,6 +155,47 @@ enemies={{x=gate+15,y=p.y,hp=3,face=-1}}
 update()
 assert(#shots==0 and enemies[1].hp==3)
 print("AUTO cadence, acceleration, expiry, close hit and closed gate passed")
+
+-- Real steps in Service Lift and both ends of Relay Hall's first deck.
+keys={}
+crank=nil
+for _,case in ipairs({{1,716,765,165},{2,450,550,150},{2,690,600,150}}) do
+    sector=case[1]
+    reset()
+    p.x,p.y=case[3],case[4]
+    local a={x=case[2],y=180,face=1,hp=3}
+    enemies={a}
+    local leapt=false
+    for i=1,52 do
+        update()
+        assert(not blocked(a.x,a.y))
+        if a.jumping then
+            assert(antFrame(a)==56)
+            leapt=true
+        end
+    end
+    assert(leapt and a.ground and a.y==p.y and math.abs(a.x-p.x)<=12,"stuck at "..case[2])
+end
+sector=1
+reset()
+p.x=gate-50
+enemies={{x=gate+30,y=180,hp=3,face=-1}}
+for i=1,60 do
+    update()
+    assert(not enemies[1].jumping and enemies[1].x>gate and enemies[1].y==180)
+end
+-- Finish the jump even when the player moves outside the wake-up range.
+sector=2
+reset()
+p.x,p.y=550,150
+local jumper={x=470,y=180,hp=3,face=1}
+enemies={jumper}
+for i=1,5 do update() end
+assert(jumper.jumping)
+p.x=930
+for i=1,30 do update() end
+assert(jumper.ground and jumper.y==150 and not jumper.jumping)
+print("Ant ledge pursuit, landing and gate blocking passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.

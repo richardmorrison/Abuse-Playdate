@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.13
+# Abuse for Playdate · v0.14
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -183,6 +183,7 @@ the corridor’s background density so the targets stay visible.
 | 0.11 | Movement-driven player and ant strides and pose-specific muzzle flashes. |
 | 0.12 | Optional horizontal crank reversal on the title screen. The original grip remains the default. |
 | 0.13 | AUTO firing interval, accelerating tracers, short-range collision and closed gate protection. |
+| 0.14 | Ground ants jump onto low ledges in Service Lift and Relay Hall using the original dive pose. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

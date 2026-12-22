@@ -291,7 +291,34 @@ local function stride(a)
     return math.floor((tick-a.walkSince)/2)%10
 end
 
+local function pursueAnt(a,d)
+    a.vy=a.vy or 0
+    if math.abs(d)>12 then
+        local dx=a.face*2
+        local x=a.x+dx
+        if not blocked(x,a.y) then
+            a.x=x
+        elseif a.ground and (station or sector==2) then
+            -- Only clear a one- or two-tile step with a floor to land on.
+            for rise=15,30,15 do
+                local top=a.y-rise
+                if not blocked(x,top) and solid(x+a.face*6,top) then
+                    local apex=top-6
+                    if not blocked(a.x,apex) and not blocked(x,apex) then
+                        a.vy=rise==15 and -7 or -9
+                        a.jumping=true
+                    end
+                    break
+                end
+            end
+        end
+    end
+    vertical(a)
+    if a.ground then a.jumping=false end
+end
+
 local function antFrame(a)
+    if a.jumping then return 56 end
     return a.walkSince and 37+stride(a) or 37
 end
 
@@ -455,7 +482,7 @@ local function update()
         a.face=d>0 and 1 or -1
         a.flash=math.max(0,(a.flash or 0)-1)
         local oldX=a.x
-        if math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70) then
+        if a.jumping or (math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70)) then
             if a.flying then
                 -- Approach above the decks, then dive into the firing lane.
                 if a.y<=144 then a.climbing=false end
@@ -468,16 +495,14 @@ local function update()
                     if before==a.x then a.climbing=true end
                 end
             else
-                if math.abs(d)>12 then move(a,a.face*2) end
-                a.vy=a.vy or 0
-                vertical(a)
+                pursueAnt(a,d)
             end
             local separated=nodes and nodes[1] and p.x<nodes[1] and a.x>nodes[1]
             if not separated and math.abs(d)<22 and math.abs(a.y-p.y)<24 and p.immune==0 then
                 damage()
             end
         end
-        a.walkSince=not a.flying and a.x~=oldX and (a.walkSince or tick) or nil
+        a.walkSince=not a.flying and not a.jumping and a.x~=oldX and (a.walkSince or tick) or nil
     end
     if state=="play" and not boss and p.x>=exitX and (not nodes or #nodes==0) and #enemies==0 and (not station or p.y<=upper and station.enabled) then
         state="SECTOR CLEAR"
