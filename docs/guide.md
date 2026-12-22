@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.22
+# Abuse for Playdate · v0.23
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -69,10 +69,11 @@ At the title screen the same panel shows sector selection help.
 
 ## Sector guide
 
-1. **Service lift.** At the locked gate, step left to **LIFT** and press Down.
+1. **Service lift.** Four ants drop behind you near the start. Turn and fire
+   RAIL as they land. At the locked gate, step left to **LIFT** and press Down.
    Head right along the lower passage. A health kit restores up to two points
    and stays available if you have full health. Press Down at **POWER**, return
-   to the lift and press Up. Clear all nine ants across both floors and reach
+   to the lift and press Up. Clear all eleven ants across both floors and reach
    the upper exit on the right.
 2. **Relay Hall.** You start with RAIL equipped. Jump onto the three raised
    decks and watch for four diving flyers among ten ground enemies. Clear the
@@ -181,8 +182,9 @@ the supplied game data.
 
 The first sector uses zero-based columns 14–80 and rows 85–114 from
 `level01.spe`. The lift occupies column 56. The shaft and lower passage
-come from the original map. The lift, gate, switch, health kit and enemy
-placements were added for this adaptation. The Warden uses five poses from
+come from the original map. The lift, gate, switch, health kit and seven enemy
+placements were added for this adaptation. The other four enemies and their
+linked sensor use the original level coordinates. The Warden uses five poses from
 `art/boss.spe` with a new attack pattern.
 
 Security Grid uses columns 26–54 and rows 14–29 from `level04.spe`.
@@ -215,6 +217,7 @@ the corridor’s background density so the targets stay visible.
 | 0.20 | Ground ants crouch and pounce on clear stretches of floor. Jump as the ant launches. |
 | 0.21 | Aimed ant fire, seven warning poses, projectile collision and a defensive leap. |
 | 0.22 | Distinct weapon, enemy fire and swap sounds with the existing synth score. |
+| 0.23 | First map-driven ceiling ambush with the original linked sensor and landing poses. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

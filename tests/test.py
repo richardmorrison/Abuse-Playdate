@@ -26,7 +26,7 @@ local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
  table.insert(fades,alpha)
 end,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={smoke=5,guns=48,actors=64,flies=10,warden=5,effects=23,lights=4}
+local sizes={smoke=5,guns=48,actors=71,flies=10,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -165,6 +165,7 @@ print("Both crank orientations, docked aim and separate grip saves passed")
 sector=1
 reset()
 keys={}
+enemies={{x=370,y=180,face=-1,hp=3}}
 for i=1,9 do update() assert(antFrame(enemies[1])==37) end
 keys={r=true}
 update()
@@ -263,6 +264,32 @@ p.x=930
 for i=1,30 do update() end
 assert(jumper.ground and jumper.y==150 and not jumper.jumping)
 print("Ant ledge pursuit, landing and gate blocking passed")
+
+sector=1
+reset()
+keys={}
+p.x=515
+pd.update()
+local waiting={}
+for _,a in ipairs(enemies) do
+    if a.trigger then
+        waiting[#waiting+1]=a
+        assert((a.x==405 or a.x==435) and (a.y==66 or a.y==96))
+        assert(a.trigger.sx==565 and a.trigger.sy==147 and a.trigger.rx==50 and a.trigger.ry==50)
+        assert(antFrame(a)==65)
+    end
+end
+assert(#waiting==4 and #enemies==11)
+p.x=516
+pd.update()
+for _,a in ipairs(waiting) do assert(not a.trigger and antFrame(a)==66) end
+p.x=110
+for i=1,30 do pd.update() end
+for _,a in ipairs(waiting) do assert(a.ground and a.y==180 and not a.release and not a.landedAt) end
+for id=65,71 do assert(seen.actors[id],"missing ceiling pose "..id) end
+reset()
+assert(enemies[6].trigger and enemies[6].y==66 and not enemies[6].release)
+print("Original Service Lift sensor, four drops, landing and restart passed")
 
 for _,dir in ipairs({-1,1}) do
     for _,dodge in ipairs({false,true}) do

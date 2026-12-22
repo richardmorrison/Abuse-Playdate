@@ -81,18 +81,20 @@ def corridor(name,level_name,left,top,cols,rows):
  backdrop(name,data,left,top,scene.convert('1'),mask).save(out/(name+'.png'))
  return walls
 
-walls=corridor('sector','level01',14,85,67,30)
+service_crop=(14,85,67,30)
+walls=corridor('sector','level01',*service_crop)
 grid=corridor('grid','level04',26,14,29,16)
-sheet=Image.new('RGBA',(64*8,48*8))
+sheet=Image.new('RGBA',(64*8,48*9))
 torso_offsets={}
 for name,base,count,start,first in [('cop','4wlk',10,0,1),('cop','stopped',1,10,1),('cop','jump_up',1,11,1),
                               ('coptop','4gma',24,12,1),('ant','awlk',10,36,1),
                               ('cop','jump_down',1,46,1),('cop','4jmp',3,47,3),('cop','stopped',5,50,2),
                               ('ant','dive',1,55,1),('ant','acff',1,56,1),
-                              ('ant','asht',4,57,2),('ant','wait',3,61,1)]:
+                              ('ant','asht',4,57,2),('ant','wait',3,61,1),
+                              ('ant','ant',1,64,1),('ant','affc',2,65,1),('ant','acff',4,67,1)]:
  archive={n:b for n,t,b in spe('art/'+name)}
  for i in range(count):
-  key=base if base.startswith('jump_') or base=='dive' else f'{base}{i+first:04}.pcx'
+  key=base if base.startswith('jump_') or base in ('dive','ant') else f'{base}{i+first:04}.pcx'
   im,cx=bitmap(archive[key],True)
   # cop.cpp aligns the torso with the unoutlined lower sprite.
   if name=='cop': torso_offsets[start+i+1]=29-(im.height-2)
@@ -257,3 +259,12 @@ build_launcher(out,{n:b for n,t,b in spe('art/title')},sheet)
 
 from weapon_audio import build_weapons
 build_weapons(out)
+
+from level_objects import hanging_ants
+left,top,cols,rows=service_crop
+entries={n:b for n,t,b in spe('levels/level01')}
+with (out/'map.lua').open('a') as f:
+ f.write('serviceAmbush = {\n')
+ for x,y,sx,sy,rx,ry in hanging_ants(entries,left*30,top*15,cols*30,rows*15):
+  f.write(f'  {{x={x},y={y},sx={sx},sy={sy},rx={rx},ry={ry}}},\n')
+ f.write('}\n')

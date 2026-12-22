@@ -33,11 +33,11 @@ advance()
 swap()
 keys={}
 for i=1,5 do advance() end
-assert(#enemies==8 and p.cool==13 and weapon==1)
+assert(#enemies==10 and p.cool==13 and weapon==1)
 reset()
 crank=nil
 keys.r=true
-for i=1,20 do advance() end
+for i=1,106 do advance() end
 keys.r=false
 for i=1,300 do advance() end
 assert(state=='SIGNAL LOST')
@@ -46,7 +46,24 @@ advance()
 assert(p.hp==5 and state=='play')
 keys={r=true,a=true}
 for i=1,340 do
- -- Hold position before the first jump so the next guard enters AUTO range.
+ -- The original sensor opens the ambush behind us. Turn and clear it.
+ if i==107 then
+  swap()
+  keys={l=true}
+  advance()
+  keys={}
+  for j=1,17 do advance() end
+  keys={a=true}
+  advance()
+  keys={}
+  for j=1,15 do advance() end
+  assert(#enemies==7)
+  keys={r=true}
+  advance()
+  keys={r=true,a=true}
+ end
+ if i==240 then swap() swap() end
+ -- Hold position before the first jump so the next guard enters range.
  if i==135 then
   keys.r=false
   for j=1,24 do advance() end
@@ -255,6 +272,6 @@ keys={r=true}
 advance()
 keys={a=true}
 advance()
-assert(sector==1 and weapon==1 and #enemies==9 and station.med and not station.enabled)
+assert(sector==1 and weapon==1 and #enemies==11 and station.med and not station.enabled)
 assert(loadProgress()==24)
 print("24 SECTOR TEST PASSED")

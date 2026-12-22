@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.22 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.23 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,15 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Service Lift ceiling ambush in v0.23
+
+The four hanging ants in the opening corridor come from the original
+`level01.spe` object list. The [converter](tools/level_objects.py) follows
+their links to the sensor and reads the activation area. Walk underneath
+them and watch behind you. A well-timed RAIL shot can clear the group
+as they land. The group replaces two prototype guards. Seven other
+enemies in this sector still use prototype placements.
 
 ## Weapon sounds in v0.22
 
@@ -235,7 +244,7 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.22 route passed scripted tests with both crank grips.
+   hardware test. The v0.23 route passed scripted tests with both crank grips.
    v0.21 hardware feedback was positive on gameplay and music. Check the
    new weapon mix on the console speaker and headphones.
 

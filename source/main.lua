@@ -178,7 +178,7 @@ local function reset()
         boss={hp=60,clock=0,low=true,bolts={},flash=0,open=false}
         return
     end
-    local wave=sector==1 and {370,620,890,1120,1380,1550,1760}
+    local wave=sector==1 and {890,1120,1380,1550,1760}
         or {360,410,570,810,920,1100,1320,1370,1580,1750}
     for _,x in ipairs(wave) do
         local y=180
@@ -187,6 +187,9 @@ local function reset()
         enemies[#enemies+1]={x=x,y=y,hp=3,face=-1}
     end
     if station then
+        for _,spawn in ipairs(serviceAmbush) do
+            enemies[#enemies+1]={x=spawn.x,y=spawn.y,hp=3,face=-1,trigger=spawn}
+        end
         for _,x in ipairs({1630,1810}) do
             enemies[#enemies+1]={x=x,y=lower,hp=3,face=-1}
         end
@@ -521,7 +524,35 @@ local function pursueAnt(a,d,vx)
     end
 end
 
+-- The linked sensor only needs its first activation. After release the
+-- ant completes the drop even if the player leaves the activation area.
+local function dropAnt(a)
+    if a.trigger then
+        local t=a.trigger
+        if math.abs(p.x-t.sx)<t.rx and math.abs(p.y-t.sy)<t.ry then
+            a.trigger=nil
+            a.release=tick
+            a.vy=0
+        end
+    elseif a.release then
+        if tick-a.release>=2 then
+            vertical(a)
+            if a.ground then
+                a.release=nil
+                a.landedAt=tick
+                a.ready=tick+30
+                a.nextPounce=tick+30
+            end
+        end
+    elseif tick-a.landedAt>=8 then
+        a.landedAt=nil
+    end
+end
+
 local function antFrame(a)
+    if a.trigger then return 65 end
+    if a.release then return tick-a.release<2 and 66 or 67 end
+    if a.landedAt then return 68+math.floor((tick-a.landedAt)/2) end
     if a.aim then return 58+math.min(6,math.floor((tick-a.aim)/2)) end
     if a.dodging then return 56 end
     if a.crouch then return 57 end
@@ -669,7 +700,7 @@ local function update()
             end
             for j=#enemies,1,-1 do
                 local a=enemies[j]
-                if math.abs(b.x-a.x)<17 and b.y<a.y and b.y>a.y-26
+                if not a.trigger and math.abs(b.x-a.x)<17 and b.y<a.y and b.y>a.y-26
                     and not (gateBlocks(b.y) and (b.x<gate)~=(a.x<gate)) then
                     a.hp=a.hp-(b.rail and 3 or 1)
                     a.flash=3
@@ -692,7 +723,8 @@ local function update()
         if not a.aim and not a.dodging and not a.crouch and not a.pouncing then a.face=d>0 and 1 or -1 end
         a.flash=math.max(0,(a.flash or 0)-1)
         local oldX=a.x
-        if a.aim or a.dodging or a.crouch or a.pouncing or a.jumping or (math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70)) then
+        if a.trigger or a.release or a.landedAt then dropAnt(a)
+        elseif a.aim or a.dodging or a.crouch or a.pouncing or a.jumping or (math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70)) then
             if a.flying then
                 -- Approach above the decks, then dive into the firing lane.
                 if a.y<=144 then a.climbing=false end
