@@ -83,12 +83,12 @@ def corridor(name,level_name,left,top,cols,rows):
 
 walls=corridor('sector','level01',14,85,67,30)
 grid=corridor('grid','level04',26,14,29,16)
-sheet=Image.new('RGBA',(64*8,48*7))
+sheet=Image.new('RGBA',(64*8,48*8))
 torso_offsets={}
 for name,base,count,start,first in [('cop','4wlk',10,0,1),('cop','stopped',1,10,1),('cop','jump_up',1,11,1),
                               ('coptop','4gma',24,12,1),('ant','awlk',10,36,1),
                               ('cop','jump_down',1,46,1),('cop','4jmp',3,47,3),('cop','stopped',5,50,2),
-                              ('ant','dive',1,55,1)]:
+                              ('ant','dive',1,55,1),('ant','acff',1,56,1)]:
  archive={n:b for n,t,b in spe('art/'+name)}
  for i in range(count):
   key=base if base.startswith('jump_') or base=='dive' else f'{base}{i+first:04}.pcx'

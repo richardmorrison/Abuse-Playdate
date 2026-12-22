@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.19 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.20 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,17 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Ant pounce in v0.20
+
+Watch for the ant crouching on a clear stretch of floor. It commits to a
+direction before it dives, so you can jump over it or shoot during the
+wind-up. The crouch and dive use the [original poses](original/data/lisp/ant.lsp#L492).
+
+The [desktop attack](original/src/ant.cpp#L323) uses a random trigger.
+Here, ants check at staggered intervals. The ten-frame warning and short
+recovery after landing are Playdate timing choices. The standard hardware
+build uses the four-voice synth score.
 
 ## Original Playdate score in v0.19
 
@@ -200,7 +211,7 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.19 route passed scripted tests with both crank grips.
+   hardware test. The v0.20 route passed scripted tests with both crank grips.
    The optional grip, AUTO timing, ledge jumps, logo fades and crawl readability still need hardware testing.
 
 See the [Playdate guide](docs/guide.md) for controls, packaging, asset

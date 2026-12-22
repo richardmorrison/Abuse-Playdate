@@ -26,7 +26,7 @@ local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
  table.insert(fades,alpha)
 end,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={smoke=5,guns=48,actors=56,flies=10,warden=5,effects=23,lights=4}
+local sizes={smoke=5,guns=48,actors=57,flies=10,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -245,7 +245,8 @@ p.x=gate-50
 enemies={{x=gate+30,y=180,hp=3,face=-1}}
 for i=1,60 do
     update()
-    assert(not enemies[1].jumping and enemies[1].x>gate and enemies[1].y==180)
+    assert(not enemies[1].jumping and not enemies[1].crouch and not enemies[1].pouncing)
+    assert(enemies[1].x>gate and enemies[1].y==180 and p.hp==5)
 end
 -- Finish the jump even when the player moves outside the wake-up range.
 sector=2
@@ -259,6 +260,32 @@ p.x=930
 for i=1,30 do update() end
 assert(jumper.ground and jumper.y==150 and not jumper.jumping)
 print("Ant ledge pursuit, landing and gate blocking passed")
+
+for _,dir in ipairs({-1,1}) do
+    for _,dodge in ipairs({false,true}) do
+        sector=2
+        reset()
+        p.x=250
+        local ant={x=p.x-90*dir,y=180,hp=3,face=dir}
+        enemies={ant}
+        keys={}
+        for i=1,12 do
+            pd.update()
+            if ant.crouch then break end
+        end
+        assert(ant.crouch and antFrame(ant)==57 and seen.actors[57])
+        local x=ant.x
+        for i=1,9 do pd.update() assert(ant.x==x and p.hp==5) end
+        if dodge then keys={b=true} end
+        pd.update()
+        assert(ant.pouncing and antFrame(ant)==56 and seen.actors[56])
+        keys={}
+        for i=1,9 do pd.update() end
+        assert(ant.x==x+100*dir and ant.ground and not ant.pouncing)
+        assert(p.hp==(dodge and 5 or 4))
+    end
+end
+print("Pounce wind-up, direction lock, contact and jump evasion passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.

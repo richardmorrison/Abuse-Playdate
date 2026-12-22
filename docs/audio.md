@@ -58,6 +58,7 @@ before compiling. See the [original sound definitions](../original/data/lisp/sfx
 | plpain01.wav | Player hit |
 | health01.wav | Health kit |
 | switch01.wav | Power switch |
+| aslash01.wav | Ground ant pounce |
 | adie05.wav | Ground ant death |
 
 Missing samples keep the synthesized gameplay cues. The logo and crawl

@@ -371,9 +371,38 @@ local function stride(a)
     return math.floor((tick-a.walkSince)/2)%10
 end
 
+-- ant.cpp checks for a nearby target on the same floor and waits before
+-- jumping. Stagger checks on a repeatable schedule for the scripted route.
+local function canPounce(a,d)
+    if not a.ground or math.abs(d)>=100 or math.abs(d)<36 or math.abs(a.y-p.y)>=10 then return false end
+    if tick<(a.nextPounce or 0) then return false end
+    if not a.phase then a.phase=math.floor(a.x/2)%8 end
+    if (tick+a.phase)%8~=0 then return false end
+    for x=a.x,a.x+a.face*100,a.face*4 do
+        if solid(x,a.y-15) or not solid(x,a.y) then return false end
+    end
+    return true
+end
+
 local function pursueAnt(a,d)
     a.vy=a.vy or 0
-    if math.abs(d)>12 then
+    if a.crouch then
+        if tick<a.crouch then return end
+        a.crouch=nil
+        a.pouncing=true
+        a.vy=-5
+        cue(enemyVoice,105,"aslash01")
+    elseif not a.pouncing and canPounce(a,d) then
+        a.crouch=tick+10
+        return
+    end
+    if a.pouncing then
+        -- 20 pixels per original 15 Hz tick. Sweep the width of thin gates.
+        for i=1,5 do
+            if blocked(a.x+2*a.face,a.y) then break end
+            a.x=a.x+2*a.face
+        end
+    elseif math.abs(d)>12 then
         local dx=a.face*2
         local x=a.x+dx
         if not blocked(x,a.y) then
@@ -394,11 +423,18 @@ local function pursueAnt(a,d)
         end
     end
     vertical(a)
-    if a.ground then a.jumping=false end
+    if a.ground then
+        if a.pouncing or a.jumping then
+            a.pouncing=nil
+            a.nextPounce=tick+30
+        end
+        a.jumping=false
+    end
 end
 
 local function antFrame(a)
-    if a.jumping then return 56 end
+    if a.crouch then return 57 end
+    if a.jumping or a.pouncing then return 56 end
     return a.walkSince and 37+stride(a) or 37
 end
 
@@ -560,10 +596,10 @@ local function update()
     end
     for _,a in ipairs(enemies) do
         local d=p.x-a.x
-        a.face=d>0 and 1 or -1
+        if not a.crouch and not a.pouncing then a.face=d>0 and 1 or -1 end
         a.flash=math.max(0,(a.flash or 0)-1)
         local oldX=a.x
-        if a.jumping or (math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70)) then
+        if a.crouch or a.pouncing or a.jumping or (math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70)) then
             if a.flying then
                 -- Approach above the decks, then dive into the firing lane.
                 if a.y<=144 then a.climbing=false end
@@ -579,11 +615,11 @@ local function update()
                 pursueAnt(a,d)
             end
             local separated=nodes and nodes[1] and p.x<nodes[1] and a.x>nodes[1]
-            if not separated and math.abs(d)<22 and math.abs(a.y-p.y)<24 and p.immune==0 then
+            if not separated and not a.crouch and math.abs(p.x-a.x)<22 and math.abs(a.y-p.y)<24 and p.immune==0 then
                 damage()
             end
         end
-        a.walkSince=not a.flying and not a.jumping and a.x~=oldX and (a.walkSince or tick) or nil
+        a.walkSince=not a.flying and not a.jumping and not a.pouncing and a.x~=oldX and (a.walkSince or tick) or nil
     end
     if state=="play" and not boss and p.x>=exitX and (not nodes or #nodes==0) and #enemies==0 and (not station or p.y<=upper and station.enabled) then
         state="SECTOR CLEAR"

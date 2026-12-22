@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.19
+# Abuse for Playdate · v0.20
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -212,6 +212,7 @@ the corridor’s background density so the targets stay visible.
 | 0.17 | Original studio logo, timed fades and a static Reduce Flashing option. |
 | 0.18 | Independent sound cues and optional local MIDI rendering, music streaming and WAV effects. |
 | 0.19 | Original four-voice synth score and optional compressed music import. |
+| 0.20 | Ground ants crouch and pounce on clear stretches of floor. Jump as the ant launches. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)
