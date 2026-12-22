@@ -17,7 +17,13 @@ local function atlas(name)
 end
 local g={pushContext=noop,popContext=noop,clear=noop,image={new=function() return image end},imagetable={new=atlas},
  drawRect=noop,fillRect=noop,setColor=noop,drawText=noop,setImageDrawMode=noop,setDrawOffset=noop}
-playdate={setMenuImage=function(im) assert(im) end,datastore={read=function() return saved end,write=function(data) saved=data end},getReduceFlashing=function() return quietMode or false end,graphics=g,display={setRefreshRate=noop},sound={synth={new=function() return {setVolume=noop,playNote=noop} end}},
+playdate={setMenuImage=function(im) assert(im) end,datastore={read=function(key)
+ if key=="controls" then return controls end
+ return saved
+end,write=function(data,key)
+ if key=="controls" then controls=data else saved=data end
+ return true
+end},getReduceFlashing=function() return quietMode or false end,graphics=g,display={setRefreshRate=noop},sound={synth={new=function() return {setVolume=noop,playNote=noop} end}},
  getSystemMenu=function() return {addMenuItem=noop} end,
  kButtonRight='r',kButtonLeft='l',kButtonA='a',kButtonB='b',kButtonUp='u',kButtonDown='d',
  buttonIsPressed=function(k) return keys[k] end,buttonJustPressed=function(k) return keys[k] end,
@@ -65,6 +71,30 @@ keys={a=true}
 playdate.update()
 assert(boss.hp==60 and sector==24)
 print("Resume after relaunch passed")
+showTitle()
+assert(not frontRight)
+for i=0,359 do assert(crankAngle(i)==(90-i)%360) end
+keys={b=true}
+pd.update()
+assert(frontRight and loadGrip() and not gripSaveFailed and loadProgress()==24)
+for i=0,359 do assert(crankAngle(i)==crankAngle(i+360) and crankAngle(i)==(90+i)%360) end
+sector=1
+reset()
+keys={}
+for _,pair in ipairs({{270,13},{0,19},{90,25},{180,31},{315,16},{225,34}}) do
+    crank=pair[1]
+    update()
+    assert(p.frame==pair[2])
+end
+crank=nil
+keys={u=true}
+update()
+assert(p.frame==16)
+showTitle()
+keys={b=true}
+pd.update()
+assert(not frontRight and not loadGrip() and loadProgress()==24)
+print("Both crank orientations, docked aim and separate grip saves passed")
 
 sector=1
 reset()
@@ -113,3 +143,17 @@ for key, rate in layers:
             assert 0 <= phase < div
             assert extent == min(size, viewport) + (max(0, size-viewport)*mul + phase)//div
 print('Nine background layers cover the camera range')
+
+# Replay the entire route with the same aiming targets and a mirrored grip.
+lua.execute("""
+saved=nil
+controls={frontRight=true}
+quietMode=false
+keys={}
+crank=nil
+playdate.getCrankPosition=function() return (-(crank or 0))%360 end
+""")
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','')+"""
+assert(frontRight and unlocked==1)
+local advance=playdate.update
+"""+(source.parent/"tests/route.lua").read_text())

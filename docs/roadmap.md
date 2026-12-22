@@ -6,8 +6,10 @@ essential to play, correctness or hardware performance.
 
 ## Current work
 
-- Verify the v0.9 background scroll, contrast, controls, checkpoints, frame
-  timing and memory on hardware, especially during explosions.
+- Initial v0.10 hardware feedback was positive, including the rear crank grip.
+  Compare the optional front grip with the original on device. Check diagonal
+  aim and comfort while holding A, jumping and changing direction.
+- Measure frame timing and memory on hardware, especially during explosions.
 - Compare movement, aiming, weapons and enemy behaviour with the original
   C++ and Lisp. Restore original timing, attacks and placement where possible.
 - Check the scripted route after each change. Retain the current map sections

@@ -22,6 +22,22 @@ local function loadProgress()
     end
     return 1
 end
+-- Keep grip preferences independent of campaign unlocks.
+local function loadGrip()
+    local ok,data=pcall(pd.datastore.read,"controls")
+    return ok and type(data)=="table" and data.frontRight==true
+end
+local frontRight=loadGrip()
+local gripSaveFailed=false
+local function toggleGrip()
+    frontRight=not frontRight
+    local ok,written=pcall(pd.datastore.write,{frontRight=frontRight},"controls")
+    gripSaveFailed=not ok or written==false or loadGrip()~=frontRight
+end
+local function crankAngle(position)
+    -- Reflect horizontally around the vertical axis. Up and down stay fixed.
+    return (90+(frontRight and position or -position))%360
+end
 local unlocked=loadProgress()
 local selection=unlocked
 local saveFailed=false
@@ -327,9 +343,11 @@ local function update()
         end
     end
     if not riding and not landing() and not pd.isCrankDocked() and pd.buttonJustPressed(pd.kButtonUp) then swap() end
-    local angle=(90-pd.getCrankPosition())%360
+    local angle
     if pd.isCrankDocked() then
         angle=(p.face==1 and 0 or 180)+p.face*45*(held(pd.kButtonUp)-held(pd.kButtonDown))
+    else
+        angle=crankAngle(pd.getCrankPosition())
     end
     p.frame=13+math.floor(angle/15+0.5)%24
     p.ax,p.ay=math.cos(math.rad(angle)),-math.sin(math.rad(angle))
@@ -511,6 +529,7 @@ function pd.gameWillPause()
         label("Sector select",10,76)
         label("Left / Right   Browse",10,108)
         label("A   Play",10,132)
+        label("B   Flip crank aim",10,156)
         label(unlocked.." unlocked",10,195)
     else
         local width=room and room.width or boss and 400 or station and 2010 or sector==2 and 1860 or 870
@@ -576,14 +595,18 @@ function pd.gameWillPause()
 end
 
 local function titleFrame()
+    if pd.buttonJustPressed(pd.kButtonB) then toggleGrip() end
     if pd.buttonJustPressed(pd.kButtonLeft) then selection=selection>1 and selection-1 or unlocked end
     if pd.buttonJustPressed(pd.kButtonRight) then selection=selection%unlocked+1 end
     g.setDrawOffset(0,0)
     g.clear(g.kColorBlack)
     title:draw(40,0)
-    label(string.format("< %02d / %02d >",selection,last),8,210)
-    label(names[selection],128,210)
-    label("A  Play",322,210)
+    label(frontRight and "Aim right: crank toward you" or "Aim right: crank away from you",8,200)
+    label("B  Flip",322,200)
+    if gripSaveFailed then label("Grip not saved",8,5) end
+    label(string.format("< %02d / %02d >",selection,last),8,220)
+    label(names[selection],128,220)
+    label("A  Play",322,220)
     if pd.buttonJustPressed(pd.kButtonA) then
         sector=selection
         weapon=sector==1 and 1 or 2

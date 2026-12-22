@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.11 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.12 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,18 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Crank grip in v0.12
+
+The original grip remains the default. Point the crank away from you to aim
+right. If you prefer to hold it toward you, press **B on the title screen**
+to flip horizontal aim. Press B again to switch back. The title screen shows
+which direction aims right. The game saves the choice separately from sector
+unlocks. Vertical aim, docked controls and the jump button stay the same.
+
+**Rear grip tip.** With the crank pointing behind the console, rest the handle
+between your right ring finger and little finger. Steer with those fingers
+while your right thumb works A and B. Your left hand stays on the D-pad.
 
 ## Movement and muzzle flashes in v0.11
 
@@ -111,7 +123,9 @@ and press **Down**.
    desktop project. The Playdate build runs independently of SDL.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
-   Simulator with SDK 3.1.2. Physical hardware performance is still unverified.
+   Simulator with SDK 3.1.2. The v0.10 build played well in an initial
+   hardware test. The v0.12 route passed scripted tests with both crank grips.
+   The optional grip still needs a comfort check on the device.
 
 See the [Playdate guide](docs/guide.md) for controls, packaging, asset
 regeneration, tests and known limitations. Hardware feedback is particularly

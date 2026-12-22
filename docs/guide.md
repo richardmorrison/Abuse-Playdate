@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.11
+# Abuse for Playdate · v0.12
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -26,13 +26,18 @@ and are excluded from Git.
 | --- | --- |
 | Left / Right | Run and change facing direction. |
 | A | Hold to fire. AUTO fires rapidly. RAIL pierces enemies. SCATTER fires five short-range pellets. |
-| B | Jump. After a sector, press B to advance. After death, retry the current sector. After victory, return to sector select. |
-| Crank | Aim independently of movement. 90° points right. |
+| B on the title screen | Switch which crank direction aims right. Saved separately in `controls`. |
+| B in game | Jump. After a sector, press B to advance. After death, retry the current sector. After victory, return to sector select. |
+| Crank | Aim independently of movement. Aim right with the crank away from you (90° default) or toward you (270° optional). Up and down stay fixed. |
 | Up / Down with crank docked | Aim diagonally while facing left or right. |
 | Up with crank undocked | Swap weapons away from the lift landings. |
 | Down at LIFT or POWER | Descend from the upper landing or activate the power switch. |
 | Up at the lower landing | Ride back to the upper corridor. |
 | System menu | Swap weapon, restart sector or return to sector select. |
+
+**Rear grip tip.** With the crank pointing behind the console, rest the handle
+between your right ring finger and little finger. Steer with those fingers
+while your right thumb works A and B. Your left hand stays on the D-pad.
 
 Press **A** at the title screen to play the selected sector. Left and Right
 wrap through unlocked sectors. The game saves the highest unlocked number
@@ -176,6 +181,7 @@ the corridor’s background density so the targets stay visible.
 | 0.9 | Separate scrolling background art in nine sections using original map coordinates and rates. |
 | 0.10 | Original idle, falling and landing sequences with per-frame torso alignment. |
 | 0.11 | Movement-driven player and ant strides and pose-specific muzzle flashes. |
+| 0.12 | Optional horizontal crank reversal on the title screen. The original grip remains the default. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)
