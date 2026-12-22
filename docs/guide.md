@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.21
+# Abuse for Playdate · v0.22
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -214,6 +214,7 @@ the corridor’s background density so the targets stay visible.
 | 0.19 | Original four-voice synth score and optional compressed music import. |
 | 0.20 | Ground ants crouch and pounce on clear stretches of floor. Jump as the ant launches. |
 | 0.21 | Aimed ant fire, seven warning poses, projectile collision and a defensive leap. |
+| 0.22 | Distinct weapon, enemy fire and swap sounds with the existing synth score. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

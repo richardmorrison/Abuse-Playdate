@@ -6,6 +6,10 @@ essential to play, correctness or hardware performance.
 
 ## Current work
 
+- v0.21 hardware feedback confirmed the synth score and identified the weapon
+  tones as too similar to beeps. Check v0.22 on the built-in speaker for
+  clarity during sustained fire, including the incoming shot cue.
+
 - Initial v0.10 hardware feedback was positive, including the rear crank grip.
   Compare the optional front grip with the original on device. Check diagonal
   aim and comfort while holding A, jumping and changing direction.

@@ -5,6 +5,15 @@ game audio is absent. Files in `source/music/` and `source/sfx/` stay out
 of Git but **are included in any PDX built from that source directory**.
 Keep audio builds private unless you have permission to redistribute the files.
 
+## Weapon effects
+
+Run `python3 tools/weapon_audio.py` to regenerate the five mono, 22,050 Hz
+PCM files in `source/weapons`. The full converter also runs this step.
+All five sounds come from seeded filtered noise, short frequency sweeps and
+envelopes. No recordings are needed. Each has its own sample player.
+The files total about 63 KiB of PCM. Test the balance of a held AUTO burst
+against the synth score, and listen for the upward enemy shot during combat.
+
 ## Built-in synth score
 
 The default game plays [15 original cues](../source/score.lua) using two triangle
@@ -61,6 +70,5 @@ before compiling. See the [original sound definitions](../original/data/lisp/sfx
 | aslash01.wav | Ground ant pounce |
 | adie05.wav | Ground ant death |
 
-Missing samples keep the synthesized gameplay cues. The logo and crawl
-have no synthesized replacement. The WAVs in the add-on directories are
+Missing samples keep the synthesized gameplay cues. The logo and crawl use the score without the optional studio and ambience samples. The WAVs in the add-on directories are
 separate mod assets and are not automatically imported.

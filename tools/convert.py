@@ -254,3 +254,6 @@ with (out/'map.lua').open('a') as f:
 
 from launcher import build_launcher
 build_launcher(out,{n:b for n,t,b in spe('art/title')},sheet)
+
+from weapon_audio import build_weapons
+build_weapons(out)

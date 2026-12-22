@@ -52,9 +52,9 @@ local shaft,upper,lower=1275,180,375
 local gate,switch,kit=1320,1910,1540
 local guns=assert(g.imagetable.new("guns"))
 local weapons={
-    {name="AUTO",automatic=true,cooldown=6,tone=125,angles={0}},
-    {name="RAIL",cooldown=15,tone=680,angles={0},pierces=true,pose=0,large=true},
-    {name="SCATTER",cooldown=18,tone=85,angles={-16,-8,0,8,16},pose=24,range=160},
+    {name="AUTO",automatic=true,cooldown=6,sound="auto",angles={0}},
+    {name="RAIL",cooldown=15,sound="rail",angles={0},pierces=true,pose=0,large=true},
+    {name="SCATTER",cooldown=18,sound="scatter",angles={-16,-8,0,8,16},pose=24,range=160},
 }
 local sector,weapon=1,1
 local frames=assert(g.imagetable.new("actors"))
@@ -65,7 +65,7 @@ local function voice()
     synth:setVolume(0.09)
     return synth
 end
-local weaponVoice,playerVoice,enemyVoice,worldVoice=voice(),voice(),voice(),voice()
+local playerVoice,enemyVoice,worldVoice=voice(),voice(),voice()
 local samples={}
 local function sample(name)
     if samples[name]==nil then
@@ -75,6 +75,19 @@ local function sample(name)
         samples[name]=player or false
     end
     return samples[name]
+end
+-- Preload the short one-shots. Each has its own player so mechanical
+-- tails and enemy fire can overlap without interrupting the synth score.
+local weaponSounds={}
+for name,volume in pairs({auto=0.24,rail=0.25,scatter=0.21,hostile=0.17,swap=0.17}) do
+    local player=assert(pd.sound.sampleplayer.new("weapons/"..name))
+    player:setVolume(volume)
+    weaponSounds[name]=player
+end
+local function fireSound(name)
+    local override=(name=="auto" or name=="hostile") and sample("zap2")
+    local player=override or weaponSounds[name]
+    player:play(1)
 end
 local function cue(synth,hz,name)
     local player=name and sample(name)
@@ -213,7 +226,7 @@ menu:addMenuItem("Restart sector",function() if state~="title" and state~="intro
 menu:addMenuItem("Sector select",showTitle)
 local function swap()
     weapon=weapon%#weapons+1
-    cue(weaponVoice,weapons[weapon].tone)
+    fireSound("swap")
 end
 menu:addMenuItem("Swap weapon",swap)
 
@@ -407,7 +420,7 @@ local function antAim(a,d,vx)
         local length=math.sqrt(dx*dx+dy*dy)
         if d*a.face>22 and dx*a.face>0 and clearRay(a.x,y,x,y) and clearRay(x,y,tx,ty) then
             antShots[#antShots+1]={x=x,y=y,lastX=x,lastY=y,dx=dx/length,dy=dy/length,age=0}
-            cue(enemyVoice,180,"zap2")
+            fireSound("hostile")
         end
         return true
     end
@@ -596,7 +609,7 @@ local function update()
                 rail=gun.pierces,remaining=gun.range}
         end
         p.cool,p.reload=gun.cooldown,gun.cooldown
-        cue(weaponVoice,gun.tone,gun.automatic and "zap2")
+        fireSound(gun.sound)
     end
     if boss then
         attack()

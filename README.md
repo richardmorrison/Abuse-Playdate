@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.21 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.22 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,16 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Weapon sounds in v0.22
+
+AUTO has a short crack and bolt click. RAIL sweeps down in pitch after
+the initial impact. SCATTER has a layered blast and a two-part pump sound.
+A rising sweep distinguishes incoming ant shots. Changing weapons makes
+a mechanical click. The music and combat timing are unchanged.
+
+These are [new synthesized effects](tools/weapon_audio.py) generated offline
+and loaded as short samples. The original game recordings remain optional.
 
 ## Ant fire and dodging in v0.21
 
@@ -225,8 +235,9 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.21 route passed scripted tests with both crank grips.
-   The optional grip, AUTO timing, ledge jumps, logo fades and crawl readability still need hardware testing.
+   hardware test. The v0.22 route passed scripted tests with both crank grips.
+   v0.21 hardware feedback was positive on gameplay and music. Check the
+   new weapon mix on the console speaker and headphones.
 
 See the [Playdate guide](docs/guide.md) for controls, packaging, asset
 regeneration, tests and known limitations. Hardware feedback is particularly

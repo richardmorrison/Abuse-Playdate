@@ -16,7 +16,7 @@ local function synth()
     return voice
 end
 local function loadSample(path)
-    if not audioAssets or not audioAssets[path..".pda"] then return nil,"missing" end
+    if not path:match("^weapons/") and (not audioAssets or not audioAssets[path..".pda"]) then return nil,"missing" end
     return {setVolume=noop,play=function(self,n) audioLog[path]=n end,
         stop=function() audioLog[path]=nil end}
 end
@@ -131,8 +131,11 @@ keys={a=true}
 playdate.update()
 assert(boss.hp==60 and sector==24)
 print("Resume after relaunch passed")
-assert(audioLog[125] and audioLog[52] and audioLog[65] and audioLog[740])
-assert(audioLog[125]~=audioLog[52] and audioLog[65]~=audioLog[125] and audioLog[740]~=audioLog[125])
+for _,sound in ipairs({"auto","scatter","rail","hostile","swap"}) do
+    assert(audioLog["weapons/"..sound]==1,"missing audio "..sound)
+end
+assert(audioLog[52] and audioLog[65] and audioLog[740])
+assert(audioLog[52]~=audioLog[65] and audioLog[52]~=audioLog[740])
 print("Independent weapon, player, enemy and world cues passed")
 showTitle()
 assert(not frontRight)
@@ -421,7 +424,7 @@ sector=1
 reset()
 keys={a=true}
 update()
-assert(audioLog["sfx/zap2"]==1 and not audioLog[125])
+assert(audioLog["sfx/zap2"]==1 and not audioLog["weapons/auto"])
 damage()
 assert(audioLog[52]==playerVoice)
 print("Optional sample playback, intro stop and missing-file fallback passed")
@@ -461,3 +464,16 @@ for _,key in ipairs({"intro",1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,
 end
 print("All synth cues, loops and victory ending passed")
 """)
+
+
+# Each one-shot ends before its next allowed trigger at 30 fps.
+import wave
+import struct
+for name, limit in [('auto',6),('rail',15),('scatter',18),('hostile',60),('swap',6)]:
+    with wave.open(str(source/'weapons'/(name+'.wav'))) as wav:
+        assert (wav.getframerate(),wav.getnchannels(),wav.getsampwidth())==(22050,1,2)
+        n=wav.getnframes()
+        assert 0<n<=limit*735
+        values=struct.unpack(f'<{n}h',wav.readframes(n))
+        assert values[0]==values[-1]==0 and 8000<max(map(abs,values))<30000
+print("Weapon sample format, timing and peak levels passed")
