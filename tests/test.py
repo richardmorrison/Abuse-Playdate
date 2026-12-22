@@ -65,6 +65,40 @@ keys={a=true}
 playdate.update()
 assert(boss.hp==60 and sector==24)
 print("Resume after relaunch passed")
+
+sector=1
+reset()
+keys={}
+for i=1,9 do update() assert(antFrame(enemies[1])==37) end
+keys={r=true}
+update()
+assert(bodyFrame()==1)
+update()
+assert(antFrame(enemies[1])==37)
+update()
+assert(bodyFrame()==2)
+update()
+assert(antFrame(enemies[1])==38)
+keys={}
+p.x=98
+update()
+assert(bodyFrame()==11 and antFrame(enemies[1])==37)
+p.frame=13
+local x,y=muzzlePosition(weapons[1])
+assert(x==p.x+17 and y==p.y-20)
+x,y=muzzlePosition(weapons[2])
+assert(x==p.x+18 and y==p.y-25)
+p.face,p.frame=-1,25
+x,y=muzzlePosition(weapons[3])
+assert(x==p.x-15 and y==p.y-20)
+for frame=13,36 do
+    p.frame=frame
+    for _,gun in ipairs(weapons) do
+        x,y=muzzlePosition(gun)
+        assert(math.abs(x-p.x)<32 and y<p.y and y>=p.y-46)
+    end
+end
+print("Stride transitions and 72 muzzle positions passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.

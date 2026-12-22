@@ -237,3 +237,13 @@ with (out/'map.lua').open('a') as f:
 
 with (out/'map.lua').open('a') as f:
  f.write('torsoOffsets = {'+', '.join(f'[{i}]={v}' for i,v in torso_offsets.items())+'}\n')
+
+# Original 24-way muzzle locations, relative to the character's feet.
+import re
+cop=(ROOT/'original/src/cop.cpp').read_text()
+with (out/'map.lua').open('a') as f:
+ for size in ('small','large'):
+  block=cop.split('signed char '+size+'_fire_off[')[1].split('{',1)[1].split('}',1)[0]
+  values=re.findall(r'-?\d+',re.sub(r'//.*','',block))
+  assert len(values)==48
+  f.write(size+'Muzzle = {'+', '.join(values)+'}\n')

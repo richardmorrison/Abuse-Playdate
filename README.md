@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.10 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.11 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,14 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Movement and muzzle flashes in v0.11
+
+The player and ground enemies now start their own strides when they move.
+A blocked player returns to idle and stationary ants use the [original stopped pose](original/data/lisp/ant.lsp#L490).
+Flashes follow each torso pose using the [24 original aiming offsets](original/src/cop.cpp#L38).
+AUTO and SCATTER use the small weapon table. RAIL uses the large table to
+fit its sprite. These adjustments leave projectile paths and combat timing unchanged.
 
 ## Player animation in v0.10
 

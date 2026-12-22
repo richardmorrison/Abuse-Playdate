@@ -36,7 +36,7 @@ local gate,switch,kit=1320,1910,1540
 local guns=assert(g.imagetable.new("guns"))
 local weapons={
     {name="AUTO",cooldown=4,tone=125,angles={0}},
-    {name="RAIL",cooldown=15,tone=680,angles={0},pierces=true,pose=0},
+    {name="RAIL",cooldown=15,tone=680,angles={0},pierces=true,pose=0,large=true},
     {name="SCATTER",cooldown=18,tone=85,angles={-16,-8,0,8,16},pose=24,range=160},
 }
 local sector,weapon=1,1
@@ -268,11 +268,19 @@ local function drawGrid()
 end
 
 -- Original cop.spe sequences, played at the walk cycle cadence.
+local function stride(a)
+    return math.floor((tick-a.walkSince)/2)%10
+end
+
+local function antFrame(a)
+    return a.walkSince and 37+stride(a) or 37
+end
+
 local idleFrames={11,51,52,53,54,55}
 local function bodyFrame()
     if station and station.dest then return 12 end
     if not p.ground then return p.vy>0 and 47 or 12 end
-    if p.walk then return 1+math.floor(tick/2)%10 end
+    if p.walkSince then return 1+stride(p) end
     local elapsed=tick-(p.stillSince or 0)
     if p.landed then
         if elapsed<6 then return 48+math.floor(elapsed/2) end
@@ -281,22 +289,33 @@ local function bodyFrame()
     return idleFrames[1+math.floor(elapsed/2)%6]
 end
 
+local function torsoOrigin()
+    return p.x+(p.face<0 and 4 or 0),p.y+torsoOffsets[bodyFrame()]
+end
+
+local function muzzlePosition(gun)
+    local x,y=torsoOrigin()
+    local offsets=gun.large and largeMuzzle or smallMuzzle
+    local i=(p.frame-13)*2
+    return x+offsets[i+1],y-offsets[i+2]
+end
+
 local function update()
     tick=tick+1
     p.immune=math.max(0,p.immune-1)
     p.cool=p.cool-1
-    local wasGrounded,wasWalking=p.ground,p.walk
+    local wasGrounded,wasWalking,oldX=p.ground,p.walkSince,p.x
     local riding=station and stationUpdate()
     local dx=held(pd.kButtonRight)-held(pd.kButtonLeft)
-    p.walk=not riding and dx~=0
     if not riding then
-        if p.walk then p.face=dx end
+        if dx~=0 then p.face=dx end
         move(p,dx*4)
         if boss then p.x=math.min(p.x,215) end
         if pd.buttonJustPressed(pd.kButtonB) and p.ground then p.vy=-10 beep(310) end
         vertical(p)
     end
-    if riding or p.walk or not p.ground then
+    p.walkSince=not riding and p.ground and oldX~=p.x and (wasWalking or tick) or nil
+    if riding or p.walkSince or not p.ground then
         p.landed=false
     elseif not wasGrounded or wasWalking then
         p.stillSince=tick
@@ -315,8 +334,8 @@ local function update()
     p.frame=13+math.floor(angle/15+0.5)%24
     p.ax,p.ay=math.cos(math.rad(angle)),-math.sin(math.rad(angle))
     if held(pd.kButtonA)==1 and p.cool<=0 then
-        Effects.muzzle(p.x+18*p.ax,p.y-19+18*p.ay)
         local gun=weapons[weapon]
+        Effects.muzzle(muzzlePosition(gun))
         for _,offset in ipairs(gun.angles) do
             local theta=math.rad(angle+offset)
             shots[#shots+1]={x=p.x,y=p.y-19,dx=4*math.cos(theta),dy=-4*math.sin(theta),
@@ -382,6 +401,7 @@ local function update()
         local d=p.x-a.x
         a.face=d>0 and 1 or -1
         a.flash=math.max(0,(a.flash or 0)-1)
+        local oldX=a.x
         if math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70) then
             if a.flying then
                 -- Approach above the decks, then dive into the firing lane.
@@ -404,6 +424,7 @@ local function update()
                 damage()
             end
         end
+        a.walkSince=not a.flying and a.x~=oldX and (a.walkSince or tick) or nil
     end
     if state=="play" and not boss and p.x>=exitX and (not nodes or #nodes==0) and #enemies==0 and (not station or p.y<=upper and station.enabled) then
         state="SECTOR CLEAR"
@@ -607,16 +628,16 @@ function pd.update()
                 flies:getImage(1+math.floor(tick/2)%10):draw(a.x-24,a.y-39,
                     a.face==-1 and g.kImageFlippedX or g.kImageUnflipped)
             else
-                actor(37+math.floor(tick/2)%10,a)
+                actor(antFrame(a),a)
             end
         end
     end
     if p.immune%4<2 then
-        local body=bodyFrame()
-        actor(body,p)
+        actor(bodyFrame(),p)
         local pose=weapons[weapon].pose
         local torso=pose and guns:getImage(pose+p.frame-12) or frames:getImage(p.frame)
-        torso:draw(p.x-32+(p.face<0 and 4 or 0),p.y-46+torsoOffsets[body])
+        local x,y=torsoOrigin()
+        torso:draw(x-32,y-46)
     end
     for _,b in ipairs(shots) do
         local radius=b.remaining and 1 or 2
