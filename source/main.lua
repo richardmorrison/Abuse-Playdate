@@ -1,5 +1,6 @@
 import "map"
 import "effects"
+import "score"
 local pd,g=playdate,playdate.graphics
 pd.display.setRefreshRate(30)
 local scenes={assert(g.image.new("sector")),assert(g.image.new("relay")),assert(g.image.new("grid")),assert(g.image.new("vault"))}
@@ -89,20 +90,26 @@ local function stopOpeningAudio()
     end
 end
 -- Stream one local music track at a time. level.cpp searches downwards
--- from the numbered source map. Custom sectors have no original cue.
+-- from the numbered source map. Missing streams use the new synth score.
 local music,currentTrack
-local function playMusic(name,once)
+local function playMusic(name,once,fallback)
     if name and name==currentTrack and not once then return end
     if music then music:stop() end
     music,currentTrack=nil,nil
-    if not name or not pd.file.exists("music/"..name..".pda") then return end
+    if not name or not pd.file.exists("music/"..name..".pda") then
+        Score.select(fallback or name)
+        return
+    end
     local player=pd.sound.fileplayer.new("music/"..name)
     if player then
         player:setVolume(0.22)
         if player:play(once and 1 or 0) then
+            Score.select(nil)
             music,currentTrack=player,name
+            return
         end
     end
+    Score.select(fallback or name)
 end
 local levelTracks={}
 local previous
@@ -122,7 +129,7 @@ local function reset()
     room=rooms[sector-3]
     local level=room and tonumber(room.art:match("^room(%d+)$")) or
         (sector==1 and 1 or sector==3 and 4 or nil)
-    playMusic(levelTracks[level])
+    playMusic(levelTracks[level],false,sector)
     local key=room and room.art or sector==1 and "sector" or sector==3 and "grid"
     layer=layers[key]
     backdrop=layer and assert(g.image.new("back-"..key)) or nil
@@ -799,6 +806,7 @@ local function titleFrame()
 end
 
 function pd.update()
+    Score.update()
     if state=="intro" then introFrame() return end
     if state=="title" then titleFrame() return end
     Effects.step(solid)

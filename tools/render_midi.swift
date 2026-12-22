@@ -20,6 +20,8 @@ func render(_ input: URL, _ output: URL) throws {
     for track in sequence.tracks { track.destinationAudioUnit = bank }
     let duration = sequence.tracks.map { $0.lengthInSeconds }.max() ?? 0
     guard duration > 0 && duration < 3600 else { throw Failure.empty }
+    // Leave headroom for simultaneous MIDI instruments before quantization.
+    engine.mainMixerNode.outputVolume = 0.3875
     try engine.enableManualRenderingMode(.offline, format: mono, maximumFrameCount: 512)
     try engine.start()
     defer { sequence.stop(); engine.stop() }

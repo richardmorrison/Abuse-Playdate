@@ -11,8 +11,8 @@ lua.execute("""
 local noop=function() end
 audioLog={}
 local function synth()
-    local voice={setVolume=noop}
-    function voice:playNote(hz) audioLog[hz]=self end
+    local voice={setVolume=noop,stop=noop,setAttack=noop,setRelease=noop}
+    function voice:playNote(hz) assert(hz>0) audioLog[hz]=self end
     return voice
 end
 local function loadSample(path)
@@ -53,9 +53,10 @@ end},getReduceFlashing=function() return quietMode or false end,graphics=g,displ
  buttonIsPressed=function(k) return keys[k] end,buttonJustPressed=function(k) return keys[k] end,
  isCrankDocked=function() return crank==nil end,getCrankPosition=function() return crank or 0 end}
 """)
+lua.execute((source/'score.lua').read_text())
 lua.execute((source/'map.lua').read_text())
 lua.execute((source/'effects.lua').read_text())
-lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','')+"""
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','').replace('import "score"','')+"""
 assert(loadProgress()==1)
 saved={version=1,unlocked=25}
 assert(loadProgress()==1)
@@ -90,7 +91,7 @@ print("Effects and reduced flashing passed")
 
 lua.globals().quietMode=False
 # Relaunch with the previous run's persisted data.
-lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','')+"""
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','').replace('import "score"','')+"""
 assert(state=="intro" and selection==24 and intro.age==-60)
 keys={}
 fades={}
@@ -281,7 +282,7 @@ keys={}
 crank=nil
 playdate.getCrankPosition=function() return (-(crank or 0))%360 end
 """)
-lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','')+"""
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','').replace('import "score"','')+"""
 assert(frontRight and unlocked==1)
 local advance=playdate.update
 """+(source.parent/"tests/route.lua").read_text())
@@ -327,7 +328,7 @@ audioAssets={["music/intro.pda"]=true,["music/abuse01.pda"]=true,
 audioLog={}
 keys={}
 """)
-lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','')+"""
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','').replace('import "score"','')+"""
 pd.update()
 assert(audioLog["sfx/logo09"]==1)
 for i=1,60 do pd.update() end
@@ -361,4 +362,21 @@ assert(audioLog["music/victory"]==1)
 showTitle()
 assert(audioLog["music/intro"]==0 and not audioLog["music/victory"])
 print("Music map lookup, fallback, custom rooms and title transitions passed")
+""")
+
+
+lua.execute("""
+for _,key in ipairs({"intro",1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,"victory"}) do
+    Score.select(nil)
+    Score.select(key)
+    audioLog={}
+    for frame=1,1600 do Score.update() end
+    assert(next(audioLog))
+    if key=="victory" then
+        audioLog={}
+        for frame=1,300 do Score.update() end
+        assert(not next(audioLog))
+    end
+end
+print("All synth cues, loops and victory ending passed")
 """)

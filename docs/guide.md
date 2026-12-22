@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.18
+# Abuse for Playdate · v0.19
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -211,6 +211,7 @@ the corridor’s background density so the targets stay visible.
 | 0.16 | Skippable story crawl, animated smoke and full-width title artwork. |
 | 0.17 | Original studio logo, timed fades and a static Reduce Flashing option. |
 | 0.18 | Independent sound cues and optional local MIDI rendering, music streaming and WAV effects. |
+| 0.19 | Original four-voice synth score and optional compressed music import. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

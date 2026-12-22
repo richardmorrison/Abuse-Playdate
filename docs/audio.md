@@ -5,17 +5,25 @@ game audio is absent. Files in `source/music/` and `source/sfx/` stay out
 of Git but **are included in any PDX built from that source directory**.
 Keep audio builds private unless you have permission to redistribute the files.
 
-## Music
+## Built-in synth score
+
+The default game plays [15 original cues](../source/score.lua) using two triangle
+voices, a sine voice and a noise voice. The melody, harmony and rhythms are
+authored independently of the MIDI files. At the target refresh rate the
+sixteenth notes span four, five or six frames. The two-pass arrangements loop
+after sixteen bars, except for the eight-bar victory ending. A frame-rate drop
+can slow the pulse. Check combat, explosions and menu transitions on hardware.
+
+## Optional local music
 
 The [community MIDI pack](https://www.moddb.com/games/abuse/downloads/abuse-midi-music)
-is described by its uploader as an HMI conversion. Its contents have not been
-verified here. Use extracted Standard MIDI files you are entitled to use.
+is described by its uploader as an HMI conversion. All 14 entries in the supplied pack rendered locally. Their instrument balance and fidelity to the DOS game remain unverified. Use extracted Standard MIDI files you are entitled to use.
 Changing a filename extension does not convert HMI data.
 
 On macOS with Swift, Python 3 and the Playdate SDK installed, run from the repo root.
 
 ```sh
-python3 tools/import_music.py "/path/to/extracted MIDI folder"
+python3 tools/import_music.py "/path/to/extracted MIDI folder" --ffmpeg ffmpeg
 pdc source AbuseLocal.pdx
 ```
 
@@ -23,7 +31,9 @@ The converter accepts `intro`, `victory` and `abuse00` through `abuse21`
 with .mid or .midi extensions, ignoring case. It skips unknown names and
 rejects duplicates or existing outputs. Check names against the original
 cue list before renaming files. The Mac General MIDI instrument renders mono
-22,050 Hz 16-bit PCM WAVs, about 2.65 MB per minute. The sound depends on
+22,050 Hz 16-bit PCM WAVs. With FFmpeg installed, the command above encodes
+these to IMA ADPCM (about 0.66 MB per minute). Omit the FFmpeg flag for
+uncompressed PCM (about 2.65 MB per minute). The sound depends on
 the instrument bank. Compare the result with the game before assuming a
 match. The converter uses each sequence's declared duration for the loop.
 
@@ -33,7 +43,7 @@ plays once. [Level selection](../original/src/level.cpp#L1476) uses the source
 map number and searches lower numbers for the nearest available track.
 For example, sector 3 uses level04 and tries abuse04 first. The older Lisp
 table is disabled in this source port. Relay Hall and the Vault have no
-original map cue, so their gameplay stays silent apart from effects.
+original map cue, so they use the new synth score. Missing or unplayable streams also fall back to the synth score.
 
 ## Optional samples
 

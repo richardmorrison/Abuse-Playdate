@@ -9,7 +9,7 @@ import wave
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def import_music(folder, output):
+def import_music(folder, output, ffmpeg=None):
     tracks = {}
     for path in sorted(folder.rglob('*')):
         if not path.is_file() or path.suffix.lower() not in ('.mid', '.midi'):
@@ -41,6 +41,12 @@ def import_music(folder, output):
             with wave.open(str(wav)) as sound:
                 assert (sound.getnchannels(), sound.getsampwidth(), sound.getframerate()) == (1, 2, 22050)
                 assert sound.getnframes() > 0
+            if ffmpeg:
+                # Keep WAV as the container. pdc compiles IMA ADPCM to a streaming PDA.
+                packed = staging/'packed.wav'
+                subprocess.run([ffmpeg, '-nostdin', '-loglevel', 'error', '-i', str(wav),
+                                '-c:a', 'adpcm_ima_wav', str(packed)], check=True)
+                packed.replace(wav)
         for wav in staging.glob('*.wav'):
             wav.rename(output/wav.name)
     print('Imported', ', '.join(sorted(tracks)))
@@ -50,5 +56,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('--output', type=Path, default=ROOT/'source/music')
+    parser.add_argument('--ffmpeg', help='FFmpeg executable for optional IMA ADPCM compression')
     args = parser.parse_args()
-    import_music(args.folder, args.output)
+    import_music(args.folder, args.output, args.ffmpeg)
