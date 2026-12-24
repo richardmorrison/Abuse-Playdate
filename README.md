@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.35 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.36 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,23 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Player rockets and firebombs in v0.36
+
+In **Relay Hall**, walk along the floor after the first raised deck for two
+rockets and after the second for one firebomb. Swap past GREN to select RKT
+or FIRE. Empty slots are skipped. Using the last round returns you to AUTO.
+
+RKT picks the [nearest target in range](original/src/cop.cpp#L385) at launch
+and flies straight without a clear lock. The [original guidance](original/data/lisp/weapons.lsp#L356)
+limits turning to 23 degrees per 15 Hz tick. FIRE leaves a damaging trail
+for up to 20 ticks or until it meets a wall. Both use the original gun
+poses and pickup art. Player rockets have their own 32 directional frames.
+
+These test pickups are confined to the custom room. The prototype uses
+simplified firebomb movement, solid cover checks and existing weapon sounds
+unless [local samples](docs/audio.md) are installed. Player missiles cannot
+yet be shot down.
 
 ## Grenade launcher in v0.35
 
@@ -369,6 +386,8 @@ the weapon name shrinks until the next shot is ready.
 | RAIL | Line up several enemies and pierce them with one shot. |
 | SCATTER | Catch a turning flyer or hit a nearby target with several of five pellets. |
 | GREN | In Relay Hall, lob a grenade into a group or over a low step. |
+| RKT | Fire near a visible target to guide a rocket toward it. |
+| FIRE | Aim along an open lane to hit several enemies. |
 
 Dynamic lights follow the player,
 projectiles and explosions. Enable Reduce Flashing before entering a sector
@@ -404,7 +423,7 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.35 route passed scripted tests with both crank grips.
+   hardware test. The v0.36 route passed scripted tests with both crank grips.
    v0.21 hardware feedback was positive on gameplay and music. Check the
    new weapon mix on the console speaker and headphones.
 

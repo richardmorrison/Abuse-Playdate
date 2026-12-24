@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.35
+# Abuse for Playdate · v0.36
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -54,8 +54,9 @@ progress. Each restart restores health, enemies, switches and pickups.
 Mid-sector state is not saved. A save failure leaves the unlock available
 in memory for the current session.
 
-Weapons cycle from AUTO to RAIL to SCATTER. In Relay Hall, GREN follows
-SCATTER while you have grenades. The cycle then returns to AUTO. The five SCATTER
+Weapons cycle from AUTO to RAIL to SCATTER. Relay Hall adds GREN, RKT
+and FIRE in that order. Empty slots are skipped. Spending the last round
+of a limited weapon switches back to AUTO. The five SCATTER
 pellets fan out over 32 degrees and travel up to 160 pixels. Each stops
 at its first hit. Switching weapons preserves the cooldown shown under
 the weapon name and leaves shots already in flight unchanged.
@@ -89,9 +90,10 @@ At the title screen the same panel shows sector selection help.
    the upper exit on the right.
 2. **Relay Hall.** You start with RAIL equipped. Walk over the pack before
    the first raised deck. Swap twice to select GREN. With the crank docked,
-   hold Up and press A to lob a grenade. The pack returns on restart.
-   Jump onto the three raised
-   decks and watch for four rocket-firing flyers among ten ground enemies.
+   hold Up and press A to lob a grenade. On the floor after the first
+   deck, collect two guided rockets. After the second, collect a firebomb.
+   Pickups leave the selected weapon unchanged and return on restart.
+   Watch for four rocket-firing flyers among ten ground enemies.
    Dodge the first rocket and watch for the second. A damaged flyer rises
    and trails smoke. Aim above the nearby ants to finish it. Clear the
    hall and reach the right exit.
@@ -252,6 +254,7 @@ the corridor’s background density so the targets stay visible.
 | 0.33 | Bulkhead linked flyers, original wake frames and rocket splash damage. |
 | 0.34 | Long March sensor, green flyer deployment, turns and paired rockets. |
 | 0.35 | Relay Hall grenade pack, launcher, impact blasts and ammo counter. |
+| 0.36 | Relay Hall player rockets, firebomb trail and ammo-aware weapon cycling. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

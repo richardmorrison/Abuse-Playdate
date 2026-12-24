@@ -26,7 +26,7 @@ local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
  table.insert(fades,alpha)
 end,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={smoke=5,guns=48,actors=87,debris=12,flies=31,green=27,rockets=32,grenades=8,warden=5,effects=23,lights=4}
+local sizes={smoke=5,guns=96,missiles=32,actors=87,debris=12,flies=31,green=27,rockets=32,grenades=8,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -195,7 +195,7 @@ for frame=13,36 do
         assert(math.abs(x-p.x)<32 and y<p.y and y>=p.y-46)
     end
 end
-print("Stride transitions and 96 muzzle positions passed")
+print("Stride transitions and 144 muzzle positions passed")
 
 weapon=1
 reset()
@@ -891,7 +891,7 @@ do
     p.x=supplyX
     pd.update()
     pd.update()
-    assert(p.packTaken and p.grenades==10 and weapon==1)
+    assert(p.taken[4] and p.grenades==10 and weapon==1)
     pd.gameWillPause()
     swap() swap() swap()
     assert(weapon==4)
@@ -924,7 +924,7 @@ do
     swap() swap() swap()
     assert(weapon==1)
     reset()
-    assert(not p.packTaken and #p.rounds==0)
+    assert(not p.taken[4] and #p.rounds==0)
     print("Grenade pack, spin frames, momentum, cooldown, swapping and empty fallback passed")
 
     enemies={{x=145,y=180,hp=4,face=-1},{x=165,y=180,hp=4,face=-1},
@@ -951,6 +951,108 @@ do
     update()
     assert(#enemies==0 and #p.rounds==0 and p.hp==5)
     print("Grenade direct hit, blast falloff, shooter exclusion and gate cover passed")
+end
+do
+    sector,weapon=2,3
+    reset()
+    enemies={}
+    keys={}
+    crank=nil
+    p.x=730
+    pd.update()
+    pd.update()
+    assert(p.missiles==2 and p.grenades==0 and weapon==3)
+    swap()
+    assert(weapon==5)
+    p.x=1270
+    pd.update()
+    pd.update()
+    assert(p.firebombs==1 and weapon==5)
+    swap()
+    assert(weapon==6)
+    pd.gameWillPause()
+    for id=5,6 do
+        weapon=id
+        for angle=0,345,15 do crank=angle pd.update() end
+    end
+    for i=49,96 do assert(seen.guns[i],"missing launcher pose "..i) end
+    crank=nil
+    reset()
+    assert(weapon==2 and p.firebombs==0 and p.missiles==0)
+    print("Relay Hall supply limits, skipped slots, both launcher tables and retry passed")
+
+    local target={x=230,y=150,hp=4,face=-1,flying=true}
+    enemies={target,{x=150,y=180,hp=4,sleeping=true}}
+    assert(missileTarget(130,160)==target)
+    target.x=p.x+160
+    assert(not missileTarget(130,160))
+    target.x=230
+    local round={x=130,y=160,angle=270,speed=5,target=target}
+    steerMissile(round)
+    assert(round.angle==293 and round.speed==7)
+    target.hp=0
+    for i=1,6 do steerMissile(round) end
+    assert(not round.target and round.angle==293 and round.speed==15)
+    enemies={}
+    for i=0,31 do
+        local m={kind="missiles",angle=i*360/32,x=170,y=145,age=0,speed=5}
+        p.rounds={m}
+        pd.update()
+        assert(m.frame==i+1 and seen.missiles[i+1])
+    end
+    reset()
+    target={x=205,y=135,hp=4,face=-1,flying=true,wait=100}
+    enemies={target}
+    weapon,p.missiles=5,2
+    keys={a=true}
+    pd.update()
+    assert(p.missiles==1 and p.cool==12 and p.rounds[1].target==target and p.rounds[1].dy<0)
+    keys={}
+    for i=1,30 do pd.update() end
+    assert(#p.rounds==0 and #enemies==0 and p.hp==5)
+    print("Missile acquisition, turn limit, target loss, speed, 32 frames and impact passed")
+
+    reset()
+    enemies={}
+    weapon,p.firebombs=6,1
+    keys={a=true}
+    pd.update()
+    assert(p.firebombs==0 and weapon==1 and #p.rounds==1)
+    keys={}
+    for i=1,38 do pd.update() end
+    assert(#p.rounds==0) -- raised deck ends the trail early
+    reset()
+    enemies={}
+    weapon,p.firebombs=6,1
+    p.x,p.y=140,120
+    p.ax,p.ay=1,0
+    launchRound(weapons[6],158,100,0,0)
+    for i=1,39 do stepRounds() end
+    assert(#p.rounds==1 and p.rounds[1].x==548)
+    stepRounds()
+    assert(#p.rounds==0)
+    reset()
+    enemies={{x=150,y=180,hp=4,face=-1},{x=230,y=180,hp=4,face=-1},{x=340,y=180,hp=4,face=-1}}
+    p.ax,p.ay=1,0
+    weapon,p.firebombs=6,1
+    launchRound(weapons[6],127,160,0,0)
+    for i=1,13 do stepRounds() end
+    assert(#enemies==1 and enemies[1].x==340 and p.hp==5)
+    for id=5,6 do
+        sector=3
+        reset()
+        p.x=nodes[1]-25
+        enemies={{x=nodes[1]+14,y=180,hp=4,face=-1}}
+        assert(not missileTarget(p.x+17,160))
+        weapon=id
+        p[weapons[id].ammo]=1
+        keys={a=true}
+        pd.update()
+        keys={}
+        for i=1,5 do pd.update() end
+        assert(weapon==1 and #p.rounds==0 and #nodes==3 and enemies[1].hp==4 and p.hp==5)
+    end
+    print("Firebomb duration, multi-target trail, owner protection and both barrier checks passed")
 end
 """)
 

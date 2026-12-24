@@ -200,10 +200,10 @@ for i,radius in enumerate((12,24,40,64)):
     lights.putpixel((128*i+64+x,64+y),(255,255,255,255))
 lights.save(out/'lights-table-128-128.png')
 
-# Two alternate weapon silhouettes, anchored exactly like the AUTO torso.
-guns=Image.new('RGBA',(64*8,48*6))
+# Alternate weapon silhouettes, anchored exactly like the AUTO torso.
+guns=Image.new('RGBA',(64*8,48*12))
 tops={n:b for n,t,b in spe('art/coptop')}
-for row,prefix in enumerate(('4gbf','4gre')):
+for row,prefix in enumerate(('4gbf','4gre','4gro','4gfi')):
  for i in range(24):
   im,cx=bitmap(tops[f'{prefix}{i+1:04}.pcx'],True)
   assert im.height<=47 and 0<=32-cx<=64-im.width
@@ -355,3 +355,14 @@ for i in range(8):
 grenades.save(out/'grenades-table-16-16.png')
 crate,_=bitmap(next(b for n,t,b in spe('art/chars/ammo') if n=='grenade_large'),True)
 crate.save(out/'grenade-pack.png')
+
+# Player-guided missiles use the miss sequence. The flyers use b32r.
+missile_frames=Image.new('RGBA',(20*8,20*4))
+for i in range(32):
+ im,_=bitmap(missiles[f'miss{i+1:04}.pcx'],True)
+ assert max(im.size)<=20
+ missile_frames.paste(im,(20*(i%8)+(20-im.width)//2,20*(i//8)+(20-im.height)//2))
+missile_frames.save(out/'missiles-table-20-20.png')
+for name in ('rocket','firebomb'):
+ icon,_=bitmap(next(b for n,t,b in spe('art/chars/ammo') if n==name+'_small'),True)
+ icon.save(out/(name+'-pack.png'))

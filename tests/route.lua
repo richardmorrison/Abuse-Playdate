@@ -177,6 +177,7 @@ for i=1,1800 do
 end
 print(state,p.x,p.y,#enemies,p.hp)
 for _,a in ipairs(enemies) do print(a.x,a.y,a.flying) end
+assert(p.grenades==10 and p.missiles==2 and p.firebombs==1)
 assert(state=='SECTOR CLEAR')
 keys={b=true}
 crank=nil

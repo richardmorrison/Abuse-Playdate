@@ -33,6 +33,10 @@ function Effects.grenade(x,y)
     if not quiet then add("blast",x-6,y-18,14,4) end
 end
 
+function Effects.firebomb(x,y,age)
+    if not quiet or age%8==0 then add("blast",x,y,14) end
+end
+
 function Effects.rocket(x,y)
     add("blast",x,y,14)
     if not quiet then add("spark",x-4,y+3,7,2) end

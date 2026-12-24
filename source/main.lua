@@ -63,14 +63,21 @@ local ammoIcon=assert(g.image.new("ammo"))
 local heart=assert(g.image.new("heart"))
 local guns=assert(g.imagetable.new("guns"))
 local grenadeFrames=assert(g.imagetable.new("grenades"))
-local grenadePack=assert(g.image.new("grenade-pack"))
--- Temporary pickup in the custom Relay Hall until the full level is loaded.
+local missiles=assert(g.imagetable.new("missiles"))
+-- Temporary supplies in the custom Relay Hall until the full level is loaded.
 local supplyX,supplyY=380,179
 local weapons={
     {name="AUTO",automatic=true,cooldown=6,sound="auto",angles={0}},
     {name="RAIL",cooldown=15,sound="rail",angles={0},pierces=true,pose=0,large=true},
     {name="SCATTER",cooldown=18,sound="scatter",angles={-16,-8,0,8,16},pose=24,range=160},
-    {name="GREN",cooldown=12,pose=24,grenade=true},
+    {name="GREN",cooldown=12,pose=24,ammo="grenades",sample="throw01",fallback="swap"},
+    {name="RKT",cooldown=12,pose=48,large=true,ammo="missiles",sample="rocket02",fallback="rail"},
+    {name="FIRE",cooldown=12,pose=72,ammo="firebombs",sample="firebmb1",fallback="scatter"},
+}
+local supplies={
+    {id=4,x=supplyX,y=supplyY,count=10,art=assert(g.image.new("grenade-pack")),w=24,h=15},
+    {id=5,x=730,y=179,count=2,art=assert(g.image.new("rocket-pack")),w=7,h=22},
+    {id=6,x=1270,y=179,count=1,art=assert(g.image.new("firebomb-pack")),w=15,h=17},
 }
 local sector,weapon=1,1
 local debris=assert(g.imagetable.new("debris"))
@@ -153,8 +160,8 @@ local p,enemies,shots,tick,state,hostileShots
 local enemyHealth=20//5
 local function reset()
     Effects.reset()
-    if weapon==4 then weapon=2 end
-    p={x=110,y=180,vy=0,grenades=0,rounds={},hp=5,face=1,immune=0,cool=0,ground=true}
+    if weapons[weapon].ammo then weapon=2 end
+    p={x=110,y=180,vy=0,grenades=0,missiles=0,firebombs=0,taken={},rounds={},hp=5,face=1,immune=0,cool=0,ground=true}
     enemies={}
     hostileShots={}
     shots,tick,state={},0,"play"
@@ -276,7 +283,10 @@ local menu=pd.getSystemMenu()
 menu:addMenuItem("Restart sector",function() if state~="title" and state~="intro" then reset() end end)
 menu:addMenuItem("Sector select",showTitle)
 local function swap()
-    weapon=weapon%(p and p.grenades>0 and #weapons or 3)+1
+    repeat
+        weapon=weapon%#weapons+1
+        local ammo=weapons[weapon].ammo
+    until not ammo or (p and p[ammo]>0)
     fireSound("swap")
 end
 menu:addMenuItem("Swap weapon",swap)
@@ -719,14 +729,11 @@ local function blastAmount(a,x,y,radius,power)
 end
 
 -- do_explo excludes the creator. Blast damage stops at solid cover.
-local function detonate(b)
-    Effects.grenade(b.x,b.y)
-    local sound=sample("grenad01") or weaponSounds.scatter
-    sound:play(1)
+local function explosiveDamage(b,radius,power)
     for j=#enemies,1,-1 do
         local a=enemies[j]
         if not a.trigger and not a.sleeping then
-            local amount=blastAmount(a,b.x,b.y,40,36)
+            local amount=blastAmount(a,b.x,b.y,radius,power)
             if amount>0 and clearRay(b.x,b.y,a.x,a.y-14) then
                 hitEnemy(j,amount,a.x-b.x)
             end
@@ -734,48 +741,109 @@ local function detonate(b)
     end
 end
 
-local function sweepGrenade(b,x,y)
+local function detonate(b)
+    if b.kind=="firebombs" then
+        Effects.firebomb(b.x,b.y,0)
+        explosiveDamage(b,60,40)
+    else
+        Effects.grenade(b.x,b.y)
+        local sound=sample("grenad01") or weaponSounds.scatter
+        sound:play(1)
+        explosiveDamage(b,40,b.kind=="missiles" and 50 or 36)
+    end
+end
+
+local function sweepRound(b,x,y)
     local ox,oy=b.x,b.y
     local steps=math.max(1,math.ceil(math.max(math.abs(x-ox),math.abs(y-oy))/2))
     for i=1,steps do
         local nx,ny=ox+(x-ox)*i/steps,oy+(y-oy)*i/steps
         if solid(nx,ny) then return true end
         b.x,b.y=nx,ny
-        for _,a in ipairs(enemies) do
-            if not a.trigger and not a.sleeping and math.abs(nx-a.x)<=7 and ny>=a.y-28 and ny<=a.y+7 then
-                return true
+        if b.kind~="firebombs" then
+            for _,a in ipairs(enemies) do
+                if not a.trigger and not a.sleeping and math.abs(nx-a.x)<=7 and ny>=a.y-28 and ny<=a.y+7 then
+                    return true
+                end
             end
         end
     end
     return false
 end
 
-local function stepGrenades()
+-- cop.cpp selects the nearest target in the acquisition rectangle.
+-- guns.lsp only links it if the launch point has a clear line of sight.
+local function missileTarget(x,y)
+    local best,distance=nil,math.huge
+    for _,a in ipairs(enemies) do
+        local dx,dy=math.abs(a.x-p.x),math.abs(a.y-p.y)
+        local d=dx*dx+dy*dy
+        if not a.trigger and not a.sleeping and dx<160 and dy<130 and d<distance then
+            best,distance=a,d
+        end
+    end
+    if best and clearRay(x,y,best.x,best.y-15) then return best end
+end
+
+local function steerMissile(b)
+    local a=b.target
+    if a and a.hp<=0 then b.target=nil a=nil end
+    if a then
+        local goal=math.deg(math.atan(b.y-a.y+15,a.x-b.x))
+        local turn=(goal-b.angle+180)%360-180
+        if math.abs(turn)>=5 then b.angle=(b.angle+math.max(-23,math.min(23,turn)))%360 end
+    end
+    -- Original speed starts at 5 and increases by 2 while below 14.
+    if b.speed<14 then b.speed=b.speed+2 end
+    local theta=math.rad(b.angle)
+    b.dx,b.dy=math.cos(theta)*b.speed/2,-math.sin(theta)*b.speed/2
+    b.frame=1+math.floor((b.angle+2)%360*32/360)
+    Effects.smoke(b.x,b.y)
+end
+
+local function stepRounds()
     for i=#p.rounds,1,-1 do
         local b=p.rounds[i]
-        -- objects.cpp increments vertical acceleration by 200/256 per
-        -- original tick. Split each velocity step over two display frames.
-        if b.age>0 and b.age%2==0 then
-            b.gravity=b.gravity+200/256
-            b.dy=b.dy+b.gravity/2
+        if b.age%2==0 then
+            if b.kind=="missiles" then
+                steerMissile(b)
+            elseif b.kind=="firebombs" then
+                Effects.firebomb(b.x,b.y,b.age)
+                explosiveDamage(b,60,40)
+            elseif b.age>0 then
+                -- objects.cpp adds 200/256 acceleration per original tick.
+                b.gravity=b.gravity+200/256
+                b.dy=b.dy+b.gravity/2
+            end
         end
         b.age=b.age+1
-        if sweepGrenade(b,b.x+b.dx,b.y+b.dy) then
-            detonate(b)
+        local hit=sweepRound(b,b.x+b.dx,b.y+b.dy)
+        if b.target and math.abs(b.target.x-b.x)<10 and math.abs(b.target.y-15-b.y)<10 then hit=true end
+        if hit then
+            -- FIRE has already pulsed this tick. A wall ends the trail.
+            if b.kind~="firebombs" then detonate(b) end
             table.remove(p.rounds,i)
-        elseif b.age>120 then table.remove(p.rounds,i) end
+        elseif b.age>=(b.kind=="firebombs" and 40 or 120) then
+            table.remove(p.rounds,i)
+        end
     end
 end
 
-local function launchGrenade(mx,my,angle,vx)
-    local b={x=p.x,y=p.y-19,dx=p.ax*10+vx,dy=p.ay*10+p.vy,
+local function launchRound(gun,mx,my,angle,vx)
+    local b={kind=gun.ammo,x=p.x,y=p.y-19,dx=p.ax*10,dy=p.ay*10+p.vy,
         age=0,gravity=0,frame=math.floor((angle+11)%360/45)}
-    local sound=sample("throw01") or weaponSounds.swap
+    if gun.ammo=="missiles" then
+        b.target=missileTarget(mx,my)
+        b.speed,b.angle=5,angle
+    elseif gun.ammo=="grenades" then
+        b.dx=b.dx+vx
+    end
+    local sound=sample(gun.sample) or weaponSounds[gun.fallback]
     sound:play(1)
-    if sweepGrenade(b,mx,my) then detonate(b)
+    if sweepRound(b,mx,my) then detonate(b)
     else p.rounds[#p.rounds+1]=b end
-    p.grenades=p.grenades-1
-    if p.grenades==0 then weapon=1 end
+    p[gun.ammo]=p[gun.ammo]-1
+    if p[gun.ammo]==0 then weapon=1 end
 end
 
 local function rocketImpact(b)
@@ -1060,10 +1128,17 @@ local function update()
             end
         end
     end
-    if sector==2 and not p.packTaken and math.abs(p.x-supplyX)<16 and math.abs(p.y-supplyY)<32 then
-        p.grenades,p.packTaken,p.packNotice=10,true,tick+45
-        local sound=sample("ammo01")
-        if sound then sound:play(1) end
+    if sector==2 then
+        for _,pack in ipairs(supplies) do
+            if not p.taken[pack.id] and math.abs(p.x-pack.x)<16 and math.abs(p.y-pack.y)<32 then
+                local gun=weapons[pack.id]
+                p[gun.ammo]=p[gun.ammo]+pack.count
+                p.taken[pack.id],p.packNotice=true,tick+45
+                p.message=gun.name.." +"..pack.count.."   /   Swap weapon"
+                local sound=sample("ammo01")
+                if sound then sound:play(1) end
+            end
+        end
     end
     if not riding and not landing() and not pd.isCrankDocked() and pd.buttonJustPressed(pd.kButtonUp) then swap() end
     local angle
@@ -1078,8 +1153,8 @@ local function update()
         local gun=weapons[weapon]
         local mx,my=muzzlePosition(gun)
         Effects.muzzle(mx,my)
-        if gun.grenade then
-            launchGrenade(mx,my,angle,p.x-oldX)
+        if gun.ammo then
+            launchRound(gun,mx,my,angle,p.x-oldX)
         else
             for _,offset in ipairs(gun.angles) do
                 local theta=math.rad(angle+offset)
@@ -1097,7 +1172,7 @@ local function update()
         end
         p.cool,p.reload=delay,delay
     end
-    if #p.rounds>0 then stepGrenades() end
+    if #p.rounds>0 then stepRounds() end
     if boss then
         attack()
         if state~="play" then return end
@@ -1348,8 +1423,10 @@ function pd.gameWillPause()
                 end
             end
         end
-        if sector==2 and not p.packTaken then
-            g.drawRect(X(supplyX)-3,Y(supplyY)-6,7,5)
+        if sector==2 then
+            for _,pack in ipairs(supplies) do
+                if not p.taken[pack.id] then g.drawRect(X(pack.x)-3,Y(pack.y)-6,7,5) end
+            end
         end
         if station then
             g.drawRect(X(shaft)-2,Y(upper),5,Y(lower)-Y(upper))
@@ -1532,7 +1609,11 @@ function pd.update()
             if not health.collected[i] then heart:draw(h.x-heartAnchor.x,h.y-heartAnchor.y) end
         end
     end
-    if sector==2 and not p.packTaken then grenadePack:draw(supplyX-12,supplyY-14) end
+    if sector==2 then
+        for _,pack in ipairs(supplies) do
+            if not p.taken[pack.id] then pack.art:draw(pack.x-pack.w//2,pack.y-pack.h+1) end
+        end
+    end
     Effects.draw(flies)
     g.setColor(g.kColorWhite)
     for _,a in ipairs(enemies) do
@@ -1583,7 +1664,11 @@ function pd.update()
         end
     end
     for _,b in ipairs(p.rounds) do
-        grenadeFrames:getImage(1+(b.frame+math.floor((b.age-1)/2))%8):draw(b.x-8,b.y-8)
+        if b.kind=="missiles" then
+            missiles:getImage(b.frame):draw(b.x-10,b.y-10)
+        elseif b.kind=="grenades" then
+            grenadeFrames:getImage(1+(b.frame+math.floor((b.age-1)/2))%8):draw(b.x-8,b.y-8)
+        end
     end
     if not p.parts then g.drawRect(p.x+p.ax*40-3,p.y-22+p.ay*40,6,6) end
     if station then drawStation(camera) end
@@ -1602,7 +1687,7 @@ function pd.update()
     g.fillRect(0,0,400,27)
     g.fillRect(0,210,400,30)
     local count=station and weapons[weapon].automatic and (" "..station.ammo) or ""
-    if weapon==4 then count=" "..p.grenades end
+    if weapons[weapon].ammo then count=" "..p[weapons[weapon].ammo] end
     label(string.format("%02d",sector).."  /  "..weapons[weapon].name..count,9,4)
     label(boss and "WARDEN" or "HOSTILES  "..#enemies,278,4)
     g.setColor(g.kColorWhite)
@@ -1633,7 +1718,7 @@ function pd.update()
         elseif #enemies==0 then hint="Sector secure. Reach the exit  >>"
         elseif tick<100 and sector==1 then hint="A  Fire      B  Jump      Crank  Aim"
         elseif p.x>=exitX then hint="Clear remaining hostiles  <<" end
-        if p.packNotice and tick<p.packNotice then hint="Grenades +10   /   Swap to GREN" end
+        if p.packNotice and tick<p.packNotice then hint=p.message end
         label(station and stationHint() or hint,12,215)
     else
         local action=state=="SECTOR CLEAR" and names[sector+1] or
