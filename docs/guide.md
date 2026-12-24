@@ -4,7 +4,7 @@
 
 ## Hardware movement test
 
-Press **Down** on the title screen to enter a purpose-built Level 02 test room.
+Press **Right** on the title screen to start the playable Lockdown excerpt directly, using your current Level 01 checkpoint loadout when available. Press **Down** to enter the movement-test room.
 You can also walk left from the Lockdown entrance and press **Down** at the prompt.
 Moving right takes you past a ladder and landing, a spring pad, a belt that pushes
 right, and a striped damage zone. Use Up to grab the ladder, B to jump off, and
@@ -110,7 +110,7 @@ python3 tools/level01.py
 ```
 
 Open `lab-build/Abuse.pdx` in the simulator or sideload
-`lab-build/Abuse-v0.66-Synth.pdx.zip`. Only the version changes in the
+`lab-build/Abuse-v0.67-Synth.pdx.zip`. Only the version changes in the
 download name. The enclosed folder stays `Abuse.pdx`. This build uses the original **Abuse** launcher
 art and bundle ID `local.abuse.sector01`. It replaces the playable campaign
 with Level 01 at 30 Hz with 15 Hz machinery. It leaves the `campaign`

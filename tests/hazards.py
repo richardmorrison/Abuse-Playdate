@@ -125,6 +125,18 @@ lua.globals().record_checkpoint=lambda data: checkpoints.update({data.id:json.du
 lua.execute(runtime_source+"""
 assert(atTitle and selectedMusic=="intro")
 local titleUpdate=pd.update
+local previousSave=saved
+keys={r=true} pd.update()
+assert(pd.update~=titleUpdate and selectedMusic==2)
+keys={} pd.update()
+local previewLabels={}
+g.drawText=function(text) previewLabels[text]=true end
+pd.gameWillPause()
+assert(previewLabels["Lockdown"] and previewLabels["Gates left  1"])
+actions["Level 01 checkpoint"]()
+assert(pd.update==titleUpdate and saved==previousSave)
+showStart()
+g.drawText=nil
 keys={d=true} pd.update()
 assert(pd.update~=titleUpdate)
 local function bayFrames(n,k)

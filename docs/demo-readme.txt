@@ -4,6 +4,8 @@ Playable demo build
 Play Level 01 to its exit, then continue into Lockdown, a Level 02 preview.
 Press Down at a station to save. Press A on the start screen to resume that checkpoint.
 
+Title screen: Right opens Lockdown. Down opens the movement test.
+
 Left / Right   Move
 Crank          Aim
 A              Fire
