@@ -11,7 +11,7 @@ from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
 
 
-VERSION="0.53"
+VERSION="0.54"
 
 
 def hazards(entries):
@@ -246,7 +246,8 @@ def build(out):
         f.write('}\n')
         for i,obj in objects.items():
             if obj['type'] in ('START','NEXT_LEVEL','NEXT_LEVEL_TOP','TELE_BEAM'):
-                f.write('%s={x=%d,y=%d}\n'%(obj['type'],obj['x'],obj['y']))
+                destination=f",destination={obj['aistate']}" if obj['type']=='NEXT_LEVEL' else ''
+                f.write('%s={x=%d,y=%d%s}\n'%(obj['type'],obj['x'],obj['y'],destination))
 
     for file,keys,w,h in [('ant',[f'aisw{i:04}.pcx' for i in range(2,7)],43,34),
                           ('chars/platform',['small_off','small_on'],62,17),

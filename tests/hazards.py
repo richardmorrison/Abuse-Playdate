@@ -357,7 +357,20 @@ go(1,{d=true})
 assert(x==1710 and y==167)
 go(250,{r=true})
 go(1,{d=true})
-assert(player.done and player.exit)
+assert(player.done and player.exit and NEXT_LEVEL.destination==2)
+local messages={}
+g.drawText=function(text) messages[text]=true end
+frames(35,{})
+assert(messages["Level 01 complete"] and messages["End of playable build"] and messages["B  Revisit checkpoint"])
+local transitions=0
+playableDestinations[2]=function() transitions=transitions+1 end
+player.finishedAt=clock
+frames(29,{})
+assert(transitions==0)
+frames(3,{})
+assert(transitions==1)
+playableDestinations[2]=nil
+g.drawText=nil
 local exitHP=player.hp
 frames(1,{b=true})
 assert(not player.done and player.near==3 and player.hp==100)

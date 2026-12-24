@@ -53,7 +53,7 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Level 01 Lab v0.53
+### Level 01 Lab v0.54
 
 The [route test](../tests/hazards.py) moves from the original start through
 all three save stations to the original exit, both continuously and with
@@ -89,9 +89,9 @@ is checked at pixel intervals. Boulder contact uses the same cover check. Hardwa
 Hardware testing confirms station checkpoints work on Playdate, alongside playable controls and readable door animation.
 The pause map now uses a larger outlined player marker.
 
-The spawn-to-exit playable milestone passed on Playdate. The player reached the exit and could revisit the last checkpoint. The current completion state holds the final scene.
+The spawn-to-exit playable milestone passed on Playdate. The player reached the exit and could revisit the last checkpoint. The completion screen offers B to revisit the latest checkpoint.
 
-The next integration milestone is an explicit completion screen and a return to the campaign menu.
+The exit shows Level 01 complete. The next integration milestone is a playable Level 02 entry point. The transition waits one second before entering a registered destination.
 
 1. Check lift edges and frame pacing in dense ambushes during integration testing.
 2. Compare ant pathfinding, trigger timing, splash damage, player knockback,

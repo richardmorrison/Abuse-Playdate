@@ -159,11 +159,30 @@ local function drawNodes(nodes,states)
         end
     end
 end
+-- Register a destination here when its playable entry point ships.
+local playableDestinations={}
+local function completion()
+    g.setDrawOffset(0,0)
+    g.clear(g.kColorBlack)
+    g.setImageDrawMode(g.kDrawModeFillWhite)
+    g.drawText("Level 01 complete",126,80)
+    local nextLevel=playableDestinations[NEXT_LEVEL.destination]
+    local caption=nextLevel and string.format("Loading Level %02d",NEXT_LEVEL.destination) or "End of playable build"
+    g.drawText(caption,116,116)
+    g.drawText("B  Revisit checkpoint",116,164)
+    g.setImageDrawMode(g.kDrawModeCopy)
+    if nextLevel and clock-player.finishedAt>=30 and not player.advancing then
+        player.advancing=true
+        nextLevel()
+    end
+end
+
 function pd.update()
     local retry=player and (player.hp==0 or player.done) and pd.buttonJustPressed(pd.kButtonB)
     if retry then play(true) end
     Score.update()
     clock=clock+1
+    if player and player.done then completion() return end
     local dx=held(pd.kButtonRight)-held(pd.kButtonLeft)
     if player then
         local angle
@@ -173,7 +192,12 @@ function pd.update()
         local action=pd.buttonJustPressed(pd.kButtonDown)
         local finished=player.done
         Runner.step(player,dx,not retry and pd.buttonJustPressed(pd.kButtonB),action,held(pd.kButtonA)==1,angle)
-        if player.done and not finished then Score.select("victory") end
+        if player.done and not finished then
+            player.finishedAt=clock
+            Score.select("victory")
+            completion()
+            return
+        end
         x,y=player.x,player.y
         pending=pending or action
     else
@@ -248,7 +272,6 @@ function pd.update()
     local hint="D-pad  Move      A  Next      B  Switch"
     if player then
         hint=player.hp==0 and "Signal lost    B  Retry" or player.tick<(player.untilTick or 0) and player.notice
-            or player.done and "Exit reached    B  Revisit checkpoint"
             or player.exit and "Down  /  Finish route"
             or player.portal and "Down  /  Teleport"
             or player.near and ("Down  /  Save at station "..player.near)
