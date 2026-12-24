@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.36
+# Abuse for Playdate · v0.37
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -92,7 +92,10 @@ At the title screen the same panel shows sector selection help.
    the first raised deck. Swap twice to select GREN. With the crank docked,
    hold Up and press A to lob a grenade. On the floor after the first
    deck, collect two guided rockets. After the second, collect a firebomb.
-   Pickups leave the selected weapon unchanged and return on restart.
+   Incoming shots can destroy a player rocket. Allow room for the enemy
+   blast when firing into a volley. Aim FIRE upward to extend its reach
+   before the trail slows on the floor. Pickups leave the selected weapon
+   unchanged and return on restart.
    Watch for four rocket-firing flyers among ten ground enemies.
    Dodge the first rocket and watch for the second. A damaged flyer rises
    and trails smoke. Aim above the nearby ants to finish it. Clear the
@@ -255,6 +258,7 @@ the corridor’s background density so the targets stay visible.
 | 0.34 | Long March sensor, green flyer deployment, turns and paired rockets. |
 | 0.35 | Relay Hall grenade pack, launcher, impact blasts and ammo counter. |
 | 0.36 | Relay Hall player rockets, firebomb trail and ammo-aware weapon cycling. |
+| 0.37 | Shootable player rockets, blast damage, firebomb gravity and ground braking. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

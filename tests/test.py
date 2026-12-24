@@ -1011,6 +1011,46 @@ do
     for i=1,30 do pd.update() end
     assert(#p.rounds==0 and #enemies==0 and p.hp==5)
     print("Missile acquisition, turn limit, target loss, speed, 32 frames and impact passed")
+    for _,rocket in ipairs({false,true}) do
+        reset()
+        enemies={}
+        p.missiles=1
+        p.ax,p.ay=1,0
+        launchRound(weapons[5],127,160,0,0)
+        local m=p.rounds[1]
+        assert(m.hp==4)
+        m.speed=15
+        stepRounds()
+        assert(m.lastX==127 and m.x==134.5)
+        enemies={{x=146,y=180,hp=4,face=-1}}
+        hostileShots={{x=137,y=160,dx=-1,dy=0,age=0,rocket=rocket}}
+        stepHostileShots()
+        assert(#hostileShots==0 and #p.rounds==0 and m.hp<=0 and #enemies==0 and p.hp==(rocket and 4 or 5))
+    end
+    reset()
+    enemies={}
+    p.ax,p.ay=1,0
+    p.missiles=1
+    launchRound(weapons[5],127,160,0,0)
+    local m=p.rounds[1]
+    hostileShots={{x=130,y=167,dx=-1,dy=0,age=0}}
+    stepHostileShots()
+    assert(#hostileShots==1 and m.hp==4)
+    rocketImpact({x=147,y=140})
+    assert(#p.rounds==1 and m.hp==1)
+    rocketImpact({x=147,y=140})
+    assert(#p.rounds==0)
+    sector=3
+    reset()
+    enemies={}
+    p.x=210
+    p.ax,p.ay=1,0
+    p.missiles=1
+    launchRound(weapons[5],232,160,0,0)
+    rocketImpact({x=242,y=140})
+    assert(#p.rounds==1 and p.rounds[1].hp==4)
+    sector=2
+    print("Missile interception, blast, near miss, partial damage and gate cover passed")
 
     reset()
     enemies={}
@@ -1020,17 +1060,38 @@ do
     assert(p.firebombs==0 and weapon==1 and #p.rounds==1)
     keys={}
     for i=1,38 do pd.update() end
-    assert(#p.rounds==0) -- raised deck ends the trail early
+    assert(#p.rounds==0) -- grounded trail loses speed and stops
     reset()
     enemies={}
     weapon,p.firebombs=6,1
     p.x,p.y=140,120
     p.ax,p.ay=1,0
     launchRound(weapons[6],158,100,0,0)
-    for i=1,39 do stepRounds() end
-    assert(#p.rounds==1 and p.rounds[1].x==548)
+    local fire=p.rounds[1]
+    for i=1,5 do stepRounds() end
+    assert(fire.dy>0 and fire.y>100 and fire.dx==10)
+    for i=1,34 do
+        if fire.grounded then break end
+        stepRounds()
+    end
+    assert(fire.grounded and fire.y>=179 and fire.y<180)
+    local landed=fire.x
+    for i=1,14 do stepRounds() end
+    assert(#p.rounds==0 and fire.x>landed and fire.x<480 and fire.dx==0)
+    -- Check the hard lifetime separately from drag and lateral impacts.
+    local late={kind="firebombs",age=38,gravity=0,x=180,y=120,dx=-10,dy=0}
+    p.rounds={late}
+    stepRounds()
+    assert(#p.rounds==1 and late.x==170)
+    stepRounds()
+    assert(#p.rounds==0 and late.x==160)
+    local vertical={kind="firebombs",age=0,gravity=0,x=180,y=120,dx=0,dy=-10}
+    p.rounds={vertical}
+    for i=1,6 do stepRounds() end
+    assert(#p.rounds==1)
     stepRounds()
     assert(#p.rounds==0)
+    print("Firebomb gravity, landing, slowdown, vertical cutoff and lifetime passed")
     reset()
     enemies={{x=150,y=180,hp=4,face=-1},{x=230,y=180,hp=4,face=-1},{x=340,y=180,hp=4,face=-1}}
     p.ax,p.ay=1,0

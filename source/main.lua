@@ -723,6 +723,7 @@ local function blastAmount(a,x,y,radius,power)
     radius,power=radius or 25,power or 15
     local dx=math.abs(a.x-x)
     local dy=math.min(math.abs(a.y-y),math.abs(a.y-28-y))
+    if a.kind=="missiles" then dy=math.abs(a.y-y) end
     local distance=math.max(dx,dy)+math.ceil(math.min(dx,dy)/2)
     if distance>=radius then return 0 end
     return math.floor((radius-distance)*power/radius)
@@ -801,31 +802,58 @@ local function steerMissile(b)
     Effects.smoke(b.x,b.y)
 end
 
+-- FIRE uses move(0,0,0). Split the 15 Hz movement over two display
+-- frames. On landing the default stop_accel is four pixels per tick.
+local function stepFirebomb(b)
+    if b.age%2==0 then
+        Effects.firebomb(b.x,b.y,b.age)
+        explosiveDamage(b,60,40)
+        if b.age>=6 and math.abs(b.dx)<0.001 then return true end
+        if b.grounded then
+            b.dx=b.dx<0 and math.min(0,b.dx+2) or math.max(0,b.dx-2)
+        elseif b.age>0 then
+            b.gravity=b.gravity+200/256
+            b.dy=b.dy+b.gravity/2
+        end
+    end
+    local steps=math.max(1,math.ceil(math.max(math.abs(b.dx),math.abs(b.dy))))
+    for _=1,steps do
+        local x=b.x+b.dx/steps
+        if solid(x,b.y) then return true end
+        b.x=x
+        local y=b.y+b.dy/steps
+        if solid(x,y) then
+            b.grounded=b.dy>0
+            b.dy,b.gravity=0,0
+        else
+            b.y=y
+            if b.grounded and not solid(x,y+1) then b.grounded=false end
+        end
+    end
+    return b.age>=39
+end
+
 local function stepRounds()
     for i=#p.rounds,1,-1 do
         local b=p.rounds[i]
-        if b.age%2==0 then
+        local done
+        if b.kind=="firebombs" then
+            done=stepFirebomb(b)
+        else
             if b.kind=="missiles" then
-                steerMissile(b)
-            elseif b.kind=="firebombs" then
-                Effects.firebomb(b.x,b.y,b.age)
-                explosiveDamage(b,60,40)
-            elseif b.age>0 then
-                -- objects.cpp adds 200/256 acceleration per original tick.
+                b.lastX,b.lastY=b.x,b.y
+                if b.age%2==0 then steerMissile(b) end
+            elseif b.age>0 and b.age%2==0 then
                 b.gravity=b.gravity+200/256
                 b.dy=b.dy+b.gravity/2
             end
+            local hit=sweepRound(b,b.x+b.dx,b.y+b.dy)
+            if b.target and math.abs(b.target.x-b.x)<10 and math.abs(b.target.y-15-b.y)<10 then hit=true end
+            if hit then detonate(b) end
+            done=hit or b.age>=119
         end
         b.age=b.age+1
-        local hit=sweepRound(b,b.x+b.dx,b.y+b.dy)
-        if b.target and math.abs(b.target.x-b.x)<10 and math.abs(b.target.y-15-b.y)<10 then hit=true end
-        if hit then
-            -- FIRE has already pulsed this tick. A wall ends the trail.
-            if b.kind~="firebombs" then detonate(b) end
-            table.remove(p.rounds,i)
-        elseif b.age>=(b.kind=="firebombs" and 40 or 120) then
-            table.remove(p.rounds,i)
-        end
+        if done then table.remove(p.rounds,i) end
     end
 end
 
@@ -834,21 +862,57 @@ local function launchRound(gun,mx,my,angle,vx)
         age=0,gravity=0,frame=math.floor((angle+11)%360/45)}
     if gun.ammo=="missiles" then
         b.target=missileTarget(mx,my)
-        b.speed,b.angle=5,angle
+        b.speed,b.angle,b.hp=5,angle,4
     elseif gun.ammo=="grenades" then
         b.dx=b.dx+vx
     end
     local sound=sample(gun.sample) or weaponSounds[gun.fallback]
     sound:play(1)
     if sweepRound(b,mx,my) then detonate(b)
-    else p.rounds[#p.rounds+1]=b end
+    else
+        b.lastX,b.lastY=b.x,b.y
+        p.rounds[#p.rounds+1]=b
+    end
     p[gun.ammo]=p[gun.ammo]-1
     if p[gun.ammo]==0 then weapon=1 end
+end
+
+local function damageMissile(index,amount)
+    local missile=p.rounds[index]
+    missile.hp=missile.hp-amount
+    if missile.hp<=0 then
+        table.remove(p.rounds,index)
+        detonate(missile)
+    end
+end
+
+-- Interpolate both paths at the same substep to catch head-on shots
+-- without treating a rocket's entire trail as a stationary target.
+local function interceptMissile(b,fraction)
+    for i,m in ipairs(p.rounds) do
+        if m.kind=="missiles" then
+            local x=m.lastX+(m.x-m.lastX)*fraction
+            local y=m.lastY+(m.y-m.lastY)*fraction
+            if math.abs(x-b.x)<=5 and math.abs(y-b.y)<=5 and clearRay(b.x,b.y,x,y) then
+                m.x,m.y=x,y
+                damageMissile(i,b.rocket and 15 or 5)
+                return true
+            end
+        end
+    end
+    return false
 end
 
 local function rocketImpact(b)
     local x,y=b.x,b.y+20
     Effects.rocket(b.x,b.y)
+    for i=#p.rounds,1,-1 do
+        local m=p.rounds[i]
+        if m.kind=="missiles" and clearRay(x,b.y,m.x,m.y) then
+            local amount=blastAmount(m,x,y)
+            if amount>0 then damageMissile(i,amount) end
+        end
+    end
     if blastAmount(p,x,y)>0 and clearRay(x,b.y,p.x,p.y-14) then
         damage(p.x<x and -1 or 1)
     end
@@ -879,11 +943,16 @@ local function stepHostileShots()
         b.age=b.age+1
         local hit=false
         -- Medium STRAIT_ROCKET speed is 15 pixels per original tick.
+        local steps=b.rocket and 4 or 3
         local speed=b.rocket and 1.875 or 2
-        for j=1,b.rocket and 4 or 3 do
+        for j=1,steps do
             b.x,b.y=b.x+b.dx*speed,b.y+b.dy*speed
             if solid(b.x,b.y) then
                 Effects.impact(b.x,b.y)
+                hit=true
+                break
+            elseif #p.rounds>0 and interceptMissile(b,j/steps) then
+                if b.rocket then rocketImpact(b) else Effects.impact(b.x,b.y) end
                 hit=true
                 break
             elseif (math.abs(p.x-b.x)<7 and b.y<p.y and b.y>p.y-28)

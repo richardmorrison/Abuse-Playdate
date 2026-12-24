@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.36 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.37 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -17,6 +17,20 @@ the separate 27 Frabs maps are outside this build.
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
 
+## Rocket interception and firebomb movement in v0.37
+
+Player rockets now have [four health points](original/data/lisp/weapons.lsp#L414).
+A direct ant shot or flyer rocket detonates one. Nearby flyer blasts can
+also damage it. Your own explosion spares you, but an incoming rocket can
+still hurt you if it explodes close by. Solid cover blocks blast damage.
+
+FIRE now follows an arc and slows after landing. The Playdate version
+splits the [original gravity](original/src/objects.cpp#L920) and
+[ground braking](original/src/ability.cpp#L47) over two display frames.
+The trail stops at a wall, when horizontal motion runs out after the
+initial three ticks, or after 20 ticks. Try aiming slightly upward across
+a flat stretch of Relay Hall.
+
 ## Player rockets and firebombs in v0.36
 
 In **Relay Hall**, walk along the floor after the first raised deck for two
@@ -30,9 +44,7 @@ for up to 20 ticks or until it meets a wall. Both use the original gun
 poses and pickup art. Player rockets have their own 32 directional frames.
 
 These test pickups are confined to the custom room. The prototype uses
-simplified firebomb movement, solid cover checks and existing weapon sounds
-unless [local samples](docs/audio.md) are installed. Player missiles cannot
-yet be shot down.
+existing weapon sounds unless [local samples](docs/audio.md) are installed.
 
 ## Grenade launcher in v0.35
 
@@ -423,7 +435,7 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.36 route passed scripted tests with both crank grips.
+   hardware test. The v0.37 route passed scripted tests with both crank grips.
    v0.21 hardware feedback was positive on gameplay and music. Check the
    new weapon mix on the console speaker and headphones.
 

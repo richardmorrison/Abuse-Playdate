@@ -53,7 +53,7 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Gameplay status at v0.36
+### Gameplay status at v0.37
 
 The original Level 01 object table contains eleven 20-round AUTO packs,
 one five-round AUTO pack, eight two-grenade packs, three ten-grenade packs,
@@ -63,8 +63,10 @@ original map sections retain their pickup locations. Check the throw arc
 with both grips, deck impacts, blast visibility and automatic return to AUTO.
 All four Level 01 weapon types now have playable implementations. Check
 rocket tracking against moving flyers and the firebomb trail on hardware.
-Remaining differences include destructible player rockets, firebomb
-movement and original weapon acquisition and persistence between rooms.
+Player rockets now take direct hits and nearby flyer blast damage. Firebombs
+arc and lose speed on the ground. Compare their reach and visibility on
+hardware. The current collision checks approximate the original shapes.
+Weapon acquisition and persistence between rooms remain open.
 
 Long March now uses the five original green flyers linked to sensor 87.
 On hardware, check that the hanging shapes stand out from the ceiling
