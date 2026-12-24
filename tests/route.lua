@@ -21,7 +21,7 @@ keys={a=true}
 advance()
 keys={}
 for i=0,359 do crank=i advance() end
-assert(p.hp==5)
+assert(p.hp==100)
 pd.gameWillPause()
 -- Put a target in the cone, then switch while the pellets are in flight.
 crank=90
@@ -43,7 +43,7 @@ for i=1,300 do advance() end
 assert(state=='SIGNAL LOST')
 keys.b=true
 advance()
-assert(p.hp==5 and state=='play')
+assert(p.hp==100 and state=='play')
 keys={r=true,a=true}
 for i=1,340 do
  -- The original sensor opens the ambush behind us. Turn and clear it.
@@ -90,12 +90,12 @@ advance()
 assert(station.enabled)
 damage()
 damage()
-assert(p.hp==4)
+assert(p.hp==85)
 keys={l=true}
 -- The lower sensor should drop all four packs into walking reach.
 for i=1,160 do advance() end
 assert(station.released and station.ammo==80)
-assert(station.collected[1] and not station.collected[2] and p.hp==5 and station.door==105 and not solid(gate,160))
+assert(station.collected[1] and not station.collected[2] and p.hp==100 and station.door==105 and not solid(gate,160))
 keys={u=true}
 advance()
 keys={}
@@ -127,11 +127,11 @@ pd.gameWillPause()
 keys={r=true}
 for i=1,40 do advance() end
 keys={}
-for i=1,400 do advance() end
+for i=1,1800 do advance() if state=="SIGNAL LOST" then break end end
 assert(state=="SIGNAL LOST")
 keys={b=true}
 advance()
-assert(sector==2 and p.hp==5 and #enemies==14 and p.ammo==carryAuto)
+assert(sector==2 and p.hp==100 and #enemies==14 and p.ammo==carryAuto)
 swap()
 crank=90
 keys={u=true}
@@ -202,13 +202,13 @@ for i=1,300 do advance() end
 assert(state=="SIGNAL LOST")
 keys={b=true}
 advance()
-assert(sector==3 and #nodes==3 and #enemies==6 and p.hp==5)
+assert(sector==3 and #nodes==3 and #enemies==6 and p.hp==100)
 keys={r=true,a=true}
 for i=1,45 do advance() end
 assert(p.x<235 and #nodes==3 and solid(235,120))
 keys={}
 for i=1,80 do advance() end
-assert(#nodes==3 and #enemies==5 and p.hp==5)
+assert(#nodes==3 and #enemies==5 and p.hp==100)
 for _,nx in ipairs({235,485,735}) do
  for i=1,100 do
   if p.x>=nx-72 and p.x<=nx-66 then break end
@@ -270,11 +270,11 @@ keys={a=true}
 for i=1,30 do advance() end
 assert(boss.hp==60)
 keys={}
-for i=1,900 do advance() end
+for i=1,1800 do advance() if state=="SIGNAL LOST" then break end end
 assert(state=='SIGNAL LOST')
 keys={b=true}
 advance()
-assert(sector==last and p.hp==5 and boss.hp==60)
+assert(sector==last and p.hp==100 and boss.hp==60)
 keys={a=true}
 for i=1,1200 do
  local bolt=boss.bolts[1]
@@ -283,7 +283,7 @@ for i=1,1200 do
  if state~='play' then break end
 end
 print(state,boss.hp,p.hp,tick)
-assert(state=='MISSION CLEAR' and p.hp==5)
+assert(state=='MISSION CLEAR' and p.hp==100)
 keys={}
 for i=1,32 do advance() end
 keys={b=true}

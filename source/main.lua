@@ -193,7 +193,7 @@ end
 local function reset(gear)
     Effects.reset()
     if weapons[weapon].ammo then weapon=2 end
-    p={x=110,y=180,vy=0,grenades=0,missiles=0,firebombs=0,owned={},taken={},rounds={},hp=5,face=1,immune=0,cool=0,ground=true}
+    p={x=110,y=180,vy=0,grenades=0,missiles=0,firebombs=0,owned={},taken={},rounds={},hp=100,face=1,immune=0,cool=0,ground=true}
     if gear then
         weapon=gear.weapon
         if gear.ammo>=0 then p.ammo=gear.ammo end
@@ -399,9 +399,15 @@ local function recoil()
     p.push=push-step
 end
 
-local function damage(direction,pushX,pushY)
+-- people.lsp scales both incoming damage and HEALTH by 3/4 on Medium.
+local function medium(amount)
+    return math.floor(amount*3/4)
+end
+
+local function damage(direction,pushX,pushY,base)
     if p.immune>0 or p.hp<=0 then return end
-    p.hp=p.hp-1
+    -- Contact, floor strips and custom Vault bolts use a provisional base of 20.
+    p.hp=math.max(0,p.hp-medium(base or 20))
     p.immune=32
     -- people.lsp holds each full-body flinch for four 15 Hz ticks.
     p.reaction=p.reaction==86 and 87 or 86
@@ -457,12 +463,13 @@ end
 
 local function collectHeart(s)
     -- The source HEALTH object survives contact at full health.
-    if p.hp<5 then
+    if p.hp<100 then
         for i,h in ipairs(s.items) do
             if not s.collected[i] and math.abs(p.x-h.x)<15 and p.y>=h.y-11 and p.y<=h.y+40 then
-                p.hp=p.hp+1
+                local gain=math.min(100-p.hp,medium(20))
+                p.hp=p.hp+gain
                 s.collected[i]=true
-                s.message="Health restored"
+                s.message="Health +"..gain
                 s.notice=45
                 cue(worldVoice,740,"health01")
                 break
@@ -997,8 +1004,9 @@ local function rocketImpact(b)
             if amount>0 then damageMissile(i,amount) end
         end
     end
-    if blastAmount(p,x,y)>0 and clearRay(x,b.y,p.x,p.y-14) then
-        damage(p.x<x and -1 or 1,rocketPush(p.x-x),rocketPush(p.y-y))
+    local amount=blastAmount(p,x,y)
+    if amount>0 and clearRay(x,b.y,p.x,p.y-14) then
+        damage(p.x<x and -1 or 1,rocketPush(p.x-x),rocketPush(p.y-y),amount)
     end
     for j=#enemies,1,-1 do
         local a=enemies[j]
@@ -1018,6 +1026,13 @@ local function rocketTouchesAnt(b)
             and b.y<a.y and b.y>a.y-28 then return true end
     end
     return false
+end
+
+-- cop.cpp sgun_ai uses cos and positive sin for the push, while
+-- screen-space projectile velocity uses negative sin.
+local function shotPush(component)
+    local impulse=math.floor(component*10)/2
+    return impulse<0 and math.ceil(impulse) or math.floor(impulse)
 end
 
 local function stepHostileShots()
@@ -1042,7 +1057,7 @@ local function stepHostileShots()
             elseif (math.abs(p.x-b.x)<7 and b.y<p.y and b.y>p.y-28)
                 or (b.rocket and rocketTouchesAnt(b)) then
                 if b.rocket then rocketImpact(b)
-                else damage(b.dx<0 and -1 or 1) end
+                else damage(b.dx<0 and -1 or 1,shotPush(b.dx),shotPush(-b.dy),5) end
                 hit=true
                 break
             end
@@ -1841,9 +1856,12 @@ function pd.update()
         g.fillRect(10,24,math.ceil(108*p.cool/p.reload),2)
     end
     for i=1,5 do
-        local draw=i<=p.hp and g.fillRect or g.drawRect
-        draw(148+i*16,8,12,10)
+        local x=132+i*16
+        local remaining=p.hp-(i-1)*20
+        g.drawRect(x,8,12,10)
+        if remaining>0 then g.fillRect(x+1,9,math.min(10,math.ceil(remaining/2)),8) end
     end
+    label(tostring(p.hp),230,4)
     if state=="play" then
         local hint=pd.isCrankDocked() and "Menu: Swap weapon" or "Up: Swap weapon"
         if tick<100 and sector==2 then hint="Checkpoint   /   Relay hall" end

@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.39 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.40 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,19 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Health and combat in v0.40
+
+You start each sector with 100 HP. The five bars each hold 20 HP, and the
+number beside them gives the exact total. A [heart](original/data/lisp/powerup.lsp#L12)
+restores up to 15 HP under the original [Medium rules](original/data/lisp/people.lsp#L53).
+At full health you can leave it for the return trip.
+
+A [standard ant shot](original/src/cop.cpp#L941) costs 3 HP and pushes
+according to its angle. Flyer rockets cost up to 11 HP at the blast centre.
+Both use the [original damage multiplier](original/data/lisp/people.lsp#L329).
+The port still gives 32 frames of protection after a hit. Contact, floor
+strips and custom Vault bolts use a provisional 15 HP per hit.
 
 ## Flyer rocket knockback in v0.39
 
@@ -114,8 +127,7 @@ A rocket that hits a player or an active ant now bursts. Nearby ants take
 damage using the [original distance falloff](original/src/level.cpp#L3018)
 and [25-pixel blast radius](original/data/lisp/ant.lsp#L63). Flyers are
 immune to other flyers' rockets. Wall impacts produce sparks. The Playdate
-build also checks for solid cover and limits player damage to one health
-point per hit.
+build also checks for solid cover.
 
 ## Flyer combat in v0.32
 
@@ -163,7 +175,7 @@ keeps the field pattern still.
   releases four AUTO packs that [fall to the floor](original/data/lisp/weapons.lsp#L174).
   Stand beside POWER and press Down. Spike hits push you away from the strip.
 
-The Playdate build retains five health points, a fixed recovery window and
+The Playdate build retains a fixed recovery window and
 two custom weapons. Knockback, death trajectories and leap timing are tuned
 for this build. See [remaining gameplay work](docs/roadmap.md#current-work).
 
@@ -173,7 +185,7 @@ The player now uses the two full-body [flinch poses](original/data/lisp/people.l
 from `art/cop.spe`. Each lasts eight Playdate frames during play. The poses
 alternate for repeatable tests. The original chooses randomly. Movement,
 aim and fire remain active. Reduce Flashing keeps the player visible during
-recovery. The five-point health model and 32-frame protection remain in place.
+recovery. Protection lasts 32 frames.
 
 Close attacks and player shots now check solid terrain between attacker or
 impact and target. This covers both sides of a security barrier, even when
@@ -212,8 +224,7 @@ between Enhanced and Original. The choice is saved alongside crank grip.
 
 Four hearts upstairs and two below replace the temporary kit. The converter
 reads the six HEALTH positions from the playable section of `level01.spe`
-and the heart sprite from `art/ball.spe`. Each restores one of five points,
-matching the original base heal of 20 out of 100. Full health leaves the
+and the heart sprite from `art/ball.spe`. The original base heal of 20 becomes 15 on Medium. Full health leaves the
 heart in place. The pause map shows a plus for each remaining heart.
 
 ## Ceiling pursuit in v0.24
@@ -458,7 +469,7 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.39 route passed scripted tests with both crank grips.
+   hardware test. The v0.40 route passed scripted tests with both crank grips.
    v0.21 hardware feedback was positive on gameplay and music. Check the
    new weapon mix on the console speaker and headphones.
 

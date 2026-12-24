@@ -53,7 +53,7 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Gameplay status at v0.39
+### Gameplay status at v0.40
 
 The original Level 01 object table contains eleven 20-round AUTO packs,
 one five-round AUTO pack, eight two-grenade packs, three ten-grenade packs,
@@ -94,7 +94,7 @@ the crop. Keep the existing lift until its original trigger is accessible.
 
 | System | Implemented in the slices | Remaining before full Level 01 |
 | --- | --- | --- |
-| Damage and death | Two flinches, directional flyer rocket impulses, short contact push, normal death frames, immediate retry | Check remaining hit sources, difficulty scaling and other death variants. Compare rocket displacement on the 30 Hz port with the original 15 Hz motion. Check recovery and ledge collisions on hardware. |
+| Damage and death | 100 HP, Medium healing and damage, two flinches, angled ant shots, directional flyer rocket impulses, short contact push, normal death frames, immediate retry | Verify contact and strip damage, other difficulty settings and death variants. Test survivability with the retained 32-frame protection window. Compare rocket displacement on the 30 Hz port with the original 15 Hz motion. Check recovery and ledge collisions on hardware. |
 | Weapons and supplies | Four AUTO hits per ground ant, loaded and empty timing, linked supply drop, barrel collision, grenades, player rockets and firebombs | Verify projectile behaviour on device. Check the original ammo economy. Keep RAIL and SCATTER labelled as adaptations. |
 | Enemy movement and attacks | Clear-lane approach leaps, pounces, dodges, ledge pursuit, roof movement, linked flyers, paired and single rockets, blast falloff | Check enemy types and damage values against Level 01 encounters. |
 | Objects and hazards | Linked entrance fields, drop sensor, grounded power switch, lift, gates and spike reactions | Restore source switch chains, trap doors and hazard timing in small test scenes. Verify reset and backtracking. |

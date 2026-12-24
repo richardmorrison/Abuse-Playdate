@@ -254,7 +254,7 @@ enemies={{x=gate+30,y=180,hp=3,face=-1}}
 for i=1,60 do
     update()
     assert(not enemies[1].jumping and not enemies[1].crouch and not enemies[1].pouncing)
-    assert(enemies[1].x>gate and enemies[1].y==180 and p.hp==5)
+    assert(enemies[1].x>gate and enemies[1].y==180 and p.hp==100)
 end
 -- Finish the jump even when the player moves outside the wake-up range.
 sector=2
@@ -309,14 +309,14 @@ for _,dir in ipairs({-1,1}) do
         end
         assert(ant.crouch and antFrame(ant)==57 and seen.actors[57])
         local x=ant.x
-        for i=1,9 do pd.update() assert(ant.x==x and p.hp==5) end
+        for i=1,9 do pd.update() assert(ant.x==x and p.hp==100) end
         if dodge then keys={b=true} end
         pd.update()
         assert(ant.pouncing and antFrame(ant)==56 and seen.actors[56])
         keys={}
         for i=1,9 do pd.update() end
         assert(ant.x==x+100*dir and ant.ground and not ant.pouncing)
-        assert(p.hp==(dodge and 5 or 4))
+        assert(p.hp==(dodge and 100 or 85))
     end
 end
 print("Pounce wind-up, direction lock, contact and jump evasion passed")
@@ -347,7 +347,7 @@ for _,evade in ipairs({false,true}) do
         keys.b=evade and i==13
         pd.update()
     end
-    assert(p.hp==(evade and 5 or 4))
+    assert(p.hp==(evade and 100 or 97))
     reset()
     assert(#hostileShots==0)
 end
@@ -363,7 +363,7 @@ p.x=gate-70
 local guard={x=gate+70,y=180,hp=3,face=-1}
 enemies={guard}
 for i=1,36 do pd.update() assert(not guard.aim and #hostileShots==0) end
-assert(p.hp==5)
+assert(p.hp==100)
 sector=3
 reset()
 p.x=170
@@ -372,7 +372,7 @@ enemies={guard2}
 for i=1,24 do pd.update() assert(not guard2.aim and #hostileShots==0) end
 hostileShots={{x=244,y=165,dx=-1,dy=0,age=0}}
 for i=1,4 do pd.update() end
-assert(#hostileShots==0 and #nodes==3 and p.hp==5)
+assert(#hostileShots==0 and #nodes==3 and p.hp==100)
 print("Ranged warning, hits, jump evasion, dodge, gate and node collision passed")
 sector=10
 reset()
@@ -412,16 +412,21 @@ for i,h in ipairs(serviceHearts) do
     reset()
     p.x,p.y=h.x,h.y>300 and lower or upper
     stationUpdate()
-    assert(p.hp==5 and not station.collected[i])
-    p.hp=3
+    assert(p.hp==100 and not station.collected[i])
+    p.hp=70
     stationUpdate()
-    assert(p.hp==4 and station.collected[i])
+    assert(p.hp==85 and station.collected[i])
     stationUpdate()
-    assert(p.hp==4)
+    assert(p.hp==85)
     reset()
     assert(not station.collected[i])
 end
-print("Six hearts, full health, single collection and restart passed")
+p.x,p.y=serviceHearts[1].x,serviceHearts[1].y
+p.hp=98
+collectHeart(station)
+assert(p.hp==100 and station.message=="Health +2" and station.collected[1])
+reset()
+print("Six hearts, capped healing, full health, single collection and restart passed")
 assert(#serviceAmmo==4)
 weapon=1
 reset()
@@ -480,7 +485,7 @@ for index,r in ipairs(rooms) do
             assert(not blocked(p.x,p.y))
             collectHeart(health)
         end
-        assert(health.collected[i] and p.hp<=5)
+        assert(health.collected[i] and p.hp<=100)
         pd.gameWillPause()
         reset()
         assert(not next(health.collected))
@@ -522,13 +527,13 @@ enemies={}
 keys={}
 quietMode=true
 damage()
-assert(p.hp==4 and p.quiet)
+assert(p.hp==85 and p.quiet)
 for frame=1,7 do
     seen.actors[86]=nil
     pd.update()
     assert(seen.actors[86])
     damage()
-    assert(p.hp==4)
+    assert(p.hp==85)
 end
 seen.actors[86]=nil
 pd.update()
@@ -543,7 +548,7 @@ damage()
 keys={a=true,r=true}
 local before=p.x
 pd.update()
-assert(p.hp==3 and seen.actors[87] and not p.quiet and p.x>before and #shots>0)
+assert(p.hp==70 and seen.actors[87] and not p.quiet and p.x>before and #shots>0)
 reset()
 assert(not p.hitTick and not p.reaction)
 print("Both hit reactions, immunity, reduced flashing, controls and contact barriers passed")
@@ -557,7 +562,7 @@ local startX=p.x
 damage(1)
 damage(-1)
 for frame=1,4 do update() end
-assert(p.x==startX+10 and p.hp==4 and p.push==0)
+assert(p.x==startX+10 and p.hp==85 and p.push==0)
 reset()
 enemies={}
 p.x=gate-8
@@ -572,7 +577,7 @@ for _,part in ipairs(p.parts) do assert(part.rest and not solid(part.x,part.y)) 
 for i=1,12 do assert(seen.debris[i]) end
 keys={b=true}
 pd.update()
-assert(state=="play" and not p.parts and not p.push and p.hp==5)
+assert(state=="play" and not p.parts and not p.push and p.hp==100)
 print("Knockback, collision, death frames, landing and retry passed")
 
 -- Fire RAIL and SCATTER from both sides of a gate and across open floor.
@@ -662,10 +667,10 @@ enemies={}
 p.x=room.strips[1]-5
 keys={b=true}
 update()
-assert(p.hp==5)
+assert(p.hp==100)
 keys={}
 for frame=1,24 do update() end
-assert(p.hp==4 and p.x<room.strips[1]-5)
+assert(p.hp==85 and p.x<room.strips[1]-5)
 reset()
 enemies={}
 p.x,p.hp=room.strips[1],1
@@ -694,7 +699,7 @@ for _,quiet in ipairs({false,true}) do
     pd.gameWillPause()
     keys={l=true}
     for i=1,14 do pd.update() end
-    assert(p.x==290 and p.hp==5)
+    assert(p.x==290 and p.hp==100)
     -- A field repels players but does not intercept bullets.
     shots={{x=272,y=165,dx=-4,dy=0,rail=true}}
     keys={}
@@ -736,7 +741,7 @@ local x,y=rocket.x,rocket.y
 stepHostileShots()
 assert(math.abs((rocket.x-x)^2+(rocket.y-y)^2-7.5^2)<0.001)
 for i=1,20 do stepHostileShots() end
-assert(p.hp==4 and #hostileShots==0)
+assert(p.hp==94 and #hostileShots==0)
 sector=3
 reset()
 p.x=185
@@ -746,7 +751,7 @@ flyerFire(fly,0)
 assert(#hostileShots==0)
 hostileShots={{x=245,y=160,dx=-1,dy=0,age=0,rocket=17}}
 stepHostileShots()
-assert(#hostileShots==0 and p.hp==5)
+assert(#hostileShots==0 and p.hp==100)
 for i=1,40 do
     tick=i*2
     updateFlyer(fly,p.x-fly.x,0)
@@ -870,16 +875,16 @@ assert(blastAmount(ant,229,180)==15 and blastAmount(ant,229,152)==15)
 assert(blastAmount(ant,204,180)==0 and blastAmount(ant,219,180)==9)
 hostileShots={{x=221,y=160,dx=1,dy=0,age=0,rocket=1}}
 stepHostileShots()
-assert(#hostileShots==0 and ant.hp<4 and far.hp<4 and ally.hp==4 and p.hp==5)
+assert(#hostileShots==0 and ant.hp<4 and far.hp<4 and ally.hp==4 and p.hp==100)
 table.remove(nodes,1)
 rocketImpact({x=229,y=160})
-assert(p.hp==4 and #enemies==2 and ally.hp==4)
+assert(p.hp==97 and #enemies==2 and ally.hp==4)
 reset()
 p.x=247
 enemies={}
 hostileShots={{x=234,y=160,dx=1,dy=0,age=0,rocket=1}}
 stepHostileShots()
-assert(p.hp==5 and #hostileShots==0)
+assert(p.hp==100 and #hostileShots==0)
 print("Rocket blast falloff, ant interception, flyer immunity and cover passed")
 end)()
 ;(function()
@@ -909,7 +914,7 @@ end)()
     for i=1,4 do pd.update() end
     assert(first.age==5 and first.dy>0)
     for i=1,50 do pd.update() end
-    assert(#p.rounds==0 and p.hp==5)
+    assert(#p.rounds==0 and p.hp==100)
     weapon=4
     keys={a=true,u=true}
     pd.update()
@@ -937,7 +942,7 @@ end)()
     assert(#p.rounds==1)
     keys={}
     update()
-    assert(#p.rounds==0 and #enemies==2 and enemies[1].hp<4 and enemies[2].hp==4 and p.hp==5)
+    assert(#p.rounds==0 and #enemies==2 and enemies[1].hp<4 and enemies[2].hp==4 and p.hp==100)
     sector=3
     reset()
     weapon,p.grenades=4,1
@@ -945,13 +950,13 @@ end)()
     enemies={{x=nodes[1]+14,y=180,hp=4,face=-1}}
     keys={a=true}
     update()
-    assert(#p.rounds==0 and enemies[1].hp==4 and p.hp==5 and #nodes==3)
+    assert(#p.rounds==0 and enemies[1].hp==4 and p.hp==100 and #nodes==3)
     sector=2
     reset()
     weapon,p.grenades=4,1
     enemies={{x=p.x+5,y=p.y,hp=4,face=-1}}
     update()
-    assert(#enemies==0 and #p.rounds==0 and p.hp==5)
+    assert(#enemies==0 and #p.rounds==0 and p.hp==100)
     print("Grenade direct hit, blast falloff, shooter exclusion and gate cover passed")
 end)()
 ;(function()
@@ -1007,7 +1012,7 @@ end)()
     assert(p.missiles==1 and p.cool==12 and p.rounds[1].target==target and p.rounds[1].dy<0)
     keys={}
     for i=1,30 do pd.update() end
-    assert(#p.rounds==0 and #enemies==0 and p.hp==5)
+    assert(#p.rounds==0 and #enemies==0 and p.hp==100)
     print("Missile acquisition, turn limit, target loss, speed, 32 frames and impact passed")
     for _,rocket in ipairs({false,true}) do
         reset()
@@ -1023,7 +1028,7 @@ end)()
         enemies={{x=146,y=180,hp=4,face=-1}}
         hostileShots={{x=137,y=160,dx=-1,dy=0,age=0,rocket=rocket}}
         stepHostileShots()
-        assert(#hostileShots==0 and #p.rounds==0 and m.hp<=0 and #enemies==0 and p.hp==(rocket and 4 or 5))
+        assert(#hostileShots==0 and #p.rounds==0 and m.hp<=0 and #enemies==0 and p.hp==100 and p.immune==(rocket and 32 or 0))
     end
     reset()
     enemies={}
@@ -1096,7 +1101,7 @@ end)()
     weapon,p.firebombs=6,1
     launchRound(weapons[6],127,160,0,0)
     for i=1,13 do stepRounds() end
-    assert(#enemies==1 and enemies[1].x==340 and p.hp==5)
+    assert(#enemies==1 and enemies[1].x==340 and p.hp==100)
     for id=5,6 do
         sector=3
         reset()
@@ -1109,7 +1114,7 @@ end)()
         pd.update()
         keys={}
         for i=1,5 do pd.update() end
-        assert(weapon==1 and #p.rounds==0 and #nodes==3 and enemies[1].hp==4 and p.hp==5)
+        assert(weapon==1 and #p.rounds==0 and #nodes==3 and enemies[1].hp==4 and p.hp==100)
     end
     print("Firebomb duration, multi-target trail, owner protection and both barrier checks passed")
 end)()
@@ -1173,7 +1178,7 @@ end)()
     enemies={}
     p.x=170
     rocketImpact({x=175,y=165})
-    assert(p.hp==4 and p.push==-4 and p.vy==-4 and not p.ground)
+    assert(p.hp==93 and p.push==-4 and p.vy==-4 and not p.ground)
     rocketImpact({x=155,y=145})
     assert(p.push==-4 and p.vy==-4)
     recoil()
@@ -1185,21 +1190,35 @@ end)()
     reset()
     enemies={}
     rocketImpact({x=p.x-24,y=p.y-20})
-    assert(p.hp==5 and p.push==nil)
+    assert(p.hp==100 and p.push==nil)
     sector=1
     reset()
     station.dest=375
     rocketImpact({x=p.x+5,y=p.y-15})
-    assert(p.hp==4 and p.vy==0 and not p.push)
+    assert(p.hp==93 and p.vy==0 and not p.push)
     reset()
     enemies={}
     p.x=gate-8
     rocketImpact({x=gate+4,y=p.y-15})
-    assert(p.hp==5 and p.vy==0 and not p.push)
+    assert(p.hp==100 and p.vy==0 and not p.push)
     rocketImpact({x=p.x-1,y=p.y-15})
     for i=1,5 do recoil() vertical(p) end
-    assert(p.hp==4 and p.x==gate-7 and not blocked(p.x,p.y))
+    assert(p.hp==92 and p.x==gate-7 and not blocked(p.x,p.y))
     print("Rocket impulse, recovery, edge falloff, gate collision and lift stability passed")
+    sector=2
+    reset()
+    enemies={}
+    hostileShots={{x=p.x-3,y=p.y-16,dx=0.6,dy=0.8,age=0}}
+    stepHostileShots()
+    assert(p.hp==97 and p.push==3 and p.vy==-4)
+    reset()
+    enemies={}
+    rocketImpact({x=p.x,y=p.y-20})
+    assert(p.hp==89)
+    p.hp,p.immune=2,0
+    damage(1,nil,nil,5)
+    assert(p.hp==0 and state=="SIGNAL LOST")
+    print("Medium damage, angled shot impulse, central blast and lethal clamp passed")
 end)()
 """)
 
