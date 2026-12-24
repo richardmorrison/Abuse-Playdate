@@ -157,7 +157,23 @@ trapCircuit = {
   {id=160,source=6,first=1,x=1470,y=-541},
   {id=161,source=6,delay=20},
 }
-trapBounds={{-9,-12,39,-1},{-4,-13,34,-1},{0,-13,30,-1},{0,-13,30,-1},false,false,false,{-9,-13,29,-1},{-7,-13,29,-1},{-5,-13,29,-1},{-3,-13,29,-1},false,false,false}
+doorCircuit = {
+  {id=8,toggle=1,x=105,y=-909},
+  {id=9,toggle=1,x=195,y=-909},
+  {id=10,source=261,first=15,frames=6,x=150,y=-886},
+  {id=11,source=96,first=15,frames=6,x=1320,y=-691},
+  {id=12,source=95,first=15,frames=6,x=1440,y=-691},
+  {id=13,source=94,first=15,frames=6,x=1560,y=-691},
+  {id=14,source=93,first=15,frames=6,x=1680,y=-691},
+  {id=91,rx=50,ry=50,offX=1000,offY=1000,x=1205,y=-713},
+  {id=92,source=91,pulse=1},
+  {id=93,source=94,delay=30},
+  {id=94,source=95,delay=30},
+  {id=95,source=96,delay=30},
+  {id=96,source=92,delay=30},
+  {id=261,a=8,b=9},
+}
+trapBounds={{-9,-12,39,-1},{-4,-13,34,-1},{0,-13,30,-1},{0,-13,30,-1},false,false,false,{-9,-13,29,-1},{-7,-13,29,-1},{-5,-13,29,-1},{-3,-13,29,-1},false,false,false,{-9,-59,14,0},{-9,-59,14,0},{-9,-59,14,0},false,false,false}
 antDive={damage=4,hit={1,-21,27,-20,27,-9,-1,-6,1,-21}}
 playerBounds={
   [1]={-13,0,-6,-28,2,-28,8,0,-13,0},

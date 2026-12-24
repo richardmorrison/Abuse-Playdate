@@ -5,6 +5,7 @@ import "score"
 local pd,g=playdate,playdate.graphics
 pd.display.setRefreshRate(30)
 local scenes={assert(g.image.new("sector")),assert(g.image.new("relay")),assert(g.image.new("grid")),assert(g.image.new("vault"))}
+local switches=assert(g.imagetable.new("switches"))
 local trapArt=assert(g.imagetable.new("trapdoors"))
 local rockets=assert(g.imagetable.new("rockets"))
 local green,ambushX
@@ -1540,7 +1541,8 @@ local function drawStation(camera)
         if not s.packs[i] then ammoIcon:draw(pack.x-ammoAnchor.x,(s.packY[i] or pack.y)-ammoAnchor.y) end
     end
     g.drawRect(switch-10,lower-32,20,32)
-    g.fillRect(switch-7,lower-(s.enabled and 13 or 28),14,9)
+    local blink=pd.getReduceFlashing() and 0 or (tick//2)%2
+    switches:getImage((s.enabled and 3 or 1)+blink):draw(switch-7,lower-(s.enabled and 16 or 28))
     label(s.enabled and "ON" or "POWER",switch-30,lower-55)
 end
 

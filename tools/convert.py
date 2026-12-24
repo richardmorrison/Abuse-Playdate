@@ -390,6 +390,30 @@ with (out/'map.lua').open('a') as f:
  f.write('trapCircuit = {\n')
  for index,node in trap_circuit(entries,service_crop[0]*30,service_crop[1]*15):
   f.write('  {id='+str(index)+','+','.join(f'{k}={v}' for k,v in node.items())+'},\n')
+ f.write('}\n')
+
+# SWITCH_DOOR opens from door0006 to door0001.
+vertical={n:b for n,t,b in spe('art/chars/door') if t==21}
+sheet=Image.new('RGBA',(26*6,62))
+for i in range(6):
+ data=vertical[f'door{6-i:04}.pcx']
+ im,cx=bitmap(data,True)
+ assert im.size==(26,62) and cx==10
+ sheet.paste(im,(i*26,0))
+ assert data[4+24*60+3] in (0,5)
+ bounds.append('{-9,-59,14,0}' if data[4+24*60+3] else 'false')
+sheet.save(out/'doors-table-26-62.png')
+misc={n:b for n,t,b in spe('art/misc')}
+sheet=Image.new('RGBA',(60,13))
+for i,key in enumerate(('switch_off1','switch_off2','switch_on1','switch_on2')):
+ im,_=bitmap(misc[key],True)
+ assert im.size==(15,13)
+ sheet.paste(im,(15*i,0))
+sheet.save(out/'switches-table-15-13.png')
+with (out/'map.lua').open('a') as f:
+ f.write('doorCircuit = {\n')
+ for index,node in trap_circuit(entries,service_crop[0]*30,service_crop[1]*15,True):
+  f.write('  {id='+str(index)+','+','.join(f'{k}={v}' for k,v in node.items())+'},\n')
  f.write('}\ntrapBounds={'+','.join(bounds)+'}\n')
 
 from contact import contact_data

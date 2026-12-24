@@ -26,7 +26,7 @@ local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
  table.insert(fades,alpha)
 end,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={trapdoors=14,smoke=5,guns=96,missiles=32,actors=87,debris=12,flies=31,green=27,rockets=32,grenades=8,warden=5,effects=23,lights=4}
+local sizes={switches=4,trapdoors=14,smoke=5,guns=96,missiles=32,actors=87,debris=12,flies=31,green=27,rockets=32,grenades=8,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -57,6 +57,41 @@ lua.execute((source/'score.lua').read_text())
 lua.execute((source/'map.lua').read_text())
 lua.execute((source/'traps.lua').read_text())
 lua.execute('''
+local doors=Traps.new(doorCircuit)
+local function step(x,y,held)
+    Traps.step(doors,x,y,held,doorCircuit)
+end
+step(85,-909,true)
+assert(not doors[8].active)
+for i=1,12 do step(105,-909,true) end
+assert(doors[10].frame==20 and not Traps.blocks(doors[10],150,-900))
+step(105,-909,false)
+for i=1,12 do step(195,-909,true) end
+assert(doors[10].frame==15 and Traps.blocks(doors[10],150,-900))
+step(195,-909,false)
+step(195,-909,true)
+assert(doors[9].phase==4 and not doors[261].active)
+step(195,-909,false)
+assert(doors[261].active)
+doors=Traps.new(doorCircuit)
+step(1155,-713,false)
+assert(not doors[91].active)
+for t=1,190 do
+    step(1205,-713,false)
+    assert(doors[92].active==(t%3~=0))
+    for i=0,3 do
+        local first=32+31*i
+        local door=doors[11+i]
+        if t==first then assert(door.phase==1) end
+        if t==first+3 then assert(not Traps.blocks(door,door.node.x,-710)) end
+        if t<first then assert(door.phase==0) end
+    end
+end
+step(205,-713,false)
+assert(doors[91].active)
+step(204,-713,false)
+assert(not doors[91].active)
+print("Five switch doors, held action, XOR, sensor edges and phased opening passed")
 local c=Traps.new()
 Traps.step(c,1505,-570,true)
 Traps.step(c,1485,-540,true)
@@ -94,6 +129,7 @@ local advance=playdate.update
 """+(source.parent/"tests/route.lua").read_text())
 
 lua.execute("""
+for i=1,4 do assert(seen.switches[i]) end
 for i=1,7 do assert(seen.trapdoors[i]) end
 for i=47,55 do assert(seen.actors[i],"missing player pose "..i) end
 for i=1,48 do assert(seen.guns[i]) end
@@ -1432,6 +1468,10 @@ from level_objects import field_circuit, local_values, trap_circuit
 entries = {name:data for name,_,data in spe('levels/level01')}
 left,top,width,height = service_crop
 circuit = field_circuit(entries, left*30, top*15, width*30, height*15)
+doors = trap_circuit(entries,left*30,top*15,True)
+assert len(doors)==len(lua.globals().doorCircuit)==14
+for i,(index,values) in enumerate(doors,1):
+    assert dict(lua.globals().doorCircuit[i].items())==dict(id=index,**values)
 traps = trap_circuit(entries,left*30,top*15)
 assert len(traps)==len(lua.globals().trapCircuit)==7
 for i,(index,values) in enumerate(traps,1):

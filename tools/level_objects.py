@@ -123,8 +123,8 @@ def field_circuit(entries, left, top, width, height):
     return sorted(nodes.items())
 
 
-def trap_circuit(entries, left, top):
-    """Collect all Level 01 trapdoors and shared inputs in SPEC order."""
+def trap_circuit(entries, left, top, switch_doors=False):
+    """Collect Level 01 doors and their shared control inputs in SPEC order."""
     objects = object_table(entries)
     values = local_values(entries['lvars'], len(objects))
     nodes = {}
@@ -141,7 +141,24 @@ def trap_circuit(entries, left, top):
         position = dict(x=obj['x'] - left, y=obj['y'] - top)
         if obj['aistate']:
             raise ValueError('Expected inactive trapdoor circuit')
-        if kind == 'SWITCH_ONCE':
+        if kind == 'SENSOR':
+            # Sensor links wake nearby objects. They are not logic inputs.
+            def field(name):
+                raw = entries[name]
+                fmt = ('<B','<H','<i')[raw[0]]
+                return struct.unpack_from(fmt, raw, 1+(index-1)*struct.calcsize(fmt))[0]
+            if field('hp') or values[index] != [0]:
+                raise ValueError('Expected reversible door sensor')
+            node = dict(rx=obj['xvel'], ry=obj['yvel'], offX=field('xacel'),
+                        offY=field('yacel'), **position)
+        elif kind == 'GATE_XOR':
+            a,b = obj['links']
+            visit(a)
+            visit(b)
+            node = dict(a=a,b=b)
+        elif kind == 'SWITCH':
+            node = dict(toggle=1, **position)
+        elif kind == 'SWITCH_ONCE':
             node = position
         else:
             source, = obj['links']
@@ -151,6 +168,13 @@ def trap_circuit(entries, left, top):
                 if delay <= 0:
                     raise ValueError('Invalid trapdoor delay')
                 node = dict(source=source, delay=delay)
+            elif kind == 'GATE_PULSE':
+                remaining,speed = values[index]
+                if remaining or speed < 0:
+                    raise ValueError('Invalid pulse timer')
+                node = dict(source=source,pulse=speed)
+            elif kind == 'SWITCH_DOOR':
+                node = dict(source=source,first=15,frames=6,**position)
             elif kind in ('TRAP_DOOR2', 'TRAP_DOOR3'):
                 node = dict(source=source, first=1 if kind == 'TRAP_DOOR2' else 8, **position)
             else:
@@ -158,7 +182,8 @@ def trap_circuit(entries, left, top):
         visiting.remove(index)
         nodes[index] = node
 
+    kinds = ('SWITCH_DOOR',) if switch_doors else ('TRAP_DOOR2','TRAP_DOOR3')
     for index, obj in objects.items():
-        if obj['type'] in ('TRAP_DOOR2', 'TRAP_DOOR3'):
+        if obj['type'] in kinds:
             visit(index)
     return sorted(nodes.items())

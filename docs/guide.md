@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.42
+# Abuse for Playdate · v0.43
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -277,6 +277,7 @@ the corridor’s background density so the targets stay visible.
 | 0.40 | 100 HP, Medium healing and damage, partial bars and angled ant shot impulses. |
 | 0.41 | Original dive attack and player outlines, close pounces and harmless passive contact. |
 | 0.42 | Animated Service Lift hatch and isolated Level 01 trapdoor circuit tests. |
+| 0.43 | Original POWER indicator art and isolated tests for five upper switch doors. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)
