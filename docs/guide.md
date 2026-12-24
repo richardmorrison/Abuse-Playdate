@@ -100,7 +100,7 @@ python3 tools/level01.py
 ```
 
 Open `lab-build/Abuse.pdx` in the simulator or sideload
-`lab-build/Abuse-v0.55-Synth.pdx.zip`. Only the version changes in the
+`lab-build/Abuse-v0.56-Synth.pdx.zip`. Only the version changes in the
 download name. The enclosed folder stays `Abuse.pdx`. This build uses the original **Abuse** launcher
 art and bundle ID `local.abuse.sector01`. It replaces the playable campaign
 with Level 01 at 30 Hz with 15 Hz machinery. It leaves the `campaign`
@@ -136,7 +136,7 @@ separate. Expect a fresh start when switching from that entry.
    Wait one second for the fade, then walk right to the console near x=1,413.
 5. **Exit.** Head right past the sensor and follow the timed doors as they
    open. Operate the portal near x=2,160. Cross the boulder room to the right
-   and press Down at the exit near x=2,715. The Lab ends there.
+   and press Down at the exit near x=2,715. After the completion screen, Level 02 opens in the existing Lockdown preview. Use the system menu to revisit the Level 01 checkpoint.
 
 The top right shows map coordinates. A save restores position, full health,
 ammo, collected supplies, breakable wall state, paired switches and recorded

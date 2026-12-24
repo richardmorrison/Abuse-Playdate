@@ -56,6 +56,7 @@ local function loadControls()
 end
 local settings=loadControls()
 local frontRight=settings.frontRight==true
+if levelPreview then frontRight=levelPreview.frontRight end
 local originalShots=settings.originalShots==true
 local soundOptions=false
 local settingsSaveFailed=false
@@ -224,7 +225,7 @@ local function reset(gear)
     if health then health.items=station and serviceHearts or room.hearts end
     local level=room and tonumber(room.art:match("^room(%d+)$")) or
         (sector==1 and 1 or sector==3 and 4 or nil)
-    playMusic(levelTracks[level],false,sector)
+    playMusic(levelTracks[level],false,levelPreview and 2 or sector)
     local key=room and room.art or sector==1 and "sector" or sector==3 and "grid"
     layer=layers[key]
     backdrop=layer and assert(g.image.new("back-"..key)) or nil
@@ -326,10 +327,24 @@ local function showTitle()
     intro=nil
     state="title"
 end
-showIntro(true)
+local function restartPreview()
+    weapon=levelPreview.gear.weapon
+    reset(levelPreview.gear)
+end
+if levelPreview then
+    sector=5
+    assert(rooms[sector-3].art=="room02")
+    restartPreview()
+else
+    showIntro(true)
+end
 local menu=pd.getSystemMenu()
-menu:addMenuItem("Restart sector",function() if state~="title" and state~="intro" then startSector() end end)
-menu:addMenuItem("Sector select",showTitle)
+menu:addMenuItem("Restart sector",function()
+    if levelPreview then restartPreview()
+    elseif state~="title" and state~="intro" then startSector() end
+end)
+if levelPreview then menu:addMenuItem("Level 01 checkpoint",levelPreview.leave)
+else menu:addMenuItem("Sector select",showTitle) end
 local function giveAmmo(id,count)
     local key=weapons[id].ammo
     p[key]=math.min(999,p[key]+count)
@@ -1433,7 +1448,7 @@ local function update()
     end
     if state=="play" and not boss and p.x>=exitX and (not nodes or #nodes==0) and #enemies==0 and (not station or p.y<=upper and station.enabled) then
         state="SECTOR CLEAR"
-        unlock(sector+1,inventory())
+        if not levelPreview then unlock(sector+1,inventory()) end
         cue(worldVoice,880)
     end
 end
@@ -1743,9 +1758,10 @@ function pd.update()
     Effects.step(solid)
     if state=="play" then update()
     elseif pd.buttonJustPressed(pd.kButtonB) then
+        if levelPreview and state=="SECTOR CLEAR" then levelPreview.leave() return end
         if state=="SECTOR CLEAR" then sector=sector+1
         elseif state=="MISSION CLEAR" then showTitle() return end
-        startSector()
+        if levelPreview then restartPreview() else startSector() end
         p.frame,p.ax,p.ay=13,1,0
         for _,a in ipairs(enemies) do a.flash=0 end
     end
@@ -1898,7 +1914,8 @@ function pd.update()
     else
         local action=state=="SECTOR CLEAR" and names[sector+1] or
             state=="MISSION CLEAR" and "Sector select" or "Retry sector"
-        label(state.."    B  "..action,12,215)
+        if levelPreview and state=="SECTOR CLEAR" then label("Preview complete    B  Level 01 checkpoint",12,215)
+        else label(state.."    B  "..action,12,215) end
         if saveFailed then label("Save failed",12,32) end
     end
 end

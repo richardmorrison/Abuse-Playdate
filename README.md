@@ -17,7 +17,7 @@ the separate 27 Frabs maps are outside this build.
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
 
-## Level 01 Lab v0.55 · playable from spawn to exit
+## Level 01 Lab v0.56 · playable from spawn to exit
 
 The [Level 01 build](docs/guide.md#level-01-lab) starts at the original
 spawn on the complete 3,000 × 1,800 foreground. Shoot through the right
@@ -43,17 +43,16 @@ Level 01 inherits the campaign crank grip until you choose a Level 01 grip.
 The Lab now scrolls the original background at one eighth of the camera
 speed and plays the campaign synth score. Open the system menu for the map
 and **Aim right** grip setting. The [build guide](docs/guide.md#level-01-lab)
-explains how to install `Abuse-v0.55-Synth.pdx.zip`.
+explains how to install `Abuse-v0.56-Synth.pdx.zip`.
 
 Ants deal melee damage during dives. Solid cover blocks boulder contact damage. Boulder and fragment hits can push the player sideways until blocked.
 
 The pause map marks your position with an outlined crosshair.
 
-The exit shows **Level 01 complete**. Press B to revisit your latest checkpoint. Level 02 is pending. The synth score switches from the Level 01 loop to the victory cue at the exit. Revisiting a checkpoint resumes the Level 01 music. A playable destination selects its own numbered cue on entry.
+The exit shows **Level 01 complete**. Press B to revisit your latest checkpoint. After one second, the existing Lockdown sector opens as a Level 02 preview with the player’s weapons and ammunition. The synth score switches from the Level 01 loop to the victory cue at the exit. Revisiting a checkpoint resumes the Level 01 music. A playable destination selects its own numbered cue on entry.
 
 This is a traversal build. Enemy movement, collision and checkpoint state
-are approximations. The full soundscape and transition
-to Level 02 are pending. A hardware playthrough reached the exit and confirmed that B returns to the last checkpoint.
+are approximations. Full Level 02 coverage and soundscape tuning remain open. A hardware playthrough reached the exit and confirmed that B returns to the last checkpoint.
 
 ## Level 01 switch doors in v0.43
 

@@ -1,3 +1,4 @@
+import "preview"
 import "level"
 import "melee"
 import "score"
@@ -56,6 +57,7 @@ local function play(resume)
 end
 play(true)
 local menu=pd.getSystemMenu()
+local function installMenu()
 local mode
 mode=menu:addOptionsMenuItem("Mode",{"Play","Inspect","Start"},"Play",function(value)
     if value=="Inspect" then
@@ -75,6 +77,8 @@ menu:addOptionsMenuItem("Aim right",{"Away","Toward"},frontRight and "Toward" or
     local ok,written=pcall(pd.datastore.write,{frontRight=frontRight},"labControls")
     settingsFailed=not ok or written==false or readGrip("labControls")~=frontRight
 end)
+end
+installMenu()
 
 local function mapPoint(px,py)
     return 9+math.floor(px*180/3000),37+math.floor(py/15)
@@ -160,14 +164,30 @@ local function drawNodes(nodes,states)
     end
 end
 -- Register a destination here when its playable entry point ships.
-local playableDestinations={}
+local function enterLockdown()
+    local update,pause=pd.update,pd.gameWillPause
+    menu:removeAllMenuItems()
+    local function leave()
+        menu:removeAllMenuItems()
+        pd.update,pd.gameWillPause=update,pause
+        installMenu()
+        play(true)
+    end
+    local gear={weapon=1,ammo=player.ammo}
+    for index,key in ipairs({"grenades","missiles","firebombs"}) do
+        gear[key]=player.owned[key] and player[key] or -1
+        if player.equipped==key then gear.weapon=index+3 end
+    end
+    pd.update,pd.gameWillPause=startLockdown(frontRight,gear,leave)
+end
+local playableDestinations={[2]=enterLockdown}
 local function completion()
     g.setDrawOffset(0,0)
     g.clear(g.kColorBlack)
     g.setImageDrawMode(g.kDrawModeFillWhite)
     g.drawText("Level 01 complete",126,80)
     local nextLevel=playableDestinations[NEXT_LEVEL.destination]
-    local caption=nextLevel and string.format("Loading Level %02d",NEXT_LEVEL.destination) or "End of playable build"
+    local caption=nextLevel and "Level 02 preview: Lockdown" or "End of playable build"
     g.drawText(caption,116,116)
     g.drawText("B  Revisit checkpoint",116,164)
     g.setImageDrawMode(g.kDrawModeCopy)

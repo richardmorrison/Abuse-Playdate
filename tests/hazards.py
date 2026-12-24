@@ -33,6 +33,7 @@ with TemporaryDirectory() as folder:
     for module in ('level','melee','traps','hazards'):
         modules.append((path/(module+'.lua')).read_text())
         lua.execute(modules[-1])
+    preview=(path/'preview.lua').read_text()
     packaged_score=(path/'score.lua').read_text()
     app=(path/'main.lua').read_text()
     assert 'import "score"' in app
@@ -95,7 +96,8 @@ local sizes={ant=5,grenades=8,platform=2,misc=5,guns=96,missiles=32,actors=87,se
 local fades=0
 local img={draw=noop,drawFaded=function(self,x,y,alpha) assert(alpha>0 and alpha<1) fades=fades+1 end}
 local function atlas(name)
- return {getImage=function(self,id) assert(id>=1 and id<=sizes[name]) return img end}
+ name=name:gsub("^preview/","")
+ return {getImage=function(self,id) assert(id>=1 and id<=(sizes[name] or 100)) return img end}
 end
 local actions={}
 local function register(self,label,values,default,fn)
@@ -107,12 +109,12 @@ playdate={setMenuImage=function(image) menuImage=image end,
  sound={synth={new=function() return {setVolume=noop,setAttack=noop,setRelease=noop,stop=noop,playNote=noop} end},sampleplayer={new=function() return {play=noop,setVolume=noop} end}},
  datastore={write=function(data,key) if key=="labControls" then controls=data else saved=data end end,
  read=function(key) if key=="labControls" then return controls elseif key=="controls" then return campaignControls end return saved end},
- getCrankPosition=function() return crank end,isCrankDocked=function() return crank==nil end,getReduceFlashing=function() return false end,display={setRefreshRate=noop},getSystemMenu=function() return {addMenuItem=register,addOptionsMenuItem=register} end,
+ getCrankPosition=function() return crank end,isCrankDocked=function() return crank==nil end,getReduceFlashing=function() return false end,display={setRefreshRate=noop},file={exists=function() return false end},getSystemMenu=function() return {removeAllMenuItems=noop,addMenuItem=register,addOptionsMenuItem=register} end,
  kButtonA='a',kButtonB='b',kButtonUp='u',kButtonDown='d',kButtonLeft='l',kButtonRight='r',
  buttonIsPressed=function(k) return keys[k] end,buttonJustPressed=function(k) return keys[k] end,
- graphics=setmetatable({image={new=function(name) assert(name==400 or name=="overview" or name=="backdrop" or name=="rocket-pack" or name=="firebomb-pack" or name=="grenade-pack" or name=="ammo" or name=="heart" or name:match("^room[0-4]_[0-3]$")) return img end},
+ graphics=setmetatable({image={new=function(name) assert((type(name)=="string" and name:match("^preview/")) or name==400 or name=="overview" or name=="backdrop" or name=="rocket-pack" or name=="firebomb-pack" or name=="grenade-pack" or name=="ammo" or name=="heart" or name:match("^room[0-4]_[0-3]$")) return img end},
  imagetable={new=atlas}},{__index=function() return noop end})}
-"""+packaged_score+"""
+"""+preview+packaged_score+"""
 local selectedMusic
 local selectCue=Score.select
 Score.select=function(key) selectedMusic=key selectCue(key) end
@@ -366,20 +368,19 @@ go(1,{d=true})
 assert(player.done and player.exit and NEXT_LEVEL.destination==2 and selectedMusic=="victory")
 local messages={}
 g.drawText=function(text) messages[text]=true end
-frames(35,{})
-assert(messages["Level 01 complete"] and messages["End of playable build"] and messages["B  Revisit checkpoint"])
-local transitions=0
-playableDestinations[2]=function() transitions=transitions+1 end
-player.finishedAt=clock
-frames(29,{})
-assert(transitions==0)
-frames(3,{})
-assert(transitions==1 and selectedMusic==2)
-playableDestinations[2]=nil
-g.drawText=nil
 local exitHP=player.hp
-frames(1,{b=true})
-assert(not player.done and player.near==3 and player.hp==100 and selectedMusic==1)
+local originalUpdate=pd.update
+while clock-player.finishedAt<29 do frames(1,{}) end
+assert(messages["Level 01 complete"] and messages["Level 02 preview: Lockdown"])
+assert(pd.update==originalUpdate)
+frames(1,{})
+assert(pd.update~=originalUpdate and selectedMusic==2)
+frames(3,{})
+assert(actions["Level 01 checkpoint"])
+actions["Level 01 checkpoint"]()
+g.drawText=nil
+frames(1,{})
+assert(pd.update==originalUpdate and not player.done and player.near==3 and selectedMusic==1)
 frames(8,{l=true})
 assert(player.x<saved.x)
 play(true)

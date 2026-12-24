@@ -11,7 +11,7 @@ from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
 
 
-VERSION="0.55"
+VERSION="0.56"
 
 
 def hazards(entries):
@@ -279,6 +279,20 @@ def build(out):
     (out/'weapons').mkdir(exist_ok=True)
     for cue in ('auto','hostile','swap','scatter','rail'):
         copyfile(ROOT/'source/weapons'/(cue+'.wav'),out/'weapons'/(cue+'.wav'))
+    # Embed the playable campaign excerpt without importing its independent
+    # map globals into the full-level runtime.
+    source=ROOT/"source"
+    modules=[]
+    for module in ("map","melee","traps","effects","main"):
+        code=(source/(module+".lua")).read_text()
+        code="\n".join(line for line in code.splitlines() if not line.startswith('import "'))
+        modules.append("do\n"+code+"\nend")
+    template=(ROOT/"tools/preview.lua").read_text()
+    (out/"preview.lua").write_text(template.replace("-- CAMPAIGN_MODULES","\n".join(modules)))
+    asset_dir=out/"preview"
+    asset_dir.mkdir()
+    for asset in source.glob("*.png"):
+        copyfile(asset,asset_dir/asset.name)
     copyfile(ROOT/"tests/encounters.lua",out/"encounters.lua")
     copyfile(ROOT/"tests/runner.lua",out/"runner.lua")
     copyfile(ROOT/'tests/level01.lua',out/'main.lua')
