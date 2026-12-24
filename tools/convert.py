@@ -1,15 +1,5 @@
-from pathlib import Path
+from campaign import ROOT, DATA, spe, rooms, service_crop, grid_crop
 import struct
-ROOT=Path(__file__).resolve().parents[1]
-DATA=ROOT/'original'/'data'
-def spe(file):
- d=(DATA/(file+'.spe')).read_bytes()
- i=10
- for _ in range(int.from_bytes(d[8:10],'little')):
-  t,n=d[i:i+2];name=d[i+2:i+1+n].decode('latin1');i+=3+n
-  size,off=struct.unpack_from('<II',d,i);i+=8
-  yield name,t,d[off:off+size]
-
 from PIL import Image, ImageFilter
 out=ROOT/'source'
 palette=next(b[2:] for n,t,b in spe('art/back/backgrnd') if n=='palette')
@@ -81,9 +71,8 @@ def corridor(name,level_name,left,top,cols,rows):
  backdrop(name,data,left,top,scene.convert('1'),mask).save(out/(name+'.png'))
  return walls
 
-service_crop=(14,85,67,30)
 walls=corridor('sector','level01',*service_crop)
-grid=corridor('grid','level04',26,14,29,16)
+grid=corridor('grid','level04',*grid_crop)
 sheet=Image.new('RGBA',(64*8,48*11))
 torso_offsets={}
 for name,base,count,start,first in [('cop','4wlk',10,0,1),('cop','stopped',1,10,1),('cop','jump_up',1,11,1),
@@ -200,38 +189,25 @@ guns.save(out/'guns-table-64-48.png')
 # Each entry selects a walkable run in the original foreground map.
 # Map, first column, floor row, length, title, enemy pattern, gates, live floor strips.
 # A = ant, F = diving flyer. Distances are relative to the left edge of the run.
-rooms=[
- (0,33,46,20,"Intake","AAA",[],[310]),
- (2,68,32,19,"Lockdown","AAAA",[285],[]),
- (3,76,58,18,"Aerie","FAFA",[],[]),
- (5,25,79,20,"The Line","AAFAA",[],[210,420]),
- (6,76,90,17,"Switchyard","AAAA",[210,405],[]),
- (7,67,47,9,"Airlock","AA",[],[146]),
- (8,2,26,14,"Drop Zone","FFA",[],[240]),
- (9,10,29,21,"Cold Storage","AAAFA",[330],[]),
- (10,24,37,24,"Conduit","AFAFAA",[],[242,520]),
- (11,7,35,29,"Block Eleven","AAAAAAA",[260,535],[705]),
- (12,81,61,21,"Quarantine","FAFAA",[380],[185]),
- (13,2,20,8,"Choke Point","FA",[],[]),
- (14,108,118,21,"Blackout","AAAAAA",[235,488],[]),
- (15,37,34,12,"The Nest","FFA",[],[170]),
- (16,17,70,14,"Bulkhead","AAAA",[238],[]),
- (17,86,37,16,"Hot Zone","FAAA",[],[160,345]),
- (18,96,24,42,"Long March","AAFAAAFAAAA",[320,830],[530,1060]),
- (19,115,93,29,"Containment","FAFAAFA",[],[200,460,690]),
- (20,112,71,25,"Interlock","AAAAAAA",[224,460,660],[]),
- (21,83,36,10,"Antechamber","AAA",[],[156]),
-]
-assert {r[0] for r in rooms} | {1,4} == set(range(22))
+from level_objects import object_table
+
+def health_positions(level,left,top,width,height):
+ entries={n:b for n,t,b in spe('levels/'+level)}
+ for obj in object_table(entries).values():
+  x,y=obj['x']-left*30,obj['y']-top*15
+  if obj['type']=='HEALTH' and 0<=x<width*30 and 0<=y<height*15:
+   yield x,y
+
 with (out/'map.lua').open('a') as f:
  f.write('rooms = {\n')
  for number,x,y,length,title,pattern,gates,strips in rooms:
   name=f'room{number:02}'
   rows=corridor(name,f'level{number:02}',x,y-12,length,16)
   assert all(set(row)=={'.'} for row in rows[6:12]) and set(rows[12])=={'#'}
+  hearts=','.join(f'{{x={u},y={v}}}' for u,v in health_positions(f'level{number:02}',x,y-12,length,12) if v>=90)
   def array(values):
    return '{'+','.join(map(str,values))+'}'
-  f.write(f'  {{art="{name}",name="{title}",width={length*30},roof="{rows[5]}",wave="{pattern}",gates={array(gates)},strips={array(strips)}}},\n')
+  f.write(f'  {{art="{name}",name="{title}",width={length*30},roof="{rows[5]}",wave="{pattern}",gates={array(gates)},strips={array(strips)},hearts={{{hearts}}}}},\n')
  f.write('}\n')
 from opening import build_opening
 build_opening(out,DATA,spe)
@@ -271,15 +247,12 @@ with (out/'map.lua').open('a') as f:
  f.write('}\n')
 
 # HEALTH uses the single heart frame from art/ball.spe (powerup.lsp).
-from level_objects import object_table
 heart,cx=bitmap(next(b for n,t,b in spe('art/ball') if n=='heart'),True)
 heart.save(out/'heart.png')
 with (out/'map.lua').open('a') as f:
  f.write(f'heartAnchor = {{x={cx},y={heart.height-1}}}\nserviceHearts = {{\n')
- for obj in object_table(entries).values():
-  x,y=obj['x']-left*30,obj['y']-top*15
-  if obj['type']=='HEALTH' and 0<=x<cols*30 and 0<=y<rows*15:
-   f.write(f'  {{x={x},y={y}}},\n')
+ for x,y in health_positions('level01',*service_crop):
+  f.write(f'  {{x={x},y={y}}},\n')
  f.write('}\n')
 
 # MBULLET_ICON20 in weapons.lsp uses the large bullet frame.

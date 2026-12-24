@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.27
+# Abuse for Playdate · v0.28
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -90,7 +90,8 @@ At the title screen the same panel shows sector selection help.
 4. **Intake through Antechamber.** Clear enemies, shoot overhead nodes,
    jump over spike strips and reach the exit to the right. Each room
    adapts one short stretch of the original map with new enemy and hazard
-   placements. Intake uses the trainer as a combat room.
+   placements. Look for stacked hearts in Switchyard, Conduit and Choke Point.
+   Jump for the highest ones. Intake uses the trainer as a combat room.
 5. **The Vault (sector 24).** The dotted line shows the Warden’s next shot. Jump as a low
    bolt approaches and stay grounded for high bolts. Fire while the shield is
    down. Bolts speed up at half health.
@@ -226,6 +227,7 @@ the corridor’s background density so the targets stay visible.
 | 0.25 | Six original Service Lift hearts and pause map markers. |
 | 0.26 | Saved weapon sound preference and title screen preview. |
 | 0.27 | Service Lift ammo pickups and slower empty AUTO fire. |
+| 0.28 | Ten corridor hearts, map inventory and campaign estimate. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

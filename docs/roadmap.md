@@ -4,7 +4,53 @@ The priority is to preserve the original game. Change controls and presentation
 where the handheld needs it. Keep new features at the end unless they are
 essential to play, correctness or hardware performance.
 
+## Remaining work estimate · v0.28
+
+The 24-sector prototype can be played through. **0 of 22 full numbered maps**
+have been verified from original spawn to original exit. The target here is a
+faithful single-player campaign on hardware, including the trainer. Keep
+the current route playable while restoring systems. Leave extras until last.
+
+The [map inventory](inventory.md) counts 9,576 objects across 91 source types
+and 7,336 links. Our crops contain 532 object origins and 8,698 of 368,850
+foreground cells (2.4%). Some cells are empty or inaccessible. Some objects
+are decorative or share behaviour. Neither ratio measures completion.
+Movement, aiming, combat, scrolling, sound, the launcher and scripted route
+tests are already in place.
+
+### Planning ranges
+
+These are rough engineering estimates for one developer in focused working
+days, assuming the Lua runtime remains viable. They include testing and fixes
+within each stage. They exclude time waiting for hardware feedback or rights
+clearance. No historical effort log is available to calibrate them.
+
+| Stage | Days left | How we know it works |
+| --- | ---: | --- |
+| 1. Stabilise the current slices | 5–10 | Check both grips, docked aiming, gate collision, ammo and sound on hardware. Record frame time and memory under sustained combat against the 30 fps target. Keep both scripted routes passing. |
+| 2. Restore combat behaviour | 10–20 | Compare player movement, damage, original weapons and ammo, ant attacks, flyers and deaths with C++ and Lisp. Test against small encounters before expanding terrain. |
+| 3. Support full levels | 20–40 | Benchmark tile rendering, load visible terrain and nearby actors, preserve world state and resolve object links. Test sensors, doors, lifts, platforms, teleports, hazards, checkpoints and saving across reloads. |
+| 4. Finish Level 01 | 10–20 | Play the original route from spawn to exit on hardware, including backtracking, death and reload. Account for its 317 objects and 426 links. Compare triggers and progression with the source. |
+| 5. Convert and verify the other 21 maps | 21–63 | Budget 1–3 days per map once shared systems work. Restore the trainer, remaining enemy and boss encounters, scripted events, exits and ending. Verify original order independently of the two custom rooms. |
+| 6. Release checks | 10–20 | Finish a hardware playthrough, test long sessions and save upgrades, audit asset permissions and verify a clean install from the release ZIP. |
+| **Full campaign total** | **76–173** | **About 15–35 five-day weeks of effort, including stage 1.** |
+
+**Next decision.** Measure a busy Service Lift fight and a crowded explosion
+on device before committing to full layouts. If sustained frame times exceed
+33 ms, profile actor updates, drawing and allocation before choosing a fix.
+A major engine rewrite would require a new estimate.
+
+**Re-estimate after Level 01.** Log effort separately for reusable mechanics
+and level-specific fixes. Use Level 08 (350 tiles tall), Level 14 (1,012
+objects) and Level 20 (675 links) as stress cases. Revisit the 1–3 days per
+map assumption if those tests reveal new systems or memory limits.
+Track each full map as imported, playable, then hardware-verified. Count it
+as complete only after the last check.
+
 ## Current work
+
+- v0.28 adds ten original hearts across three corridors. Check stacked
+  pickups and map visibility on the device.
 
 - v0.27 restores Service Lift AUTO ammunition. Check the opening fight with an empty counter and the visibility of packs above the lower deck.
 

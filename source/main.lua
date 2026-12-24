@@ -6,7 +6,7 @@ pd.display.setRefreshRate(30)
 local scenes={assert(g.image.new("sector")),assert(g.image.new("relay")),assert(g.image.new("grid")),assert(g.image.new("vault"))}
 local flies=assert(g.imagetable.new("flies"))
 local warden=assert(g.imagetable.new("warden"))
-local boss,station,nodes
+local boss,station,nodes,health
 local maps={walls,relay,grid}
 local exits={1770,1770,810}
 local names={"Service Lift","Relay Hall","Security Grid"}
@@ -150,6 +150,8 @@ local function reset()
     boss,nodes=nil,nil
     station=sector==1 and {door=0,collected={},packs={},ammo=0,notice=0} or nil
     room=rooms[sector-3]
+    health=station or (room and #room.hearts>0 and {collected={},notice=0} or nil)
+    if health then health.items=station and serviceHearts or room.hearts end
     local level=room and tonumber(room.art:match("^room(%d+)$")) or
         (sector==1 and 1 or sector==3 and 4 or nil)
     playMusic(levelTracks[level],false,sector)
@@ -323,6 +325,22 @@ local function landing()
         (p.y==upper or p.y==lower)
 end
 
+local function collectHeart(s)
+    -- The source HEALTH object survives contact at full health.
+    if p.hp<5 then
+        for i,h in ipairs(s.items) do
+            if not s.collected[i] and math.abs(p.x-h.x)<15 and p.y>=h.y-11 and p.y<=h.y+40 then
+                p.hp=p.hp+1
+                s.collected[i]=true
+                s.message="Health restored"
+                s.notice=45
+                cue(worldVoice,740,"health01")
+                break
+            end
+        end
+    end
+end
+
 local function stationUpdate()
     local s=station
     s.notice=math.max(0,s.notice-1)
@@ -344,19 +362,7 @@ local function stationUpdate()
         end
         return true
     end
-    -- The source HEALTH object survives contact at full health.
-    if p.hp<5 then
-        for i,h in ipairs(serviceHearts) do
-            if not s.collected[i] and math.abs(p.x-h.x)<15 and p.y>=h.y-11 and p.y<=h.y+40 then
-                p.hp=p.hp+1
-                s.collected[i]=true
-                s.message="Health restored"
-                s.notice=45
-                cue(worldVoice,740,"health01")
-                break
-            end
-        end
-    end
+    collectHeart(s)
     for i,pack in ipairs(serviceAmmo) do
         if not s.packs[i] and math.abs(p.x-pack.x)<15 and p.y>=pack.y-10 and p.y<=pack.y+40 then
             s.packs[i]=true
@@ -659,6 +665,10 @@ local function update()
     p.immune=math.max(0,p.immune-1)
     p.cool=p.cool-1
     local wasGrounded,wasWalking,oldX=p.ground,p.walkSince,p.x
+    if room and health then
+        health.notice=math.max(0,health.notice-1)
+        collectHeart(health)
+    end
     local riding=station and stationUpdate()
     local dx=held(pd.kButtonRight)-held(pd.kButtonLeft)
     if not riding then
@@ -859,9 +869,6 @@ local function drawStation()
     end
     label("LIFT",shaft-18,upper-55)
     label("LIFT",shaft+20,lower-45)
-    for i,h in ipairs(serviceHearts) do
-        if not s.collected[i] then heart:draw(h.x-heartAnchor.x,h.y-heartAnchor.y) end
-    end
     for i,pack in ipairs(serviceAmmo) do
         if not s.packs[i] then ammoIcon:draw(pack.x-ammoAnchor.x,pack.y-ammoAnchor.y) end
     end
@@ -937,8 +944,10 @@ function pd.gameWillPause()
             for i,pack in ipairs(serviceAmmo) do
                 if not station.packs[i] then g.drawRect(X(pack.x)-2,Y(pack.y)-2,5,5) end
             end
-            for i,h in ipairs(serviceHearts) do
-                if not station.collected[i] then
+        end
+        if health then
+            for i,h in ipairs(health.items) do
+                if not health.collected[i] then
                     g.fillRect(X(h.x)-3,Y(h.y)-1,7,2)
                     g.fillRect(X(h.x)-1,Y(h.y)-3,2,7)
                 end
@@ -1096,6 +1105,11 @@ function pd.update()
     end
     foreground:draw(0,0)
     Effects.light(p,shots,boss,station)
+    if health then
+        for i,h in ipairs(health.items) do
+            if not health.collected[i] then heart:draw(h.x-heartAnchor.x,h.y-heartAnchor.y) end
+        end
+    end
     Effects.draw(flies)
     g.setColor(g.kColorWhite)
     for _,a in ipairs(enemies) do
@@ -1164,7 +1178,7 @@ function pd.update()
         local hint=pd.isCrankDocked() and "Menu: Swap weapon" or "Up: Swap weapon"
         if tick<100 and sector==2 then hint="Checkpoint   /   Relay hall" end
         if room then
-            hint=room.name
+            hint=health and health.notice>0 and health.message or room.name
             for _,x in ipairs(room.strips) do
                 if x>p.x-12 and x<p.x+110 then hint="B  Jump over spikes" end
             end

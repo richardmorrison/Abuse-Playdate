@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.27 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.28 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,17 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Corridor pickups and campaign planning in v0.28
+
+Switchyard has two original hearts, Conduit has six and Choke Point has two.
+Jump for the higher hearts. Full health preserves unused pickups. The pause
+map tracks the remaining stacks. These corridors contain no original AUTO
+packs, so the firing rate stays unchanged.
+
+The [remaining work estimate](docs/roadmap.md#planning-ranges) separates
+prototype testing from full campaign conversion. The [map inventory](docs/inventory.md)
+lists object and link counts for each numbered map.
 
 ## Service Lift ammunition in v0.27
 
@@ -282,7 +293,7 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.27 route passed scripted tests with both crank grips.
+   hardware test. The v0.28 route passed scripted tests with both crank grips.
    v0.21 hardware feedback was positive on gameplay and music. Check the
    new weapon mix on the console speaker and headphones.
 

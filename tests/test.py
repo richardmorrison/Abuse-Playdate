@@ -448,6 +448,35 @@ assert(station.ammo==20 and p.cool==15)
 reset()
 assert(station.ammo==0 and not next(station.packs))
 print("Four ammo jumps, AUTO cadence, RAIL and reset passed")
+local expected={room06=2,room10=6,room13=2}
+local total=0
+for index,r in ipairs(rooms) do
+    sector=index+3
+    reset()
+    assert(#r.hearts==(expected[r.art] or 0))
+    for i,h in ipairs(r.hearts) do
+        reset()
+        total=total+1
+        p.x=h.x
+        assert(not blocked(p.x,180))
+        keys={}
+        collectHeart(health)
+        assert(not next(health.collected))
+        p.hp=1
+        for frame=1,23 do
+            if frame==4 then p.vy=-10 end
+            vertical(p)
+            assert(not blocked(p.x,p.y))
+            collectHeart(health)
+        end
+        assert(health.collected[i] and p.hp<=5)
+        pd.gameWillPause()
+        reset()
+        assert(not next(health.collected))
+    end
+end
+assert(total==10)
+print("Ten corridor hearts, jump reachability, pause maps and reset passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.
