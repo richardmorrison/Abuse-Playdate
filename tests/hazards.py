@@ -154,6 +154,16 @@ for i=1,150 do
     if runner.x>=465 then break end
 end
 assert(bounced and pushed and runner.hp==91 and runner.x>=465)
+local firstDeck,secondDeck=false,false
+for i=1,160 do
+    local jump=runner.ground and runner.y==148 and runner.x>=578 and runner.x<610
+    bayFrames(1,{r=true,b=jump})
+    if runner.ground and runner.y==148 then
+        if runner.x<610 then firstDeck=true else secondDeck=true end
+    end
+    if runner.x>=765 then break end
+end
+assert(firstDeck and secondDeck and runner.x>=765)
 bayFrames(62,{})
 assert(pd.update==titleUpdate and atTitle and selectedMusic=="intro")
 print("Shipped test bay: title entry, ladder landing, spring, pusher, hazard and exit passed")

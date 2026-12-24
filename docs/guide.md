@@ -9,6 +9,7 @@ You can also walk left from the Lockdown entrance and press **Down** at the prom
 Moving right takes you past a ladder and landing, a spring pad, a belt that pushes
 right, and a striped damage zone. Use Up to grab the ladder, B to jump off, and
 Left to walk against the belt. Walk into the stripe to test damage or jump across.
+Beyond the stripe, run right across the second spring to reach the upper walkway. Jump between its two platforms or drop to the lower passage. Both paths meet at the exit. The pause map shows the platforms.
 The exit returns to the title. **Restart sector** resets the test room.
 
 ## Build and run
@@ -109,7 +110,7 @@ python3 tools/level01.py
 ```
 
 Open `lab-build/Abuse.pdx` in the simulator or sideload
-`lab-build/Abuse-v0.62-Synth.pdx.zip`. Only the version changes in the
+`lab-build/Abuse-v0.63-Synth.pdx.zip`. Only the version changes in the
 download name. The enclosed folder stays `Abuse.pdx`. This build uses the original **Abuse** launcher
 art and bundle ID `local.abuse.sector01`. It replaces the playable campaign
 with Level 01 at 30 Hz with 15 Hz machinery. It leaves the `campaign`

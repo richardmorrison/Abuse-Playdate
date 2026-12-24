@@ -332,14 +332,15 @@ local function restartPreview()
     weapon=levelPreview.gear.weapon
     reset(levelPreview.gear)
     if levelPreview.testBay then
-        room={name="Movement test",width=500,roof="",strips={},
+        room={name="Movement test",width=800,roof="",strips={},
             ladders={{x=64,radius=7,top=134,bottom=180}},
-            springs={{left=160,right=184,y=180,speed=12}},
+            springs={{left=160,right=184,y=180,speed=12},{left=480,right=505,y=180,speed=11}},
+            platforms={{left=73,right=120,y=134},{left=534,right=601,y=148},{left=634,right=708,y=148}},
             pushers={{left=244,right=296,top=170,bottom=180,speed=2}},
             hazards={{left=362,right=389,top=174,bottom=182,damage=12}}}
         enemies,nodes,health,ambushX,backdrop={},nil,nil,nil,nil
         p.x,p.y=36,180
-        exitX=465
+        exitX=765
     end
 end
 if levelPreview then
@@ -390,7 +391,11 @@ local function solid(x,y)
         if x>=1260 and x<1290 and y>=upper and y<upper+6 then return true end
         if x>=gate and x<gate+12 and gateBlocks(y) then return true end
     end
-    if levelPreview and levelPreview.testBay and x>=73 and x<=120 and y>=134 and y<=138 then return true end
+    if room and room.platforms then
+        for _,platform in ipairs(room.platforms) do
+            if x>=platform.left and x<=platform.right and y>=platform.y and y<=platform.y+4 then return true end
+        end
+    end
     if room then return x<0 or x>=room.width or y<90 or y>=180 end
     local row=maps[sector][1+math.floor(y/15)]
     local i=1+math.floor(x/30)
@@ -1680,6 +1685,9 @@ function pd.gameWillPause()
         end
         if room or boss then
             line(0,boss and 165 or 180,width)
+            if room and room.platforms then
+                for _,platform in ipairs(room.platforms) do line(platform.left,platform.y,platform.right) end
+            end
         else
             local rows=maps[sector]
             for y=2,#rows do
@@ -1886,16 +1894,19 @@ function pd.update()
         g.clear(g.kColorBlack)
         g.setColor(g.kColorWhite)
         g.drawLine(0,180,room.width,180)
-        g.drawRect(73,134,48,5)
+        for _,platform in ipairs(room.platforms) do
+            g.drawRect(platform.left,platform.y,platform.right-platform.left+1,5)
+        end
         local ladder=room.ladders[1]
         for _,side in ipairs({-5,5}) do
             g.drawLine(ladder.x+side,ladder.top,ladder.x+side,ladder.bottom)
         end
         for y=ladder.top,ladder.bottom,6 do g.drawLine(ladder.x-5,y,ladder.x+5,y) end
-        local spring=room.springs[1]
-        for x=spring.left,spring.right-6,6 do
-            g.drawLine(x,180,x+3,175)
-            g.drawLine(x+3,175,x+6,180)
+        for _,spring in ipairs(room.springs) do
+            for x=spring.left,spring.right-6,6 do
+                g.drawLine(x,spring.y,x+3,spring.y-5)
+                g.drawLine(x+3,spring.y-5,x+6,spring.y)
+            end
         end
         local belt=room.pushers[1]
         for x=belt.left,belt.right-4,8 do
@@ -2041,6 +2052,8 @@ function pd.update()
             elseif p.x<220 then hint="Spring pad    Move sideways in the air"
             elseif p.x<325 then hint="Arrows push right    Walk left to resist"
             elseif p.x<411 then hint="Striped floor hurts    B  Jump across"
+            elseif p.x<534 then hint="Spring right to the upper walkway"
+            elseif p.x<705 then hint="B  Jump the gap or take the lower path"
             else hint="Exit ahead    Return to start" end
         elseif levelPreview and p.x<28 then hint="Down  Enter movement test" end
         if p.packNotice and tick<p.packNotice then hint=p.message end
