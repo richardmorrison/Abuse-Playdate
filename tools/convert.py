@@ -138,6 +138,16 @@ for i,key in enumerate(flyer_frames+['flinch']+[f'unhurtable{i:04}.pcx' for i in
  flies.paste(im,(i%8*48+(48-im.width)//2,i//8*40+39-im.height))
 flies.save(out/'flies-table-48-40.png')
 
+# Original hanging frames include transparent space below the silhouette.
+# Keep all 78 rows so the descent follows the artwork's own timing.
+green=Image.new('RGBA',(40*9,80*3))
+green_keys=[f'{name}{i+1:04}.pcx' for name,size in [('gdrp',12),('gspe',7),('gspn',7)] for i in range(size)]
+for i,key in enumerate(green_keys+['ghurt']):
+ im,_=bitmap(flyer_art[key],True)
+ assert im.width<=40 and im.height<=80
+ green.paste(im,(i%9*40+(40-im.width)//2,i//9*80+80-im.height))
+green.save(out/'green-table-40-80.png')
+
 rockets=Image.new('RGBA',(18*8,18*4))
 missiles={n:b for n,t,b in spe('art/missle')}
 for i in range(32):
@@ -309,24 +319,27 @@ with (out/'map.lua').open('a') as f:
   f.write(f'  {{id={index},{data}}},\n')
  f.write('}\n')
 
-# Level 16 uses its first link for activation and overrides flyer_cons.
-def bulkhead_flyers():
- _,x,y,width,*_=next(row for row in rooms if row[0]==16)
- data={n:b for n,t,b in spe('levels/level16')}
+# Read the first activation link and each saved flyer_cons override.
+def linked_flyers(level):
+ _,x,y,width,*_=next(row for row in rooms if row[0]==level)
+ data={n:b for n,t,b in spe(f'levels/level{level:02}')}
  objs=object_table(data)
  values=local_values(data['lvars'],len(objs))
  for index,obj in objs.items():
   u,v=obj['x']-x*30,obj['y']-(y-12)*15
-  if obj['type']!='FLYER' or not (0<=u<width*30 and 90<=v<180): continue
+  if obj['type'] not in ('FLYER','GREEN_FLYER') or not (0<=u<width*30 and 90<=v<180): continue
   sensor=objs[obj['links'][0]]
   assert sensor['type']=='SENSOR' and obj['aitype']==9
   delay,gap,total,_,_,maxx,maxy,_,_=values[index]
-  yield dict(x=u,y=v,sx=sensor['x']-x*30,sy=sensor['y']-(y-12)*15,
+  yield dict(x=u,y=v,green='true' if obj['type']=='GREEN_FLYER' else 'false',sx=sensor['x']-x*30,sy=sensor['y']-(y-12)*15,
              rx=sensor['xvel'],ry=sensor['yvel'],delay=delay,gap=gap,total=total,
              maxX=maxx,maxY=maxy)
 
 with (out/'map.lua').open('a') as f:
- f.write('linkedFlyers = {room16={\n')
- for node in bulkhead_flyers():
-  f.write('  {'+','.join(f'{k}={v}' for k,v in node.items())+'},\n')
- f.write('}}\n')
+ f.write('linkedFlyers = {\n')
+ for level in (16,18):
+  f.write(f' room{level:02}={{\n')
+  for node in linked_flyers(level):
+   f.write('  {'+','.join(f'{k}={v}' for k,v in node.items())+'},\n')
+  f.write(' },\n')
+ f.write('}\n')

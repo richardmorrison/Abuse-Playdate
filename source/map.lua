@@ -83,7 +83,7 @@ rooms = {
   {art="room15",name="The Nest",width=360,roof="............",wave="FFA",gates={},strips={170},hearts={}},
   {art="room16",name="Bulkhead",width=420,roof="..............",wave="",gates={222},strips={},hearts={}},
   {art="room17",name="Hot Zone",width=480,roof="#...............",wave="FAAA",gates={},strips={160,345},hearts={}},
-  {art="room18",name="Long March",width=1260,roof="..........................................",wave="AAFAAAFAAAA",gates={320,830},strips={530,1060},hearts={}},
+  {art="room18",name="Long March",width=1260,roof="..........................................",wave="AA-AAA-AAAA",gates={320,830},strips={530,1060},hearts={}},
   {art="room19",name="Containment",width=870,roof=".............................",wave="FAFAAFA",gates={},strips={200,460,690},hearts={}},
   {art="room20",name="Interlock",width=750,roof=".........................",wave="AAAAAAA",gates={224,460,660},strips={},hearts={}},
   {art="room21",name="Antechamber",width=300,roof="..........",wave="AAA",gates={},strips={156},hearts={}},
@@ -133,9 +133,18 @@ serviceCircuit = {
   {id=176,source=177,x=255,y=156},
   {id=177,sx=347,sy=152,rx=50,ry=50,offX=1000,offY=1000},
 }
-linkedFlyers = {room16={
-  {x=270,y=104,sx=-21,sy=163,rx=100,ry=100,delay=60,gap=60,total=0,maxX=10,maxY=5},
-  {x=240,y=104,sx=-21,sy=163,rx=100,ry=100,delay=60,gap=60,total=0,maxX=10,maxY=5},
-  {x=210,y=104,sx=-21,sy=163,rx=100,ry=100,delay=60,gap=60,total=0,maxX=10,maxY=5},
-  {x=180,y=104,sx=-21,sy=163,rx=100,ry=100,delay=60,gap=60,total=0,maxX=10,maxY=5},
-}}
+linkedFlyers = {
+ room16={
+  {x=270,y=104,green=false,sx=-21,sy=163,rx=100,ry=100,delay=60,gap=60,total=0,maxX=10,maxY=5},
+  {x=240,y=104,green=false,sx=-21,sy=163,rx=100,ry=100,delay=60,gap=60,total=0,maxX=10,maxY=5},
+  {x=210,y=104,green=false,sx=-21,sy=163,rx=100,ry=100,delay=60,gap=60,total=0,maxX=10,maxY=5},
+  {x=180,y=104,green=false,sx=-21,sy=163,rx=100,ry=100,delay=60,gap=60,total=0,maxX=10,maxY=5},
+ },
+ room18={
+  {x=555,y=108,green=true,sx=855,sy=140,rx=50,ry=50,delay=20,gap=3,total=2,maxX=10,maxY=5},
+  {x=570,y=119,green=true,sx=855,sy=140,rx=50,ry=50,delay=20,gap=3,total=2,maxX=10,maxY=5},
+  {x=510,y=104,green=true,sx=855,sy=140,rx=50,ry=50,delay=20,gap=3,total=2,maxX=10,maxY=5},
+  {x=600,y=104,green=true,sx=855,sy=140,rx=50,ry=50,delay=20,gap=3,total=2,maxX=10,maxY=5},
+  {x=540,y=104,green=true,sx=855,sy=140,rx=50,ry=50,delay=20,gap=3,total=2,maxX=10,maxY=5},
+ },
+}

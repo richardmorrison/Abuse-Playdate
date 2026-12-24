@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.33
+# Abuse for Playdate · v0.34
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -103,6 +103,8 @@ At the title screen the same panel shows sector selection help.
    Jump for the highest ones. Intake uses the trainer as a combat room.
    In Bulkhead, wait for the four flyers to unfold before firing. Their
    single rockets can hit nearby ants. Take cover behind the gate.
+   In Long March, pass the hanging flyers and watch behind you at the
+   second gate. Turn back and fire once they have finished unfolding.
 5. **The Vault (sector 24).** The dotted line shows the Warden’s next shot. Jump as a low
    bolt approaches and stay grounded for high bolts. Fire while the shield is
    down. Bolts speed up at half health.
@@ -130,7 +132,7 @@ Each crop includes 12 rows above the floor and three below it.
 | 17 | The Nest | level15 | 37–48 | 34 | 1 | 2 | 0 | 1 |
 | 18 | Bulkhead | level16 | 17–30 | 70 | 0 | 4 | 1 | 0 |
 | 19 | Hot Zone | level17 | 86–101 | 37 | 3 | 1 | 0 | 2 |
-| 20 | Long March | level18 | 96–137 | 24 | 9 | 2 | 2 | 2 |
+| 20 | Long March | level18 | 96–137 | 24 | 9 | 5 | 2 | 2 |
 | 21 | Containment | level19 | 115–143 | 93 | 4 | 3 | 0 | 3 |
 | 22 | Interlock | level20 | 112–136 | 71 | 7 | 0 | 3 | 0 |
 | 23 | Antechamber | level21 | 83–92 | 36 | 3 | 0 | 0 | 1 |
@@ -244,6 +246,7 @@ the corridor’s background density so the targets stay visible.
 | 0.31 | Linked entrance force fields with original delay timing and release range. |
 | 0.32 | Hovering flyers, paired rockets, turns, hit smoke and airborne explosions. |
 | 0.33 | Bulkhead linked flyers, original wake frames and rocket splash damage. |
+| 0.34 | Long March sensor, green flyer deployment, turns and paired rockets. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

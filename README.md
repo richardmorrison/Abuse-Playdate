@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.33 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.34 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,21 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Long March ambush in v0.34
+
+In Sector 20, look back at the second gate. Five green flyers deploy from
+the ceiling behind you. They are protected while hanging and unfolding.
+Once airborne they turn, pursue and fire rockets in pairs.
+
+The converter reads the five Level 18 spawn records, their link to sensor 87
+and their saved attack settings. The [original animation sequences](original/data/lisp/flyer.lsp#L155)
+include 12 deployment frames, seven flight frames, seven turns and a hit
+pose. The separate sprite table loads only for Long March.
+
+The flyers keep their original horizontal positions. Their hanging frames
+align with the cropped ceiling. The camera shows more space behind the
+player near the trigger. Nine prototype ants remain in their existing slots.
 
 ## Bulkhead and rocket blasts in v0.33
 
@@ -47,7 +62,7 @@ one flinch and [32 rocket angles](original/data/lisp/ant.lsp#L88).
 Destroyed flyers explode in midair. Reduce Flashing limits this to one
 dimmed blast.
 
-Outside Bulkhead the slices use hand-placed airborne starts. Movement
+Outside Bulkhead and Long March the slices use hand-placed airborne starts. Movement
 remains predictable without random drift. Rockets use the original medium
 speed.
 
@@ -371,7 +386,7 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.33 route passed scripted tests with both crank grips.
+   hardware test. The v0.34 route passed scripted tests with both crank grips.
    v0.21 hardware feedback was positive on gameplay and music. Check the
    new weapon mix on the console speaker and headphones.
 

@@ -233,7 +233,7 @@ for n=4,last-1 do
   local dist=230
   for _,e in ipairs(enemies) do
    local d=math.abs(e.x-p.x)
-   if d<dist and (not nodes or not nodes[1] or e.x<nodes[1]) then
+   if not e.sleeping and d<dist and (not nodes or not nodes[1] or e.x<nodes[1]) then
     tx,ty,dist=e.x,e.y-13,d
    end
   end

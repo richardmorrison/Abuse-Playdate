@@ -5,6 +5,7 @@ local pd,g=playdate,playdate.graphics
 pd.display.setRefreshRate(30)
 local scenes={assert(g.image.new("sector")),assert(g.image.new("relay")),assert(g.image.new("grid")),assert(g.image.new("vault"))}
 local rockets=assert(g.imagetable.new("rockets"))
+local green,ambushX
 local flies=assert(g.imagetable.new("flies"))
 local warden=assert(g.imagetable.new("warden"))
 local boss,station,nodes,health
@@ -160,6 +161,7 @@ local function reset()
             station.circuit[node.id]={active=false,remaining=0}
         end
     end
+    green,ambushX=nil,nil
     room=rooms[sector-3]
     health=station or (room and #room.hearts>0 and {collected={},notice=0} or nil)
     if health then health.items=station and serviceHearts or room.hearts end
@@ -180,8 +182,13 @@ local function reset()
         local linked=linkedFlyers[room.art]
         if linked then
             for _,spawn in ipairs(linked) do
-                enemies[#enemies+1]={x=spawn.x,y=spawn.y,hp=enemyHealth,face=-1,
-                    flying=true,sleeping=true,profile=spawn}
+                if spawn.green and not green then
+                    green=assert(g.imagetable.new("green"))
+                    ambushX=spawn.sx
+                end
+                -- Bottom-align the 78-pixel drop art with the y=90 ceiling.
+                enemies[#enemies+1]={x=spawn.x,y=spawn.green and 168 or spawn.y,
+                    hp=enemyHealth,face=-1,flying=true,sleeping=true,profile=spawn,green=spawn.green}
             end
         end
         for i=1,#room.wave do
@@ -189,9 +196,14 @@ local function reset()
             for _,nx in ipairs(room.gates) do
                 if math.abs(x-nx)<24 then x=nx+25 end
             end
-            local flying=room.wave:sub(i,i)=="F"
-            enemies[#enemies+1]={x=x,y=flying and 123 or 180,hp=enemyHealth,
-                flying=flying,face=-1}
+            -- A dash preserves neighbouring spawns when a linked encounter
+            -- replaces one of the prototype slots.
+            local kind=room.wave:sub(i,i)
+            if kind~="-" then
+                local flying=kind=="F"
+                enemies[#enemies+1]={x=x,y=flying and 123 or 180,hp=enemyHealth,
+                    flying=flying,face=-1}
+            end
         end
         return
     end
@@ -598,15 +610,21 @@ local function wakeFlyer(a)
     end
     -- The crop has a solid, flat ceiling. Lower the anchor into free
     -- space during the original seven frames before enabling collision.
-    local elapsed=math.min(14,tick-a.wake)
-    a.y=math.max(a.profile.y,math.min(118,a.profile.y+elapsed))
-    if elapsed==14 then
+    local elapsed=tick-a.wake
+    if not a.green then a.y=math.max(a.profile.y,math.min(118,a.profile.y+elapsed)) end
+    if elapsed>=(a.green and 24 or 14) then
         a.sleeping=nil
         a.flightY=1
     end
 end
 
 local function flyerFrame(a)
+    if a.green then
+        if a.sleeping then return 1+math.floor((tick-(a.wake or tick))/2) end
+        if tick<(a.flinchUntil or 0) then return 27 end
+        if a.turn and tick-a.turn<14 then return 20+math.floor((tick-a.turn)/2) end
+        return 13+math.floor(tick/2)%7
+    end
     if a.sleeping then return 25+math.floor((tick-(a.wake or tick))/2) end
     if tick<(a.flinchUntil or 0) then return 24 end
     if a.turn and tick-a.turn<12 then return 13+math.floor((tick-a.turn)/2) end
@@ -1081,7 +1099,7 @@ local function update()
         if a.sleeping then wakeFlyer(a)
         elseif a.rising or a.roof then crawl(a,d,vx)
         elseif a.trigger or a.release or a.landedAt then dropAnt(a)
-        elseif a.aim or a.dodging or a.leaping or a.crouch or a.pouncing or a.jumping or (math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70)) then
+        elseif (a.green and a.wake) or a.aim or a.dodging or a.leaping or a.crouch or a.pouncing or a.jumping or (math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70)) then
             if a.flying then
                 updateFlyer(a,d,vx)
             else
@@ -1410,7 +1428,11 @@ function pd.update()
     local camera=boss and 0 or math.max(0,math.min(nodes and 470 or 1460,p.x-158))
     if room then
         if room.width<400 then camera=math.floor((room.width-400)/2)
-        else camera=math.min(room.width-400,math.max(0,p.x-158)) end
+        else
+            -- Keep the rear ambush in view while crossing the second gate.
+            local rear=ambushX and math.max(0,150-math.max(0,math.abs(p.x-ambushX)-50)/2) or 0
+            camera=math.min(room.width-400,math.max(0,math.floor(p.x-158-rear)))
+        end
     end
     local scroll=station and math.min(210,math.max(0,p.y-180)) or 0
     if scroll>0 then camera=math.min(1610,math.max(0,p.x-158)) end
@@ -1435,8 +1457,12 @@ function pd.update()
     for _,a in ipairs(enemies) do
         if a.flash==0 and math.abs(a.x-camera-200)<235 then
             if a.flying then
-                flies:getImage(flyerFrame(a)):draw(a.x-24,a.y-39,
-                    a.face==-1 and g.kImageFlippedX or g.kImageUnflipped)
+                local flip=a.face==-1 and g.kImageFlippedX or g.kImageUnflipped
+                if a.green then
+                    green:getImage(flyerFrame(a)):draw(a.x-20,a.y-79,flip)
+                else
+                    flies:getImage(flyerFrame(a)):draw(a.x-24,a.y-39,flip)
+                end
             else
                 actor(antFrame(a),a)
             end

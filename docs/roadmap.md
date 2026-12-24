@@ -53,12 +53,17 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Gameplay status at v0.33
+### Gameplay status at v0.34
+
+Long March now uses the five original green flyers linked to sensor 87.
+On hardware, check that the hanging shapes stand out from the ceiling
+and the camera leaves enough space to read the second gate and the
+ambush behind you. The five hidden ants linked to the same sensor are
+above the playable corridor. Revisit them with the full Level 18 terrain.
 
 Bulkhead now reads four flyer records, their first activation links and the
 saved weapon delays. Test single shots and closed-gate cover in sector 18.
-The Line depends on a switch outside its crop. Long March uses a different
-green flyer with its own drop sequence. Both still use prototype encounters.
+The Line retains its prototype encounter because its switch is outside the crop.
 
 Relay Hall now exercises the original flyer movement and burst delays.
 Test rocket visibility against the moving background and difficulty while

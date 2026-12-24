@@ -26,7 +26,7 @@ local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
  table.insert(fades,alpha)
 end,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={smoke=5,guns=48,actors=87,debris=12,flies=31,rockets=32,warden=5,effects=23,lights=4}
+local sizes={smoke=5,guns=48,actors=87,debris=12,flies=31,green=27,rockets=32,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -808,6 +808,54 @@ assert(#hostileShots==2)
 reset()
 assert(enemies[4].sleeping and not enemies[4].wake and #hostileShots==0)
 print("Bulkhead sensor boundary, seven wake frames, immunity, single shots and reset passed")
+
+sector=20
+reset()
+assert(room.art=="room18" and #enemies==14 and green and ambushX==855)
+local pods={}
+for _,a in ipairs(enemies) do
+    if a.green then
+        assert(a.profile.total==2 and a.profile.delay==20 and a.profile.gap==3)
+        pods[#pods+1]=a
+    end
+end
+assert(#pods==5)
+enemies=pods
+p.x=805
+local oldOffset=g.setDrawOffset
+local worldX
+g.setDrawOffset=function(x,y) if x<0 then worldX=-x end end
+shots={{x=500,y=150,dx=4,dy=0,rail=true}}
+for i=1,4 do pd.update() end
+for _,a in ipairs(pods) do assert(not a.wake and a.hp==4) end
+p.x=806
+seen.green={}
+for i=1,24 do
+    pd.update()
+    for _,a in ipairs(pods) do
+        assert(a.x>=worldX and a.x<worldX+400)
+        assert(a.sleeping and flyerFrame(a)==math.ceil(i/2))
+    end
+end
+g.setDrawOffset=oldOffset
+assert(#hostileShots==0)
+pd.update()
+for _,a in ipairs(pods) do assert(not a.sleeping and not blocked(a.x,a.y)) end
+local scout=pods[3]
+enemies={scout}
+local oldX=scout.x
+for i=1,30 do pd.update() end
+assert(scout.x>oldX and scout.face==1)
+for i=1,26 do assert(seen.green[i],"missing green flyer frame "..i) end
+shots={{x=scout.x-4,y=scout.y-8,dx=4,dy=0,age=1}}
+pd.update()
+assert(scout.hp==3 and seen.green[27])
+reset()
+assert(#enemies==14 and enemies[1].sleeping and not enemies[1].wake)
+sector=18
+reset()
+assert(not green and not ambushX and #enemies==4)
+print("Five linked green flyers, camera, all 27 poses, hit and retry passed")
 
 sector=3
 reset()
