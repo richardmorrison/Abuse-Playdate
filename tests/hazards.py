@@ -152,6 +152,26 @@ Runner.damage(target,20,20)
 assert(target.x==6)
 blocked=isBlocked
 print("Climb and dive contact, knockback direction, cover and immunity passed")
+-- Use the live collision query with an actual lift between the rock and player.
+local lift=player.lifts[1]
+local startX,startY=lift.x,lift.y
+local openY
+for y=40,1760 do
+    local clear=true
+    for row=y-28,y+1 do
+        if solid(player,player.x,row) then clear=false break end
+    end
+    if clear then openY=y break end
+end
+assert(openY)
+lift.x,lift.y=player.x-10,openY
+local rock={x=lift.x+10,y=lift.y+1}
+local target={x=rock.x,y=lift.y-14}
+assert(radialDamage(player,rock,target,19,30)==0)
+lift.y=lift.y+60
+assert(radialDamage(player,rock,target,19,30)>0)
+lift.x,lift.y=startX,startY
+print("Raised platform shields against boulder damage until it moves away")
 local function frames(n,k)
     keys=k
     for i=1,n do pd.update() end

@@ -283,31 +283,32 @@ local function hitActor(p,x,y)
     end
 end
 
+local function radialDamage(p,b,a,radius,power)
+    local dx,dy=math.abs(a.x-b.x),math.min(math.abs(a.y-b.y),math.abs(a.y-28-b.y))
+    local d=math.max(dx,dy)+math.ceil(math.min(dx,dy)/2)
+    if d>=radius then return 0 end
+    local steps=math.ceil(math.max(dx,math.abs(a.y-14-b.y)))
+    for i=1,steps-1 do
+        local x=math.floor(b.x+(a.x-b.x)*i/steps)
+        local y=math.floor(b.y+(a.y-14-b.y)*i/steps)
+        if solid(p,x,y) then return 0 end
+    end
+    return math.floor((radius-d)*power/radius)
+end
+
 local function blast(p,b)
     local radius=b.kind=="firebombs" and 60 or 40
     local power=b.kind=="fragment" and 15 or b.kind=="firebombs" and 40 or b.kind=="missiles" and 50 or 36
     if b.kind~="firebombs" and b.kind~="fragment" then cues.scatter:play(1) end
     table.insert(p.bursts,{x=b.x,y=b.y,age=0})
-    local function amount(a)
-        local dx,dy=math.abs(a.x-b.x),math.min(math.abs(a.y-b.y),math.abs(a.y-28-b.y))
-        local d=math.max(dx,dy)+math.ceil(math.min(dx,dy)/2)
-        if d>=radius then return 0 end
-        local steps=math.ceil(math.max(dx,math.abs(a.y-14-b.y)))
-        for i=1,steps-1 do
-            local x=math.floor(b.x+(a.x-b.x)*i/steps)
-            local y=math.floor(b.y+(a.y-14-b.y)*i/steps)
-            if solid(p,x,y) then return 0 end
-        end
-        return math.floor((radius-d)*power/radius)
-    end
     if b.kind=="fragment" then
-        local damage=amount(p)
+        local damage=radialDamage(p,b,p,radius,power)
         if damage>=2 then Runner.damage(p,damage,b.x) end
     end
-    for _,a in ipairs(p.ants) do Encounter.hit(p,a,amount(a)) end
+    for _,a in ipairs(p.ants) do Encounter.hit(p,a,radialDamage(p,b,a,radius,power)) end
     for _,n in ipairs(actors) do
         local a=p.state.objects[n.id]
-        damageActor(p,n,a,amount(a))
+        damageActor(p,n,a,radialDamage(p,b,a,radius,power))
     end
 end
 
@@ -596,10 +597,8 @@ function Runner.step(p,dx,jump,action,fire,angle)
         if n.vx then
             local a=p.state.objects[n.id]
             if a.hp>0 and p.state.controls[n.source].active then
-                local dx=math.abs(p.x-a.x)
-                local dy=math.min(math.abs(p.y-a.y),math.abs(p.y-28-a.y))
-                local d=math.max(dx,dy)+math.ceil(math.min(dx,dy)/2)
-                if d<19 then Runner.damage(p,math.floor((19-d)*30/19),a.x) end
+                local damage=radialDamage(p,a,p,19,30)
+                if damage>=2 then Runner.damage(p,damage,a.x) end
             end
         end
     end
