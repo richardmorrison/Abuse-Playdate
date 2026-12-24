@@ -401,8 +401,11 @@ assert(displayedWeapon()==entryLabel)
 frames(1,{a=true})
 actions["Restart sector"]()
 assert(displayedWeapon()==entryLabel)
+local locatorStrokes=0
+g.setLineWidth=function(width) if width==5 then locatorStrokes=locatorStrokes+1 end end
 pd.gameWillPause()
-assert(messages["LEVEL 02 PREVIEW"])
+g.setLineWidth=nil
+assert(locatorStrokes==2 and messages["LEVEL 02 PREVIEW"] and messages["Gates left  1"])
 assert(actions["Level 01 checkpoint"])
 if reload then
     -- Inspect the preview for aiming decisions. Movement, firing and exit

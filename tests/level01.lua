@@ -187,7 +187,7 @@ local function enterLockdown()
         gear[key]=player.owned[key] and player[key] or -1
         if player.equipped==key then gear.weapon=index+3 end
     end
-    pd.update,pd.gameWillPause=startLockdown(frontRight,gear,leave)
+    pd.update,pd.gameWillPause=startLockdown(frontRight,gear,leave,drawLocator)
 end
 local playableDestinations={[2]=enterLockdown}
 local function completion()

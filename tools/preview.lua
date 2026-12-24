@@ -1,6 +1,6 @@
 -- The campaign and full-level build use different map globals and image atlases.
 -- Keep the preview's globals local to this invocation and share the synth score.
-function startLockdown(frontRight,gear,returnToLevel)
+function startLockdown(frontRight,gear,returnToLevel,drawLocator)
     local sdk=playdate
     local function prefixed(api)
         return setmetatable({new=function(name,...)
@@ -11,7 +11,7 @@ function startLockdown(frontRight,gear,returnToLevel)
     local graphics=setmetatable({image=prefixed(sdk.graphics.image),
         imagetable=prefixed(sdk.graphics.imagetable)},{__index=sdk.graphics})
     local _ENV=setmetatable({playdate=setmetatable({graphics=graphics},{__index=sdk}),
-        levelPreview={frontRight=frontRight,gear=gear,leave=returnToLevel}},{__index=_ENV})
+        levelPreview={frontRight=frontRight,gear=gear,leave=returnToLevel,drawLocator=drawLocator}},{__index=_ENV})
     -- CAMPAIGN_MODULES
     return playdate.update,playdate.gameWillPause
 end

@@ -1715,13 +1715,18 @@ function pd.gameWillPause()
         g.fillRect(target,base-14,2,14)
         g.drawRect(target,base-14,8,6)
         local px,py=X(p.x),Y(p.y)-4
-        g.setColor(g.kColorBlack)
-        g.fillRect(px-5,py-12,11,12)
-        g.setColor(g.kColorWhite)
-        for i=0,4 do g.fillRect(px-4+i,py-7+i,9-2*i,1) end
-        g.fillRect(px-1,py-2,3,3)
+        if levelPreview then
+            levelPreview.drawLocator(px,py)
+            levelPreview.drawLocator(16,177)
+        else
+            g.setColor(g.kColorBlack)
+            g.fillRect(px-5,py-12,11,12)
+            g.setColor(g.kColorWhite)
+            for i=0,4 do g.fillRect(px-4+i,py-7+i,9-2*i,1) end
+            g.fillRect(px-1,py-2,3,3)
+            for i=0,4 do g.fillRect(12+i,175+i,9-2*i,1) end
+        end
         g.fillRect(10,162,178,1)
-        for i=0,4 do g.fillRect(12+i,175+i,9-2*i,1) end
         label("You",27,168)
         g.fillRect(91,172,2,13)
         g.drawRect(91,172,8,6)
