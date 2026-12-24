@@ -15,7 +15,7 @@ Up             Cycle loaded weapons
 Menu           View the map and controls
 
 The Aim right setting in Level 01 lets you choose your crank grip.
-After Lockdown, traverse Pump Gallery, Transfer Hall, Return Belt, Signal Loft and Breaker Room, five original Playdate rooms. The Breaker Room exit ends the demo and returns to the start screen. Press A to resume a checkpoint or B to begin a new run when a save exists.
+After Lockdown, traverse Pump Gallery, Transfer Hall, Return Belt, Signal Loft, Breaker Room and Overhead Conveyor, six original Playdate rooms. The Overhead Conveyor upper exit ends the demo and returns to the start screen. Press A to resume a checkpoint or B to begin a new run when a save exists.
 
 Original game by Crack dot Com. Playdate adaptation maintained by Richard Morrison.
 Source port reference: https://github.com/antrad/Abuse_1996/tree/00c5284c233b37574ae4c86a418d3bc297b7ae8a

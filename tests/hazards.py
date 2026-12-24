@@ -683,7 +683,25 @@ if reload then
     frames(90,{a=true})
     assert(#gate==0 and actor().hp==hp)
     frames(90,{r=true})
-    print("Signal Loft to Breaker Room, docked switch shot and final exit passed")
+    assert(captured(pd.update,"room").name=="Overhead Conveyor" and selectedMusic==2)
+    actions["Restart sector"]()
+    frames(16,{r=true})
+    frames(22,{u=true})
+    assert(actor().ladder and actor().y==140)
+    local beltSlowed=false
+    for frame=1,150 do
+        local p=actor()
+        local old=p.x
+        frames(1,{r=true})
+        beltSlowed=beltSlowed or (old>=145 and old<200 and p.x-old==2 and p.y==140)
+        if p.x>=306 then break end
+    end
+    assert(beltSlowed and actor().ground and actor().y==180)
+    frames(23,{u=true})
+    assert(actor().ladder and actor().y==140)
+    frames(40,{r=true})
+    assert(actor().hp==hp)
+    print("Breaker Room gate and Overhead Conveyor upper exit passed")
     assert(captured(pd.update,"state")=="SECTOR CLEAR" and selectedMusic=="victory")
     assert(messages["Demo complete"] and messages["Returning to start screen"])
     crank=nil

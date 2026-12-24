@@ -53,7 +53,7 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Level 01 Lab v0.71
+### Level 01 Lab v0.72
 
 The [route test](../tests/hazards.py) moves from the original start through
 all three save stations to the original exit, both continuously and with
@@ -91,7 +91,7 @@ The pause map now uses a larger outlined player marker.
 
 The spawn-to-exit playable milestone passed on Playdate. The player reached the exit and could revisit the last checkpoint. The completion screen offers B to revisit the latest checkpoint.
 
-The exit shows Level 01 complete. After one second the game enters Lockdown, the existing playable Level 02 excerpt. The full campaign remains the long-term goal. Level 02 is the next full-level milestone. An automated run clears Lockdown and all five preview rooms after the Level 01 handoff, then resumes Station 3 from the title. The five rooms after Lockdown are original Playdate additions. Verify that sequence on hardware.
+The exit shows Level 01 complete. After one second the game enters Lockdown, the existing playable Level 02 excerpt. The full campaign remains the long-term goal. Level 02 is the next full-level milestone. An automated run clears Lockdown and all six preview rooms after the Level 01 handoff, then resumes Station 3 from the title. The six rooms after Lockdown are original Playdate additions. Verify that sequence on hardware.
 
 1. Check lift edges and frame pacing in dense ambushes during integration testing.
 2. Compare ant pathfinding, trigger timing, splash damage, player knockback,

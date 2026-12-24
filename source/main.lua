@@ -350,7 +350,12 @@ local previewRooms={
      hazards={{left=114,right=137,top=174,bottom=182,damage=12}},exitHeight=145},
     {name="Breaker Room",width=500,roof="",strips={},springs={},pushers={},hazards={},
      ladders={{x=90,radius=7,top=127,bottom=180}},
-     platforms={{left=99,right=202,y=127}},gates={266}}
+     platforms={{left=99,right=202,y=127}},gates={266}},
+    {name="Overhead Conveyor",width=475,roof="",strips={},springs={},
+     ladders={{x=94,radius=7,top=140,bottom=180},{x=308,radius=7,top=140,bottom=180}},
+     platforms={{left=103,right=241,y=140},{left=317,right=474,y=140}},
+     pushers={{left=145,right=207,top=139,bottom=140,speed=-2}},
+     hazards={},exitHeight=140}
 }
 local function restartPreview()
     levelPreview.endFrames=0
@@ -2010,8 +2015,8 @@ function pd.update()
             for x=belt.left,belt.right-4,8 do
                 local tip=belt.speed>0 and x+4 or x
                 local tail=belt.speed>0 and x or x+4
-                g.drawLine(tail,174,tip,177)
-                g.drawLine(tip,177,tail,180)
+                g.drawLine(tail,belt.bottom-6,tip,belt.bottom-3)
+                g.drawLine(tip,belt.bottom-3,tail,belt.bottom)
             end
         end
     else foreground:draw(0,0) end
