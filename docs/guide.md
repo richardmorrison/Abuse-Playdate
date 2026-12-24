@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.38
+# Abuse for Playdate · v0.39
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -67,7 +67,8 @@ pellets fan out over 32 degrees and travel up to 160 pixels. Each stops
 at its first hit. Switching weapons preserves the cooldown shown under
 the weapon name and leaves shots already in flight unchanged.
 
-Hits can push you toward a ledge. Keep space behind you when trading shots.
+Flyer rockets can lift you off a ledge or push you down during a jump.
+You can still steer while airborne. Keep space behind you when trading shots.
 Watch for long jumps from ground ants in open lanes. A crouch still signals
 the short pounce. Jump over spike strips before your feet reach them.
 After a fatal hit, press B at any point to retry the sector.
@@ -265,6 +266,7 @@ the corridor’s background density so the targets stay visible.
 | 0.36 | Relay Hall player rockets, firebomb trail and ammo-aware weapon cycling. |
 | 0.37 | Shootable player rockets, blast damage, firebomb gravity and ground braking. |
 | 0.38 | First pickup selection, empty weapon priority and saved sector inventories. |
+| 0.39 | Directional flyer rocket knockback and airborne recovery checks. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

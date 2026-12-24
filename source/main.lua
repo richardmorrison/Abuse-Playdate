@@ -399,7 +399,7 @@ local function recoil()
     p.push=push-step
 end
 
-local function damage(direction)
+local function damage(direction,pushX,pushY)
     if p.immune>0 or p.hp<=0 then return end
     p.hp=p.hp-1
     p.immune=32
@@ -410,7 +410,11 @@ local function damage(direction)
     local deathSound=p.hp==0 and sample("pldeth02")
     if deathSound then deathSound:play(1) else cue(playerVoice,52,"plpain01") end
     if direction and not (station and station.dest) then
-        p.push=direction*4
+        p.push=pushX or direction*4
+        if pushY then
+            p.vy=p.vy+pushY
+            if p.vy<0 then p.ground=false end
+        end
     end
     if p.hp==0 then
         state="SIGNAL LOST"
@@ -975,6 +979,14 @@ local function interceptMissile(b,fraction)
     return false
 end
 
+-- level::hurt_radius measures each axis from the feet. bottom_damage
+-- halves each component. Truncate toward zero like the source integers.
+local function rocketPush(delta)
+    local raw=(25-math.abs(delta))/5
+    local speed=raw<0 and math.ceil(raw) or math.floor(raw)
+    return delta<0 and -speed or speed
+end
+
 local function rocketImpact(b)
     local x,y=b.x,b.y+20
     Effects.rocket(b.x,b.y)
@@ -986,7 +998,7 @@ local function rocketImpact(b)
         end
     end
     if blastAmount(p,x,y)>0 and clearRay(x,b.y,p.x,p.y-14) then
-        damage(p.x<x and -1 or 1)
+        damage(p.x<x and -1 or 1,rocketPush(p.x-x),rocketPush(p.y-y))
     end
     for j=#enemies,1,-1 do
         local a=enemies[j]

@@ -1168,6 +1168,38 @@ end)()
     explosiveDamage({x=263,y=150},40,50)
     assert(state=="MISSION CLEAR" and boss.hp==0)
     print("Warden shield, single firebomb hit and explosive finish passed")
+    sector=2
+    reset()
+    enemies={}
+    p.x=170
+    rocketImpact({x=175,y=165})
+    assert(p.hp==4 and p.push==-4 and p.vy==-4 and not p.ground)
+    rocketImpact({x=155,y=145})
+    assert(p.push==-4 and p.vy==-4)
+    recoil()
+    vertical(p)
+    assert(p.x==166 and p.y==177)
+    p.immune=0
+    rocketImpact({x=151,y=147})
+    assert(p.push==2 and p.vy==0)
+    reset()
+    enemies={}
+    rocketImpact({x=p.x-24,y=p.y-20})
+    assert(p.hp==5 and p.push==nil)
+    sector=1
+    reset()
+    station.dest=375
+    rocketImpact({x=p.x+5,y=p.y-15})
+    assert(p.hp==4 and p.vy==0 and not p.push)
+    reset()
+    enemies={}
+    p.x=gate-8
+    rocketImpact({x=gate+4,y=p.y-15})
+    assert(p.hp==5 and p.vy==0 and not p.push)
+    rocketImpact({x=p.x-1,y=p.y-15})
+    for i=1,5 do recoil() vertical(p) end
+    assert(p.hp==4 and p.x==gate-7 and not blocked(p.x,p.y))
+    print("Rocket impulse, recovery, edge falloff, gate collision and lift stability passed")
 end)()
 """)
 
