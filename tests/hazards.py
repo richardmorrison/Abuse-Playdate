@@ -97,11 +97,11 @@ local function register(self,label,values,default,fn)
     actions[label]=fn or values
     return {setValue=noop}
 end
-local crank,controls,menuImage
+local crank,controls,menuImage,campaignControls
 playdate={setMenuImage=function(image) menuImage=image end,
  sound={synth={new=function() return {setVolume=noop,setAttack=noop,setRelease=noop,stop=noop,playNote=noop} end},sampleplayer={new=function() return {play=noop,setVolume=noop} end}},
  datastore={write=function(data,key) if key=="labControls" then controls=data else saved=data end end,
- read=function(key) if key=="labControls" then return controls end return saved end},
+ read=function(key) if key=="labControls" then return controls elseif key=="controls" then return campaignControls end return saved end},
  getCrankPosition=function() return crank end,isCrankDocked=function() return crank==nil end,getReduceFlashing=function() return false end,display={setRefreshRate=noop},getSystemMenu=function() return {addMenuItem=register,addOptionsMenuItem=register} end,
  kButtonA='a',kButtonB='b',kButtonUp='u',kButtonDown='d',kButtonLeft='l',kButtonRight='r',
  buttonIsPressed=function(k) return keys[k] end,buttonJustPressed=function(k) return keys[k] end,
@@ -305,6 +305,13 @@ assert(x==START.x and y==START.y)
 print("Damage, immunity, checkpoint retry and malformed save passed")
 pd.gameWillPause()
 assert(menuImage and not frontRight)
+campaignControls={frontRight=true,originalShots=true}
+assert(grip()==true)
+controls={frontRight=false}
+assert(grip()==false)
+controls=nil
+assert(campaignControls.originalShots)
+campaignControls=nil
 local prior=saved
 actions["Aim right"]("Toward")
 crank=270

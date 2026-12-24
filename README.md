@@ -36,6 +36,8 @@ includes ant encounters, 16 spray guns, five boulders, health pickups and
 all four Level 01 weapon types. Choose **Mode → Inspect** from the system
 menu to explore with the free cursor.
 
+Level 01 inherits the campaign crank grip until you choose a Level 01 grip.
+
 The Lab now scrolls the original background at one eighth of the camera
 speed and plays the campaign synth score. Open the system menu for the map
 and **Aim right** grip setting. The [build guide](docs/guide.md#level-01-lab)

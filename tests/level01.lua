@@ -10,9 +10,16 @@ pd.display.setRefreshRate(30)
 local backdrop=assert(g.image.new("backdrop"))
 local overview=assert(g.image.new("overview"))
 local pauseImage=assert(g.image.new(400,240,g.kColorBlack))
+local function readGrip(key)
+    local ok,data=pcall(pd.datastore.read,key)
+    if ok and type(data)=="table" and type(data.frontRight)=="boolean" then
+        return data.frontRight
+    end
+end
 local function grip()
-    local ok,data=pcall(pd.datastore.read,"labControls")
-    return ok and type(data)=="table" and data.frontRight==true
+    local saved=readGrip("labControls")
+    if saved~=nil then return saved end
+    return readGrip("controls")==true
 end
 local frontRight=grip()
 local settingsFailed=false
@@ -65,8 +72,8 @@ end)
 menu:addMenuItem("Retry / reset",function() if player then play(true) else reset() end end)
 menu:addOptionsMenuItem("Aim right",{"Away","Toward"},frontRight and "Toward" or "Away",function(value)
     frontRight=value=="Toward"
-    local ok=pcall(pd.datastore.write,{frontRight=frontRight},"labControls")
-    settingsFailed=not ok or grip()~=frontRight
+    local ok,written=pcall(pd.datastore.write,{frontRight=frontRight},"labControls")
+    settingsFailed=not ok or written==false or readGrip("labControls")~=frontRight
 end)
 
 local function mapPoint(px,py)
