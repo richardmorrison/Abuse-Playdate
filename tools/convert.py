@@ -132,10 +132,10 @@ with (out/'map.lua').open('a') as f:
  f.write('relay = {\n'+''.join('  "'+r+'",\n' for r in relay)+'}\n')
 flyer_art={n:b for n,t,b in spe('art/flyer')}
 flyer_frames=[f'{name}{i+1:04}.pcx' for name,size in [('ffly',12),('ftrn',6),('smoke',5)] for i in range(size)]
-flies=Image.new('RGBA',(48*6,40*4))
-for i,key in enumerate(flyer_frames+['flinch']):
+flies=Image.new('RGBA',(48*8,40*4))
+for i,key in enumerate(flyer_frames+['flinch']+[f'unhurtable{i:04}.pcx' for i in range(1,8)]):
  im,cx=bitmap(flyer_art[key],True)
- flies.paste(im,(i%6*48+(48-im.width)//2,i//6*40+39-im.height))
+ flies.paste(im,(i%8*48+(48-im.width)//2,i//8*40+39-im.height))
 flies.save(out/'flies-table-48-40.png')
 
 rockets=Image.new('RGBA',(18*8,18*4))
@@ -203,7 +203,7 @@ guns.save(out/'guns-table-64-48.png')
 # Each entry selects a walkable run in the original foreground map.
 # Map, first column, floor row, length, title, enemy pattern, gates, live floor strips.
 # A = ant, F = diving flyer. Distances are relative to the left edge of the run.
-from level_objects import object_table
+from level_objects import object_table, local_values
 
 def health_positions(level,left,top,width,height):
  entries={n:b for n,t,b in spe('levels/'+level)}
@@ -308,3 +308,25 @@ with (out/'map.lua').open('a') as f:
   data=','.join(f'{key}={value}' for key,value in node.items())
   f.write(f'  {{id={index},{data}}},\n')
  f.write('}\n')
+
+# Level 16 uses its first link for activation and overrides flyer_cons.
+def bulkhead_flyers():
+ _,x,y,width,*_=next(row for row in rooms if row[0]==16)
+ data={n:b for n,t,b in spe('levels/level16')}
+ objs=object_table(data)
+ values=local_values(data['lvars'],len(objs))
+ for index,obj in objs.items():
+  u,v=obj['x']-x*30,obj['y']-(y-12)*15
+  if obj['type']!='FLYER' or not (0<=u<width*30 and 90<=v<180): continue
+  sensor=objs[obj['links'][0]]
+  assert sensor['type']=='SENSOR' and obj['aitype']==9
+  delay,gap,total,_,_,maxx,maxy,_,_=values[index]
+  yield dict(x=u,y=v,sx=sensor['x']-x*30,sy=sensor['y']-(y-12)*15,
+             rx=sensor['xvel'],ry=sensor['yvel'],delay=delay,gap=gap,total=total,
+             maxX=maxx,maxY=maxy)
+
+with (out/'map.lua').open('a') as f:
+ f.write('linkedFlyers = {room16={\n')
+ for node in bulkhead_flyers():
+  f.write('  {'+','.join(f'{k}={v}' for k,v in node.items())+'},\n')
+ f.write('}}\n')

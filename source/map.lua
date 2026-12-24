@@ -81,7 +81,7 @@ rooms = {
   {art="room13",name="Choke Point",width=240,roof="######..",wave="FA",gates={},strips={},hearts={{x=113,y=152},{x=113,y=139}}},
   {art="room14",name="Blackout",width=630,roof="#####################",wave="AAAAAA",gates={235,488},strips={},hearts={}},
   {art="room15",name="The Nest",width=360,roof="............",wave="FFA",gates={},strips={170},hearts={}},
-  {art="room16",name="Bulkhead",width=420,roof="..............",wave="AAAA",gates={238},strips={},hearts={}},
+  {art="room16",name="Bulkhead",width=420,roof="..............",wave="",gates={222},strips={},hearts={}},
   {art="room17",name="Hot Zone",width=480,roof="#...............",wave="FAAA",gates={},strips={160,345},hearts={}},
   {art="room18",name="Long March",width=1260,roof="..........................................",wave="AAFAAAFAAAA",gates={320,830},strips={530,1060},hearts={}},
   {art="room19",name="Containment",width=870,roof=".............................",wave="FAFAAFA",gates={},strips={200,460,690},hearts={}},
@@ -133,3 +133,9 @@ serviceCircuit = {
   {id=176,source=177,x=255,y=156},
   {id=177,sx=347,sy=152,rx=50,ry=50,offX=1000,offY=1000},
 }
+linkedFlyers = {room16={
+  {x=270,y=104,sx=-21,sy=163,rx=100,ry=100,delay=60,gap=60,total=0,maxX=10,maxY=5},
+  {x=240,y=104,sx=-21,sy=163,rx=100,ry=100,delay=60,gap=60,total=0,maxX=10,maxY=5},
+  {x=210,y=104,sx=-21,sy=163,rx=100,ry=100,delay=60,gap=60,total=0,maxX=10,maxY=5},
+  {x=180,y=104,sx=-21,sy=163,rx=100,ry=100,delay=60,gap=60,total=0,maxX=10,maxY=5},
+}}

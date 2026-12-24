@@ -177,13 +177,20 @@ local function reset()
             nodes={}
             for i,x in ipairs(room.gates) do nodes[i]=x end
         end
+        local linked=linkedFlyers[room.art]
+        if linked then
+            for _,spawn in ipairs(linked) do
+                enemies[#enemies+1]={x=spawn.x,y=spawn.y,hp=enemyHealth,face=-1,
+                    flying=true,sleeping=true,profile=spawn}
+            end
+        end
         for i=1,#room.wave do
             local x=math.floor(130+(room.width-165)*i/#room.wave)
             for _,nx in ipairs(room.gates) do
                 if math.abs(x-nx)<24 then x=nx+25 end
             end
             local flying=room.wave:sub(i,i)=="F"
-            enemies[i]={x=x,y=flying and 123 or 180,hp=enemyHealth,
+            enemies[#enemies+1]={x=x,y=flying and 123 or 180,hp=enemyHealth,
                 flying=flying,face=-1}
         end
         return
@@ -584,7 +591,23 @@ local function antAim(a,d,vx)
 end
 
 -- flyer.lsp advances at 15 Hz. Velocities are pixels per original tick.
+local function wakeFlyer(a)
+    if not a.wake then
+        if not triggered(a.profile) then return end
+        a.wake=tick
+    end
+    -- The crop has a solid, flat ceiling. Lower the anchor into free
+    -- space during the original seven frames before enabling collision.
+    local elapsed=math.min(14,tick-a.wake)
+    a.y=math.max(a.profile.y,math.min(118,a.profile.y+elapsed))
+    if elapsed==14 then
+        a.sleeping=nil
+        a.flightY=1
+    end
+end
+
 local function flyerFrame(a)
+    if a.sleeping then return 25+math.floor((tick-(a.wake or tick))/2) end
     if tick<(a.flinchUntil or 0) then return 24 end
     if a.turn and tick-a.turn<12 then return 13+math.floor((tick-a.turn)/2) end
     return 1+math.floor(tick/2)%12
@@ -604,19 +627,27 @@ local function flyerFire(a,vx)
     hostileShots[#hostileShots+1]={x=x,y=y,lastX=x,lastY=y,dx=dx/length,dy=dy/length,age=0,rocket=frame}
     -- The optional zap2 override belongs to AUTO and ant shots only.
     weaponSounds.hostile:play(1)
-    a.wait=a.second and 20 or 3
-    a.second=not a.second
+    local profile=a.profile
+    a.burst=(a.burst or 0)+1
+    if a.burst>=(profile and profile.total or 2) then
+        a.wait=profile and profile.delay or 20
+        a.burst=0
+    else
+        a.wait=profile and profile.gap or 3
+    end
 end
 
 local function updateFlyer(a,d,vx)
     if tick%2~=0 then return end
     local face=d==0 and a.face or (d>0 and 1 or -1)
     if a.face~=face then a.face,a.turn=face,tick end
-    a.flightX=math.max(-10,math.min(10,(a.flightX or 0)+(d==0 and 0 or face)))
+    local maxX,maxY=10,5
+    if a.profile then maxX,maxY=a.profile.maxX,a.profile.maxY end
+    a.flightX=math.max(-maxX,math.min(maxX,(a.flightX or 0)+(d==0 and 0 or face)))
     local height=p.y-a.y
     local vy=a.flightY or 0
-    if height>70 then vy=vy>5 and vy-1 or vy+1
-    elseif height<50 then vy=vy< -5 and vy+1 or vy-1 end
+    if height>70 then vy=vy>maxY and vy-1 or vy+1
+    elseif height<50 then vy=vy< -maxY and vy+1 or vy-1 end
     a.flightY=vy
     -- Check each pixel, including the kick from a nonfatal hit.
     local step=a.flightX<0 and -1 or 1
@@ -636,6 +667,58 @@ local function updateFlyer(a,d,vx)
     flyerFire(a,vx)
 end
 
+local function hitEnemy(j,amount,dx)
+    local a=enemies[j]
+    -- Keep the source's integer damage precision in five-point units.
+    a.hp=(math.floor(a.hp*5+0.5)-amount)/5
+    if a.flying then
+        a.flinchUntil=tick+6
+        a.smoke=30
+        a.flightY=math.max(-19,(a.flightY or 0)-14)
+    else a.flash=3 end
+    if a.hp<=0 then
+        Effects.defeat(a,dx)
+        table.remove(enemies,j)
+        cue(enemyVoice,65,not a.flying and "adie05")
+    end
+end
+
+-- level.cpp hurt_radius approximates distance to the head or feet.
+-- STRAIT_ROCKET offsets its 25-pixel blast centre 20 pixels below impact.
+local function blastAmount(a,x,y)
+    local dx=math.abs(a.x-x)
+    local dy=math.min(math.abs(a.y-y),math.abs(a.y-28-y))
+    local distance=math.max(dx,dy)+math.ceil(math.min(dx,dy)/2)
+    if distance>=25 then return 0 end
+    return math.floor((25-distance)*15/25)
+end
+
+local function rocketImpact(b)
+    local x,y=b.x,b.y+20
+    Effects.rocket(b.x,b.y)
+    if blastAmount(p,x,y)>0 and clearRay(x,b.y,p.x,p.y-14) then
+        damage(p.x<x and -1 or 1)
+    end
+    for j=#enemies,1,-1 do
+        local a=enemies[j]
+        -- flyer_damage ignores rockets fired by other flyers.
+        if not a.flying and not a.trigger then
+            local amount=blastAmount(a,x,y)
+            if amount>0 and clearRay(x,b.y,a.x,a.y-14) then
+                hitEnemy(j,amount,a.x-x)
+            end
+        end
+    end
+end
+
+local function rocketTouchesAnt(b)
+    for _,a in ipairs(enemies) do
+        if not a.flying and not a.trigger and math.abs(b.x-a.x)<7
+            and b.y<a.y and b.y>a.y-28 then return true end
+    end
+    return false
+end
+
 local function stepHostileShots()
     for i=#hostileShots,1,-1 do
         local b=hostileShots[i]
@@ -650,9 +733,10 @@ local function stepHostileShots()
                 Effects.impact(b.x,b.y)
                 hit=true
                 break
-            elseif math.abs(p.x-b.x)<7 and b.y<p.y and b.y>p.y-28 then
-                if b.rocket then Effects.impact(b.x,b.y) end
-                damage(b.dx<0 and -1 or 1)
+            elseif (math.abs(p.x-b.x)<7 and b.y<p.y and b.y>p.y-28)
+                or (b.rocket and rocketTouchesAnt(b)) then
+                if b.rocket then rocketImpact(b)
+                else damage(b.dx<0 and -1 or 1) end
                 hit=true
                 break
             end
@@ -975,19 +1059,9 @@ local function update()
             end
             for j=#enemies,1,-1 do
                 local a=enemies[j]
-                if not a.trigger and math.abs(b.x-a.x)<17 and b.y<a.y and b.y>=a.y-28
+                if not a.trigger and not a.sleeping and math.abs(b.x-a.x)<17 and b.y<a.y and b.y>=a.y-28
                     and clearRay(b.x,b.y,a.x,b.y) then
-                    a.hp=a.hp-(b.rail and enemyHealth or 1)
-                    if a.flying then
-                        a.flinchUntil=tick+6
-                        a.smoke=30
-                        a.flightY=math.max(-19,(a.flightY or 0)-14)
-                    else a.flash=3 end
-                    if a.hp<=0 then
-                        Effects.defeat(a,b.dx)
-                        table.remove(enemies,j)
-                        cue(enemyVoice,65,not a.flying and "adie05")
-                    end
+                    hitEnemy(j,b.rail and enemyHealth*5 or 5,b.dx)
                     if not b.rail then b.hit=true break end
                 end
             end
@@ -1004,7 +1078,8 @@ local function update()
         if not a.flying and not a.aim and not a.dodging and not a.leaping and not a.crouch and not a.pouncing then a.face=d>0 and 1 or -1 end
         a.flash=math.max(0,(a.flash or 0)-1)
         local oldX=a.x
-        if a.rising or a.roof then crawl(a,d,vx)
+        if a.sleeping then wakeFlyer(a)
+        elseif a.rising or a.roof then crawl(a,d,vx)
         elseif a.trigger or a.release or a.landedAt then dropAnt(a)
         elseif a.aim or a.dodging or a.leaping or a.crouch or a.pouncing or a.jumping or (math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70)) then
             if a.flying then

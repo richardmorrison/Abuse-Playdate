@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.32
+# Abuse for Playdate · v0.33
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -101,6 +101,8 @@ At the title screen the same panel shows sector selection help.
    adapts one short stretch of the original map with new enemy and hazard
    placements. Look for stacked hearts in Switchyard, Conduit and Choke Point.
    Jump for the highest ones. Intake uses the trainer as a combat room.
+   In Bulkhead, wait for the four flyers to unfold before firing. Their
+   single rockets can hit nearby ants. Take cover behind the gate.
 5. **The Vault (sector 24).** The dotted line shows the Warden’s next shot. Jump as a low
    bolt approaches and stay grounded for high bolts. Fire while the shield is
    down. Bolts speed up at half health.
@@ -126,7 +128,7 @@ Each crop includes 12 rows above the floor and three below it.
 | 15 | Choke Point | level13 | 2–9 | 20 | 1 | 1 | 0 | 0 |
 | 16 | Blackout | level14 | 108–128 | 118 | 6 | 0 | 2 | 0 |
 | 17 | The Nest | level15 | 37–48 | 34 | 1 | 2 | 0 | 1 |
-| 18 | Bulkhead | level16 | 17–30 | 70 | 4 | 0 | 1 | 0 |
+| 18 | Bulkhead | level16 | 17–30 | 70 | 0 | 4 | 1 | 0 |
 | 19 | Hot Zone | level17 | 86–101 | 37 | 3 | 1 | 0 | 2 |
 | 20 | Long March | level18 | 96–137 | 24 | 9 | 2 | 2 | 2 |
 | 21 | Containment | level19 | 115–143 | 93 | 4 | 3 | 0 | 3 |
@@ -241,6 +243,7 @@ the corridor’s background density so the targets stay visible.
 | 0.30 | Knockback, normal death, muzzle alignment, approach jumps and linked ammo drops. |
 | 0.31 | Linked entrance force fields with original delay timing and release range. |
 | 0.32 | Hovering flyers, paired rockets, turns, hit smoke and airborne explosions. |
+| 0.33 | Bulkhead linked flyers, original wake frames and rocket splash damage. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

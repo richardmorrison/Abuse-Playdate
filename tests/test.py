@@ -26,7 +26,7 @@ local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
  table.insert(fades,alpha)
 end,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={smoke=5,guns=48,actors=87,debris=12,flies=24,rockets=32,warden=5,effects=23,lights=4}
+local sizes={smoke=5,guns=48,actors=87,debris=12,flies=31,rockets=32,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -775,6 +775,62 @@ assert(#enemies==0)
 reset()
 assert(#hostileShots==0)
 print("All flyer flight, turn, flinch and smoke frames, defeat and reset passed")
+
+sector=18
+reset()
+keys={}
+seen.flies={}
+assert(room.art=="room16" and #enemies==4)
+p.x=79 -- exactly at the sensor boundary
+local first=enemies[1]
+assert(first.profile.sx==-21 and first.profile.delay==60 and first.profile.total==0)
+shots={{x=first.x-4,y=99,dx=4,dy=0,rail=true}}
+pd.update()
+assert(first.sleeping and not first.wake and first.hp==4)
+p.x=78
+pd.update()
+p.x=100
+for i=1,13 do pd.update() end
+for i=25,31 do assert(seen.flies[i]) end
+for _,a in ipairs(enemies) do assert(a.sleeping and a.hp==4) end
+pd.update()
+for _,a in ipairs(enemies) do
+    assert(not a.sleeping and not blocked(a.x,a.y) and a.y==118)
+end
+local shooter=enemies[4]
+assert(shooter.x==180)
+flyerFire(shooter,0)
+assert(#hostileShots==1)
+for i=1,60 do flyerFire(shooter,0) end
+assert(#hostileShots==1)
+flyerFire(shooter,0)
+assert(#hostileShots==2)
+reset()
+assert(enemies[4].sleeping and not enemies[4].wake and #hostileShots==0)
+print("Bulkhead sensor boundary, seven wake frames, immunity, single shots and reset passed")
+
+sector=3
+reset()
+p.x=247
+local ant={x=229,y=180,hp=4,face=-1}
+local far={x=204,y=180,hp=4,face=1}
+local ally={x=230,y=180,hp=4,flying=true,face=-1}
+enemies={ant,far,ally}
+assert(blastAmount(ant,229,180)==15 and blastAmount(ant,229,152)==15)
+assert(blastAmount(ant,204,180)==0 and blastAmount(ant,219,180)==9)
+hostileShots={{x=221,y=160,dx=1,dy=0,age=0,rocket=1}}
+stepHostileShots()
+assert(#hostileShots==0 and ant.hp<4 and far.hp<4 and ally.hp==4 and p.hp==5)
+table.remove(nodes,1)
+rocketImpact({x=229,y=160})
+assert(p.hp==4 and #enemies==2 and ally.hp==4)
+reset()
+p.x=247
+enemies={}
+hostileShots={{x=234,y=160,dx=1,dy=0,age=0,rocket=1}}
+stepHostileShots()
+assert(p.hp==5 and #hostileShots==0)
+print("Rocket blast falloff, ant interception, flyer immunity and cover passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.
