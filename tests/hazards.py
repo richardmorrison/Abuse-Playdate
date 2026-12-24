@@ -1,6 +1,7 @@
 """Run the lab logic and render calls with actual Level 01 data and SDK stubs."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import json
 import sys
 from lupa import LuaRuntime
 from PIL import Image
@@ -28,8 +29,10 @@ with TemporaryDirectory() as folder:
         w,h=map(int,sheet.stem.split('-')[-2:])
         with Image.open(sheet) as im:
             assert im.width%w==0 and im.height%h==0
+    modules=[]
     for module in ('level','melee','traps','hazards'):
-        lua.execute((path/(module+'.lua')).read_text())
+        modules.append((path/(module+'.lua')).read_text())
+        lua.execute(modules[-1])
     app=(path/'main.lua').read_text()
 
 lua.execute("""
@@ -83,7 +86,7 @@ for _,n in ipairs(actors) do
 end
 print("Five boulder sensors, saved velocities and terrain bounces passed")
 """)
-lua.execute("""
+runtime_source="""
 local function noop() end
 keys={}
 local sizes={ant=5,grenades=8,platform=2,misc=5,guns=96,missiles=32,actors=87,sect=24,door=5,teleport=21,effects=23,bold=5,gun2=27,switches=4,doors=6,trapdoors=14}
@@ -107,7 +110,11 @@ playdate={setMenuImage=function(image) menuImage=image end,
  buttonIsPressed=function(k) return keys[k] end,buttonJustPressed=function(k) return keys[k] end,
  graphics=setmetatable({image={new=function(name) assert(name==400 or name=="overview" or name=="backdrop" or name=="rocket-pack" or name=="firebomb-pack" or name=="grenade-pack" or name=="ammo" or name=="heart" or name:match("^room[0-4]_[0-3]$")) return img end},
  imagetable={new=atlas}},{__index=function() return noop end})}
-"""+(Path(__file__).resolve().parents[1]/"source/score.lua").read_text()+(Path(__file__).parent/"encounters.lua").read_text()+(Path(__file__).parent/"runner.lua").read_text()+'\n'.join(line for line in app.splitlines() if not line.startswith('import '))+"""
+"""+(Path(__file__).resolve().parents[1]/"source/score.lua").read_text()+(Path(__file__).parent/"encounters.lua").read_text()+(Path(__file__).parent/"runner.lua").read_text()+'\n'.join(line for line in app.splitlines() if not line.startswith('import '))
+
+checkpoints={}
+lua.globals().record_checkpoint=lambda data: checkpoints.update({data.id:json.dumps(dict(data.items()))})
+lua.execute(runtime_source+"""
 assert(player.x==167 and player.y==43)
 for _,dir in ipairs({-1,1}) do
     for _,height in ipairs({15,30,45}) do
@@ -209,6 +216,7 @@ item.active,item.y=true,drop.y+3
 frames(1,{d=true})
 frames(7,{})
 assert(saved.id==1 and player.notice=="Station 1 secured")
+record_checkpoint(saved)
 if reload then
     play(true)
     assert(player.items[drop.id].active and player.items[drop.id].y==saved["dropY"..drop.id])
@@ -237,6 +245,7 @@ assert(player.near==2 and x==839 and y==842)
 frames(1,{d=true})
 frames(7,{})
 assert(saved.id==2 and saved.ammo==player.ammo)
+record_checkpoint(saved)
 local write=pd.datastore.write
 pd.datastore.write=function() return false end
 frames(1,{d=true})
@@ -282,6 +291,7 @@ go(23,{r=true})
 assert(player.near==3)
 go(1,{d=true})
 assert(saved.id==3 and saved.hatch6 and saved.hatch49phase==2 and saved.lift37==2)
+record_checkpoint(saved)
 local ammo,grenades=player.ammo,player.grenades
 if reload then play(true) end
 assert(player.ammo==ammo and player.grenades==grenades and grenades>0)
@@ -295,13 +305,14 @@ assert(x==1710 and y==167)
 go(250,{r=true})
 go(1,{d=true})
 assert(player.done and player.exit)
+local exitHP=player.hp
 frames(1,{b=true})
 assert(not player.done and player.near==3 and player.hp==100)
 frames(8,{l=true})
 assert(player.x<saved.x)
 play(true)
 assert(player.x==saved.x and player.y==saved.y)
-print("Level 01 spawn to exit passed",reload and "with three reloads" or "uninterrupted",player.hp)
+print("Level 01 spawn to exit passed",reload and "with three reloads" or "uninterrupted",exitHP)
 end
 play(true)
 Runner.damage(player,1)
@@ -364,3 +375,17 @@ for j=0,3 do
 end
 print("Ten inspection stops, all map chunks and camera limits passed")
 """)
+
+assert set(checkpoints)=={1,2,3}
+for station,encoded in sorted(checkpoints.items()):
+    fresh=LuaRuntime()
+    for module_source in modules:
+        fresh.execute(module_source)
+    fresh.globals().saved=fresh.table_from(json.loads(encoded))
+    fresh.execute(runtime_source+"""
+assert(player.notice=="Station "..saved.id.." restored")
+assert(player.x==saved.x and player.y==saved.y and player.ammo==saved.ammo)
+pd.update()
+assert(player.near==saved.id and player.hp==100)
+""")
+    print(f"Fresh Lua startup from Station {station} passed")

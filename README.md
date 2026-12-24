@@ -29,6 +29,8 @@ The original launcher card, icons, animations and wrapping paper are back.
 Electric pads fade the player during transfer. Destroyed boulders release
 five fragments that explode on landing.
 
+Automated startup tests reopen each of the three station saves in a fresh Lua runtime.
+
 The scripted route reaches the exit both continuously and after reloading
 at each of the three stations. It checks both lifts, the collapsing floor,
 the delayed shaft hatch, the teleporters and the timed doors. The build

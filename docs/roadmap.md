@@ -77,6 +77,8 @@ Checkpoints now retain the position of triggered supply drops and verify each st
 Lift riders now check clearance throughout each move. Damage below one HP
 leaves the player vulnerable. Both route tests revisit Station 3 after the exit.
 
+Automated startup tests reopen each of the three station saves in a fresh Lua runtime.
+
 The following checks remain before campaign integration.
 
 1. Test the complete route on hardware, especially the lift edges, dense
