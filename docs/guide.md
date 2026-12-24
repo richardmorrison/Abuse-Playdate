@@ -100,7 +100,7 @@ python3 tools/level01.py
 ```
 
 Open `lab-build/Abuse.pdx` in the simulator or sideload
-`lab-build/Abuse-v0.50-Synth.pdx.zip`. Only the version changes in the
+`lab-build/Abuse-v0.51-Synth.pdx.zip`. Only the version changes in the
 download name. The enclosed folder stays `Abuse.pdx`. This build uses the original **Abuse** launcher
 art and bundle ID `local.abuse.sector01`. It replaces the playable campaign
 with Level 01 at 30 Hz with 15 Hz machinery. It leaves the `campaign`

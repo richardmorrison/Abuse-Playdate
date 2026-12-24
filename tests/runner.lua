@@ -230,12 +230,19 @@ local function explode(p)
     end
 end
 
-function Runner.damage(p,amount)
+function Runner.damage(p,amount,sourceX)
     if p.immune>0 or p.done or p.travel or p.hp<=0 then return end
     local loss=math.floor(amount*3/4)
     if loss<=0 then return end
     p.hp=math.max(0,p.hp-loss)
     p.immune=32
+    if sourceX and p.x~=sourceX and p.hp>0 then
+        local direction=p.x>sourceX and 1 or -1
+        for step=1,math.min(6,loss) do
+            if blocked(p,p.x+direction,p.y) then break end
+            p.x=p.x+direction
+        end
+    end
 end
 
 function Runner.incoming(p,x,y)
@@ -285,7 +292,7 @@ local function blast(p,b)
         local dx,dy=math.abs(a.x-b.x),math.min(math.abs(a.y-b.y),math.abs(a.y-28-b.y))
         local d=math.max(dx,dy)+math.ceil(math.min(dx,dy)/2)
         if d>=radius then return 0 end
-        local steps=math.ceil(d/3)
+        local steps=math.ceil(math.max(dx,math.abs(a.y-14-b.y)))
         for i=1,steps-1 do
             local x=math.floor(b.x+(a.x-b.x)*i/steps)
             local y=math.floor(b.y+(a.y-14-b.y)*i/steps)
@@ -295,7 +302,7 @@ local function blast(p,b)
     end
     if b.kind=="fragment" then
         local damage=amount(p)
-        if damage>=2 then Runner.damage(p,damage) end
+        if damage>=2 then Runner.damage(p,damage,b.x) end
     end
     for _,a in ipairs(p.ants) do Encounter.hit(p,a,amount(a)) end
     for _,n in ipairs(actors) do
@@ -592,7 +599,7 @@ function Runner.step(p,dx,jump,action,fire,angle)
                 local dx=math.abs(p.x-a.x)
                 local dy=math.min(math.abs(p.y-a.y),math.abs(p.y-28-a.y))
                 local d=math.max(dx,dy)+math.ceil(math.min(dx,dy)/2)
-                if d<19 then Runner.damage(p,math.floor((19-d)*30/19)) end
+                if d<19 then Runner.damage(p,math.floor((19-d)*30/19),a.x) end
             end
         end
     end

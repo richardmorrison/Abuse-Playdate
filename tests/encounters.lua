@@ -139,7 +139,8 @@ local function update(p,a,solid)
         elseif math.abs(dx)>12 then speed=2 end
         a.frame=a.ground and (speed==0 and 37 or 37+(p.tick//2)%10) or 67
     end
-    if a.dive then
+    local attacking=a.dive~=nil
+    if attacking then
         speed=10
         a.frame=56
         a.dive=a.dive-1
@@ -171,7 +172,7 @@ local function update(p,a,solid)
     if a.climbing then
         if a.ground then a.climbing=nil else a.frame=56 end
     end
-    if a.frame==56 and p.immune==0 and math.abs(p.x-a.x)<=46 and math.abs(p.y-a.y)<=30
+    if attacking and p.immune==0 and math.abs(p.x-a.x)<=46 and math.abs(p.y-a.y)<=30
         and clear(p,a,solid) and Melee.intersects(p,a,p.body) then
         Runner.damage(p,antDive.damage)
     end

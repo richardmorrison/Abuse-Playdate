@@ -130,6 +130,28 @@ for _,dir in ipairs({-1,1}) do
     end
 end
 print("Lab ant pursuit over 15 and 30 pixel ledges and tall wall protection passed")
+-- Both motions can display frame 56. Only a dive may deal melee damage.
+local intersects=Melee.intersects
+Melee.intersects=function() return true end
+for _,dive in ipairs({false,true}) do
+    local a={x=0,y=90,vy=0,ground=false,wait=200,face=1,hp=15,climbing=not dive,dive=dive and 1 or nil}
+    local target={x=18,y=91,tick=1,ants={a},immune=0,hp=100}
+    Encounter.step(target,function() return false end)
+    assert(a.frame==56 and (target.hp<100)==dive)
+end
+Melee.intersects=intersects
+local isBlocked=blocked
+blocked=function(_,x) return x>=13 end
+local target={x=10,y=100,hp=100,immune=0}
+Runner.damage(target,20,5)
+assert(target.x==12 and target.hp==85)
+Runner.damage(target,20,20)
+assert(target.x==12 and target.hp==85)
+target.immune=0
+Runner.damage(target,20,20)
+assert(target.x==6)
+blocked=isBlocked
+print("Climb and dive contact, knockback direction, cover and immunity passed")
 local function frames(n,k)
     keys=k
     for i=1,n do pd.update() end
