@@ -70,6 +70,8 @@ before compiling. See the [original sound definitions](../original/data/lisp/sfx
 | ambcave1.wav | Story ambience, stops on skip or completion |
 | zap2.wav | AUTO and ranged ant shots |
 | plpain01.wav | Player hit |
+| pldeth02.wav | Fatal hit, otherwise uses the player hit cue |
+| ammo01.wav | Ammo pickup, silent if absent |
 | health01.wav | Heart pickup |
 | switch01.wav | Power switch |
 | aslash01.wav | Ground ant pounce |

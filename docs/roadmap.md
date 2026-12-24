@@ -4,7 +4,7 @@ The priority is to preserve the original game. Change controls and presentation
 where the handheld needs it. Keep new features at the end unless they are
 essential to play, correctness or hardware performance.
 
-## Remaining work estimate · v0.28
+## Remaining work estimate · baseline v0.28
 
 The 24-sector prototype can be played through. **0 of 22 full numbered maps**
 have been verified from original spawn to original exit. The target here is a
@@ -53,14 +53,24 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-- v0.29 restores player flinches and tightens contact and projectile collision.
-  Check recovery while firing on device. Still to compare with the original
-  are damage amounts, knockback, death, enemy attacks and weapon behaviour.
+### Gameplay status at v0.30
+
+| System | Implemented in the slices | Remaining before full Level 01 |
+| --- | --- | --- |
+| Damage and death | Two flinches, short directional push, normal death frames, immediate retry | Compare source-specific hit strength and vertical impulses, difficulty scaling and other death variants. Check recovery and ledge collisions on hardware. |
+| Weapons and supplies | Four AUTO hits per ground ant, loaded and empty timing, linked supply drop, barrel collision for all three weapons | Check the original Level 01 loadout and ammo economy. Keep RAIL and SCATTER labelled as adaptations. |
+| Enemy movement and attacks | Clear-lane approach leaps, pounces, dodges, ledge pursuit, roof movement and firing | Compare attack timing, flyer behaviour and missing enemy types against Level 01 encounters. |
+| Objects and hazards | Linked drop sensor, grounded power switch, lift, gates and spike reactions | Restore source switch chains, trap doors and hazard timing in small test scenes. Verify reset and backtracking. |
+
+On hardware, try a hit next to a closed gate, a retry during the death
+animation and a walk from the lower lift landing to POWER. Confirm the four
+packs drop and can supply 80 rounds without jumping or firing AUTO.
+The estimate above has not been recalibrated yet.
 
 - v0.28 adds ten original hearts across three corridors. Check stacked
   pickups and map visibility on the device.
 
-- v0.27 restores Service Lift AUTO ammunition. Check the opening fight with an empty counter and the visibility of packs above the lower deck.
+- v0.27 restores Service Lift AUTO ammunition. Check the opening fight with an empty counter.
 
 - v0.26 adds weapon sound selection. Check the AUTO preview volume against the title music.
 

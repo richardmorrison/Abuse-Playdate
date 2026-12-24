@@ -264,8 +264,28 @@ ammo,cx=bitmap(next(b for n,t,b in spe('art/chars/ammo') if n=='bullets_large'),
 ammo.save(out/'ammo.png')
 with (out/'map.lua').open('a') as f:
  f.write(f'ammoAnchor = {{x={cx},y={ammo.height-1}}}\nserviceAmmo = {{\n')
- for obj in object_table(entries).values():
+ objects=object_table(entries)
+ sensors=set()
+ for obj in objects.values():
   x,y=obj['x']-left*30,obj['y']-top*15
   if obj['type']=='MBULLET_ICON20' and 0<=x<cols*30 and 0<=y<rows*15:
+   sensor,=obj['links']
+   sensors.add(sensor)
    f.write(f'  {{x={x},y={y}}},\n')
  f.write('}\n')
+ sensor,=sensors
+ trigger=objects[sensor]
+ assert trigger['type']=='SENSOR'
+ sx,sy=trigger['x']-left*30,trigger['y']-top*15
+ rx,ry=trigger['xvel'],trigger['yvel']
+ f.write(f'ammoTrigger = {{sx={sx},sy={sy},rx={rx},ry={ry}}}\n')
+
+# Normal player death, people.lsp CP_10 through CP_12.
+parts=Image.new('RGBA',(24*4,24*3))
+cop={n:b for n,t,b in spe('art/cop')}
+for row,key in enumerate(('4dhn','4dan','4dbn')):
+ for i in range(4):
+  image,_=bitmap(cop[f'{key}{i+1:04}.pcx'],True)
+  assert max(image.size)<=24
+  parts.paste(image,(24*i+12-image.width//2,24*row+23-image.height))
+parts.save(out/'debris-table-24-24.png')

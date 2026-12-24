@@ -66,6 +66,7 @@ local weapons={
     {name="SCATTER",cooldown=18,sound="scatter",angles={-16,-8,0,8,16},pose=24,range=160},
 }
 local sector,weapon=1,1
+local debris=assert(g.imagetable.new("debris"))
 local frames=assert(g.imagetable.new("actors"))
 -- Keep simultaneous actions independent. The original sample names come
 -- from lisp/sfx.lsp. No add-on audio is used as a substitute.
@@ -141,6 +142,8 @@ for number=0,21 do
     levelTracks[number]=previous
 end
 local p,enemies,shots,tick,state,antShots
+-- ant.lsp gives ANT_ROOF 20 HP. cop.cpp deals 5 per AUTO hit.
+local antHealth=20//5
 local function reset()
     Effects.reset()
     p={x=110,y=180,vy=0,hp=5,face=1,immune=0,cool=0,ground=true}
@@ -148,7 +151,7 @@ local function reset()
     antShots={}
     shots,tick,state={},0,"play"
     boss,nodes=nil,nil
-    station=sector==1 and {door=0,collected={},packs={},ammo=0,notice=0} or nil
+    station=sector==1 and {door=0,collected={},packs={},packY={},ammo=0,notice=0} or nil
     room=rooms[sector-3]
     health=station or (room and #room.hearts>0 and {collected={},notice=0} or nil)
     if health then health.items=station and serviceHearts or room.hearts end
@@ -172,7 +175,7 @@ local function reset()
                 if math.abs(x-nx)<24 then x=nx+25 end
             end
             local flying=room.wave:sub(i,i)=="F"
-            enemies[i]={x=x,y=flying and 123 or 180,hp=flying and 2 or 3,
+            enemies[i]={x=x,y=flying and 123 or 180,hp=flying and 2 or antHealth,
                 flying=flying,face=-1}
         end
         return
@@ -180,7 +183,7 @@ local function reset()
     if sector==3 then
         nodes={235,485,735}
         for _,x in ipairs({198,380,435,625,694,805}) do
-            enemies[#enemies+1]={x=x,y=180,hp=3,face=-1}
+            enemies[#enemies+1]={x=x,y=180,hp=antHealth,face=-1}
         end
         return
     end
@@ -195,14 +198,14 @@ local function reset()
         local y=180
         if sector==1 and x>1620 then y=165 end
         if sector==2 and (x==570 or x==1100 or x==1580) then y=150 end
-        enemies[#enemies+1]={x=x,y=y,hp=3,face=-1}
+        enemies[#enemies+1]={x=x,y=y,hp=antHealth,face=-1}
     end
     if station then
         for _,spawn in ipairs(serviceAmbush) do
-            enemies[#enemies+1]={x=spawn.x,y=spawn.y,hp=3,face=-1,trigger=spawn}
+            enemies[#enemies+1]={x=spawn.x,y=spawn.y,hp=antHealth,face=-1,trigger=spawn}
         end
         for _,x in ipairs({1630,1810}) do
-            enemies[#enemies+1]={x=x,y=lower,hp=3,face=-1}
+            enemies[#enemies+1]={x=x,y=lower,hp=antHealth,face=-1}
         end
     end
     if sector==2 then
@@ -289,7 +292,19 @@ local function vertical(a)
     end
 end
 local function held(key) return pd.buttonIsPressed(key) and 1 or 0 end
-local function damage()
+-- Sweep each pixel so a hit cannot push the player through a thin node.
+local function recoil()
+    local push=p.push or 0
+    if push==0 then return end
+    local step=push<0 and -1 or 1
+    for i=1,math.abs(push) do
+        if blocked(p.x+step,p.y) then p.push=0 return end
+        p.x=p.x+step
+    end
+    p.push=push-step
+end
+
+local function damage(direction)
     if p.immune>0 or p.hp<=0 then return end
     p.hp=p.hp-1
     p.immune=32
@@ -297,8 +312,20 @@ local function damage()
     p.reaction=p.reaction==86 and 87 or 86
     p.hitTick=tick
     p.quiet=pd.getReduceFlashing()
-    cue(playerVoice,52,"plpain01")
-    if p.hp==0 then state="SIGNAL LOST" end
+    local deathSound=p.hp==0 and sample("pldeth02")
+    if deathSound then deathSound:play(1) else cue(playerVoice,52,"plpain01") end
+    if direction and not (station and station.dest) then
+        p.push=direction*4
+    end
+    if p.hp==0 then
+        state="SIGNAL LOST"
+        p.fallAge=0
+        p.parts={}
+        for i=1,5 do
+            p.parts[i]={x=p.x,y=p.y-5-i*3,dx=(direction or p.face)*(i-3),vy=-8+i,
+                first=math.min(i-1,2)*4+1,phase=math.max(0,i-3)}
+        end
+    end
 end
 
 local function attack()
@@ -318,7 +345,7 @@ local function attack()
         local b=boss.bolts[i]
         b.x=b.x-b.speed
         if math.abs(b.x-p.x)<12 and b.y>p.y-32 and b.y<p.y+4 then
-            damage()
+            damage(-1)
             table.remove(boss.bolts,i)
         elseif b.x<20 then table.remove(boss.bolts,i) end
     end
@@ -345,6 +372,35 @@ local function collectHeart(s)
     end
 end
 
+local function triggered(t)
+    return math.abs(p.x-t.sx)<t.rx and math.abs(p.y-t.sy)<t.ry
+end
+
+local function supplyDrop(s)
+    -- Sensor 153 stays active across this passage. Original weapon_icon_ai
+    -- descends 10 pixels per 15 Hz tick, then waits for contact on the floor.
+    if not s.released and not triggered(ammoTrigger) then return end
+    s.released=true
+    for i,pack in ipairs(serviceAmmo) do
+        if not s.packs[i] then
+            local y=s.packY[i] or pack.y
+            for step=1,5 do
+                if solid(pack.x,y+1) then break end
+                y=y+1
+            end
+            s.packY[i]=y
+            if math.abs(p.x-pack.x)<15 and p.y>=y-10 and p.y<=y+32 then
+                s.packs[i]=true
+                s.ammo=math.min(999,s.ammo+20)
+                s.message="AUTO +20"
+                s.notice=45
+                local sound=sample("ammo01")
+                if sound then sound:play(1) end
+            end
+        end
+    end
+end
+
 local function stationUpdate()
     local s=station
     s.notice=math.max(0,s.notice-1)
@@ -352,6 +408,7 @@ local function stationUpdate()
     if landing() then
         local down=p.y==upper
         if pd.buttonJustPressed(down and pd.kButtonDown or pd.kButtonUp) then
+            p.push=0
             s.dest=down and lower or upper
             p.x,p.ground,p.vy=shaft,false,0
             cue(worldVoice,220)
@@ -367,15 +424,8 @@ local function stationUpdate()
         return true
     end
     collectHeart(s)
-    for i,pack in ipairs(serviceAmmo) do
-        if not s.packs[i] and math.abs(p.x-pack.x)<15 and p.y>=pack.y-10 and p.y<=pack.y+40 then
-            s.packs[i]=true
-            s.ammo=s.ammo+20
-            s.message="AUTO +20"
-            s.notice=45
-        end
-    end
-    if p.y==lower then
+    supplyDrop(s)
+    if p.ground and p.y==lower then
         if math.abs(p.x-switch)<23 and not s.enabled and pd.buttonJustPressed(pd.kButtonDown) then
             s.enabled=true
             cue(worldVoice,940,"switch01")
@@ -490,7 +540,7 @@ local function stepAntShots()
                 hit=true
                 break
             elseif math.abs(p.x-b.x)<7 and b.y<p.y and b.y>p.y-28 then
-                damage()
+                damage(b.dx<0 and -1 or 1)
                 hit=true
                 break
             end
@@ -523,6 +573,13 @@ local function crawl(a,d,vx)
     end
 end
 
+local function leapLane(a)
+    for x=a.x,a.x+64*a.face,4*a.face do
+        if not solid(x,a.y) or blocked(x,a.y-28) or blocked(x,a.y) then return false end
+    end
+    return true
+end
+
 local function dodge(a,d)
     if a.flash~=2 or a.dodged or not a.ground or a.crouch or math.abs(d)<110 then return false end
     if roofAt(a.x) then
@@ -531,16 +588,33 @@ local function dodge(a,d)
         a.ready=tick+18
         return true
     end
-    for x=a.x,a.x+64*a.face,4*a.face do
-        if not solid(x,a.y) or blocked(x,a.y-28) or blocked(x,a.y) then return false end
-    end
+    if not leapLane(a) then return false end
     a.dodged,a.dodging,a.aim=true,true,nil
     a.vy=-8
     a.ready=tick+45
     return true
 end
 
+-- ant.cpp ANT_RUNNING closes long gaps by jumping when the lane is free.
+-- Keep the same trajectory as an evasive jump but leave dodge available.
+local function approachLeap(a,d)
+    if a.flash==2 or a.dodging or not a.ground or a.crouch or a.aim or a.pouncing or a.jumping
+        or math.abs(d)<180 or math.abs(p.y-a.y)>=10 or tick<(a.ready or 0) then return false end
+    for _,other in ipairs(enemies) do
+        if other~=a and math.abs(other.x-a.x)<30 and math.abs(other.y-a.y)<20 then return false end
+    end
+    if not leapLane(a) then return false end
+    a.leaping,a.vy=true,-8
+    return true
+end
+
 local function pursueAnt(a,d,vx)
+    if a.leaping or approachLeap(a,d) then
+        move(a,a.face*4)
+        vertical(a)
+        if a.ground then a.leaping=nil end
+        return
+    end
     a.vy=a.vy or 0
     if a.dodging or dodge(a,d) then
         if a.rising then return end
@@ -601,7 +675,7 @@ end
 local function dropAnt(a)
     if a.trigger then
         local t=a.trigger
-        if math.abs(p.x-t.sx)<t.rx and math.abs(p.y-t.sy)<t.ry then
+        if triggered(t) then
             a.trigger=nil
             a.release=tick
             a.vy=0
@@ -631,7 +705,7 @@ local function antFrame(a)
     if a.release then return tick-a.release<2 and 66 or 67 end
     if a.landedAt then return 68+math.floor((tick-a.landedAt)/2) end
     if a.aim then return 58+math.min(6,math.floor((tick-a.aim)/2)) end
-    if a.dodging then return 56 end
+    if a.dodging or a.leaping then return 56 end
     if a.crouch then return 57 end
     if a.jumping or a.pouncing then return 56 end
     return a.walkSince and 37+stride(a) or 37
@@ -682,6 +756,7 @@ local function update()
     local riding=station and stationUpdate()
     local dx=held(pd.kButtonRight)-held(pd.kButtonLeft)
     if not riding then
+        recoil()
         if dx~=0 then p.face=dx end
         move(p,dx*4)
         if boss then p.x=math.min(p.x,215) end
@@ -697,7 +772,10 @@ local function update()
     end
     if room then
         for _,x in ipairs(room.strips) do
-            if math.abs(p.x-x)<17 and p.y>171 then damage() end
+            if math.abs(p.x-x)<17 and p.y>171 then
+                damage(p.x<x and -1 or 1)
+                if p.hp==0 then return end
+            end
         end
     end
     if not riding and not landing() and not pd.isCrankDocked() and pd.buttonJustPressed(pd.kButtonUp) then swap() end
@@ -716,7 +794,7 @@ local function update()
         for _,offset in ipairs(gun.angles) do
             local theta=math.rad(angle+offset)
             shots[#shots+1]={x=p.x,y=p.y-19,
-                muzzleX=gun.automatic and mx,muzzleY=gun.automatic and my,
+                muzzleX=mx,muzzleY=my,
                 age=gun.automatic and 0 or nil,dx=4*math.cos(theta),dy=-4*math.sin(theta),
                 rail=gun.pierces,remaining=gun.range}
         end
@@ -736,14 +814,12 @@ local function update()
         local b=shots[i]
         local travel=b.rail and 32 or 16
         local lead=0
+        if b.muzzleX then
+            -- Sweep all three barrels before the first flight step.
+            lead=math.ceil(math.max(math.abs(b.muzzleX-b.x),math.abs(b.muzzleY-b.y))/3)
+        end
         if b.age then
-            if b.age==0 then
-                -- Sweep to the barrel first so walls and nearby targets block the shot.
-                lead=math.ceil(math.max(math.abs(b.muzzleX-b.x),math.abs(b.muzzleY-b.y))/3)
-                b.lastX,b.lastY=b.muzzleX,b.muzzleY
-            else
-                b.lastX,b.lastY=b.x,b.y
-            end
+            b.lastX,b.lastY=b.muzzleX or b.x,b.muzzleY or b.y
             travel=autoTravel[1+math.floor(b.age/2)] or 0
             b.age=b.age+1
             if travel==0 then b.hit=true end
@@ -760,12 +836,12 @@ local function update()
                 local scale=math.min(1,travel/4-step+1)
                 b.x,b.y=b.x+b.dx*scale,b.y+b.dy*scale
             end
-            if nodes and hitNode(b) then b.hit=true break end
             if solid(b.x,b.y) then
                 Effects.impact(b.x,b.y)
                 b.hit=true
                 break
             end
+            if nodes and hitNode(b) then b.hit=true break end
             if math.abs(b.x-p.x)>360 then b.hit=true break end
             if boss and b.x>=263 and b.y>=101 then
                 b.hit=true
@@ -786,9 +862,9 @@ local function update()
             end
             for j=#enemies,1,-1 do
                 local a=enemies[j]
-                if not a.trigger and math.abs(b.x-a.x)<17 and b.y<a.y and b.y>a.y-26
+                if not a.trigger and math.abs(b.x-a.x)<17 and b.y<a.y and b.y>=a.y-28
                     and clearRay(b.x,b.y,a.x,b.y) then
-                    a.hp=a.hp-(b.rail and 3 or 1)
+                    a.hp=a.hp-(b.rail and antHealth or 1)
                     a.flash=3
                     if a.hp<=0 then
                         Effects.defeat(a,b.dx)
@@ -800,18 +876,20 @@ local function update()
             end
             if b.hit then break end
         end
+        b.muzzleX,b.muzzleY=nil,nil
         if b.hit then table.remove(shots,i) end
     end
     stepAntShots()
+    if p.hp==0 then return end
     local vx=p.x-oldX
     for _,a in ipairs(enemies) do
         local d=p.x-a.x
-        if not a.aim and not a.dodging and not a.crouch and not a.pouncing then a.face=d>0 and 1 or -1 end
+        if not a.aim and not a.dodging and not a.leaping and not a.crouch and not a.pouncing then a.face=d>0 and 1 or -1 end
         a.flash=math.max(0,(a.flash or 0)-1)
         local oldX=a.x
         if a.rising or a.roof then crawl(a,d,vx)
         elseif a.trigger or a.release or a.landedAt then dropAnt(a)
-        elseif a.aim or a.dodging or a.crouch or a.pouncing or a.jumping or (math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70)) then
+        elseif a.aim or a.dodging or a.leaping or a.crouch or a.pouncing or a.jumping or (math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70)) then
             if a.flying then
                 -- Approach above the decks, then dive into the firing lane.
                 if a.y<=144 then a.climbing=false end
@@ -827,7 +905,8 @@ local function update()
                 pursueAnt(a,d,vx)
             end
             if contactHit(a) then
-                damage()
+                damage(p.x<a.x and -1 or 1)
+                if p.hp==0 then return end
             end
         end
         a.walkSince=not a.flying and not a.jumping and not a.pouncing and a.x~=oldX and (a.walkSince or tick) or nil
@@ -838,6 +917,29 @@ local function update()
         cue(worldVoice,880)
     end
 end
+local function drawDefeat()
+    -- The rest of the world pauses, but the pieces finish their arcs.
+    for _,piece in ipairs(p.parts) do
+        if not piece.rest then
+            if solid(piece.x+piece.dx,piece.y) then piece.dx=0 end
+            piece.x=piece.x+piece.dx
+            piece.vy=math.min(7,piece.vy+1)
+            local step=piece.vy<0 and -1 or 1
+            for i=1,math.abs(piece.vy) do
+                if solid(piece.x,piece.y+step) then
+                    piece.rest=step>0
+                    piece.vy=0
+                    break
+                end
+                piece.y=piece.y+step
+            end
+            piece.frame=(math.floor(p.fallAge/2)+piece.phase)%4
+        end
+        debris:getImage(piece.first+piece.frame):draw(piece.x-12,piece.y-22)
+    end
+    p.fallAge=p.fallAge+1
+end
+
 local function actor(id,a)
     frames:getImage(id):draw(a.x-32,a.y-46,a.face==-1 and g.kImageFlippedX or g.kImageUnflipped)
 end
@@ -879,7 +981,7 @@ local function drawStation()
     label("LIFT",shaft-18,upper-55)
     label("LIFT",shaft+20,lower-45)
     for i,pack in ipairs(serviceAmmo) do
-        if not s.packs[i] then ammoIcon:draw(pack.x-ammoAnchor.x,pack.y-ammoAnchor.y) end
+        if not s.packs[i] then ammoIcon:draw(pack.x-ammoAnchor.x,(s.packY[i] or pack.y)-ammoAnchor.y) end
     end
     g.drawRect(switch-10,lower-32,20,32)
     g.fillRect(switch-7,lower-(s.enabled and 13 or 28),14,9)
@@ -893,7 +995,7 @@ local function stationHint()
     if s.notice>0 then return s.message end
     if p.y>upper+80 then
         if s.enabled then return "<<  Return to the lift" end
-        if math.abs(p.x-switch)<23 then return "Down  /  Restore power" end
+        if p.ground and p.y==lower and math.abs(p.x-switch)<23 then return "Down  /  Restore power" end
         return "Find the power switch  >>"
     end
     if p.x>1070 and not s.enabled then return "Gate locked   /   Take the lift down" end
@@ -951,7 +1053,7 @@ function pd.gameWillPause()
             g.drawRect(X(shaft)-2,Y(upper),5,Y(lower)-Y(upper))
             if not station.enabled then g.drawRect(X(switch)-3,Y(lower)-9,7,7) end
             for i,pack in ipairs(serviceAmmo) do
-                if not station.packs[i] then g.drawRect(X(pack.x)-2,Y(pack.y)-2,5,5) end
+                if not station.packs[i] then g.drawRect(X(pack.x)-2,Y(station.packY[i] or pack.y)-2,5,5) end
             end
         end
         if health then
@@ -1138,7 +1240,9 @@ function pd.update()
         g.drawLine(b.lastX,b.lastY,b.x,b.y)
         g.drawRect(b.x-2,b.y-2,5,5)
     end
-    if p.hitTick and tick-p.hitTick<8 then
+    if p.parts then
+        drawDefeat()
+    elseif p.hitTick and tick-p.hitTick<8 then
         actor(p.reaction,p)
     elseif p.quiet or p.immune%4<2 then
         actor(bodyFrame(),p)
@@ -1158,7 +1262,7 @@ function pd.update()
             for t=1,5 do g.fillRect(b.x-t*b.dx,b.y-t*b.dy,3,2) end
         end
     end
-    g.drawRect(p.x+p.ax*40-3,p.y-22+p.ay*40,6,6)
+    if not p.parts then g.drawRect(p.x+p.ax*40-3,p.y-22+p.ay*40,6,6) end
     if station then drawStation() end
     if room then
         for _,x in ipairs(room.strips) do

@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.29
+# Abuse for Playdate · v0.30
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -59,6 +59,11 @@ pellets fan out over 32 degrees and travel up to 160 pixels. Each stops
 at its first hit. Switching weapons preserves the cooldown shown under
 the weapon name and leaves shots already in flight unchanged.
 
+Hits can push you toward a ledge. Keep space behind you when trading shots.
+Watch for long jumps from ground ants in open lanes. A crouch still signals
+the short pounce. Jump over spike strips before your feet reach them.
+After a fatal hit, press B at any point to retry the sector.
+
 ## Pause map
 
 Press **Menu** during play. The left panel shows a schematic of the current
@@ -73,10 +78,10 @@ At the title screen the same panel shows sector selection help.
 
 1. **Service lift.** Four ants drop behind you near the start. Turn and fire
    RAIL as they land. At the locked gate, step left to **LIFT** and press Down.
-   Head right along the lower passage. Jump for four AUTO packs above the
-   walkway, each worth 20 rounds. Small squares on the map mark the packs.
+   Walk right along the lower passage to trigger four falling AUTO packs,
+   each worth 20 rounds. Small squares on the map follow the packs.
    Each of the six hearts restores one point
-   and remains available at full health. Press Down at **POWER**, return
+   and remains available at full health. Stand at **POWER** and press Down, return
    to the lift and press Up. Clear all eleven ants across both floors and reach
    the upper exit on the right.
 2. **Relay Hall.** You start with RAIL equipped. Jump onto the three raised
@@ -229,6 +234,7 @@ the corridor’s background density so the targets stay visible.
 | 0.27 | Service Lift ammo pickups and slower empty AUTO fire. |
 | 0.28 | Ten corridor hearts, map inventory and campaign estimate. |
 | 0.29 | Original player flinches and solid cover for contact and shots. |
+| 0.30 | Knockback, normal death, muzzle alignment, approach jumps and linked ammo drops. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

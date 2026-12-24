@@ -92,12 +92,9 @@ damage()
 damage()
 assert(p.hp==4)
 keys={l=true}
--- Jump for the suspended packs on the return trip.
-for i=1,160 do
- keys.b=i==20 or i==42 or i==64 or i==87
- advance()
-end
-assert(station.ammo>0)
+-- The lower sensor should drop all four packs into walking reach.
+for i=1,160 do advance() end
+assert(station.released and station.ammo==80)
 assert(station.collected[1] and not station.collected[2] and p.hp==5 and station.door==105 and not solid(gate,160))
 keys={u=true}
 advance()
@@ -111,6 +108,11 @@ keys={a=true}
 for i=1,42 do advance() end
 keys={r=true,a=true}
 for i=1,200 do
+ -- Turn back if the last ant dives past the player on the exit ledge.
+ if p.x>=exitX-6 and #enemies==1 and enemies[1].x<p.x then
+  keys.l=p.face>0
+  keys.r=false
+ else keys={r=true,a=true} end
  keys.b=p.ground and p.x>1574 and p.x<1620
  advance()
  if state=='SECTOR CLEAR' then break end

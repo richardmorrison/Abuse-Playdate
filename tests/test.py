@@ -26,7 +26,7 @@ local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
  table.insert(fades,alpha)
 end,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={smoke=5,guns=48,actors=87,flies=10,warden=5,effects=23,lights=4}
+local sizes={smoke=5,guns=48,actors=87,debris=12,flies=10,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -231,6 +231,7 @@ for _,case in ipairs({{1,716,765,165},{2,450,550,150},{2,690,600,150}}) do
     sector=case[1]
     reset()
     p.x,p.y=case[3],case[4]
+    p.immune=60 -- Keep the target still for the ledge traversal measurement.
     local a={x=case[2],y=180,face=1,hp=3}
     enemies={a}
     local leapt=false
@@ -423,16 +424,24 @@ assert(#serviceAmmo==4)
 weapon=1
 reset()
 enemies={}
+keys={}
+p.x,p.y=ammoTrigger.sx,upper
+stationUpdate()
+assert(not station.released)
+p.x,p.y=ammoTrigger.sx-ammoTrigger.rx,lower
+stationUpdate()
+assert(not station.released)
+p.x=p.x+1
+stationUpdate()
+assert(station.released and station.packY[1]==serviceAmmo[1].y+5)
+p.x=shaft+40
+for frame=1,20 do stationUpdate() end
 for i,pack in ipairs(serviceAmmo) do
-    p.x,p.y,p.ground,p.vy=pack.x,lower,true,0
-    keys={}
-    update()
-    assert(not station.packs[i])
-    keys={b=true}
-    update()
-    keys={}
-    for frame=1,22 do update() end
-    assert(station.packs[i] and station.ammo==i*20, "pack "..i.." y "..p.y)
+    assert(station.packY[i]==lower-1 and not station.packs[i])
+    p.x=pack.x
+    stationUpdate()
+    stationUpdate()
+    assert(station.packs[i] and station.ammo==i*20)
 end
 station.ammo=1
 keys={a=true}
@@ -447,7 +456,7 @@ update()
 assert(station.ammo==20 and p.cool==15)
 reset()
 assert(station.ammo==0 and not next(station.packs))
-print("Four ammo jumps, AUTO cadence, RAIL and reset passed")
+print("Linked sensor, four ammo drops, AUTO cadence, RAIL and reset passed")
 local expected={room06=2,room10=6,room13=2}
 local total=0
 for index,r in ipairs(rooms) do
@@ -536,6 +545,132 @@ assert(p.hp==3 and seen.actors[87] and not p.quiet and p.x>before and #shots>0)
 reset()
 assert(not p.hitTick and not p.reaction)
 print("Both hit reactions, immunity, reduced flashing, controls and contact barriers passed")
+
+-- Directional push decays and each pixel is tested against the closed gate.
+sector=1
+reset()
+keys={}
+enemies={}
+local startX=p.x
+damage(1)
+damage(-1)
+for frame=1,4 do update() end
+assert(p.x==startX+10 and p.hp==4 and p.push==0)
+reset()
+enemies={}
+p.x=gate-8
+damage(1)
+for frame=1,4 do update() end
+assert(p.x==gate-7 and not blocked(p.x,p.y))
+p.immune,p.hp=0,1
+damage(-1)
+assert(state=="SIGNAL LOST" and #p.parts==5)
+for frame=1,45 do pd.update() end
+for _,part in ipairs(p.parts) do assert(part.rest and not solid(part.x,part.y)) end
+for i=1,12 do assert(seen.debris[i]) end
+keys={b=true}
+pd.update()
+assert(state=="play" and not p.parts and not p.push and p.hp==5)
+print("Knockback, collision, death frames, landing and retry passed")
+
+-- Fire RAIL and SCATTER from both sides of a gate and across open floor.
+sector=2
+for _,gun in ipairs({2,3}) do
+    for _,face in ipairs({-1,1}) do
+        reset()
+        enemies={}
+        weapon=gun
+        p.x,p.face=240,face
+        crank=nil
+        keys={a=true}
+        update()
+        local mx,my=muzzlePosition(weapons[gun])
+        local centre=shots[gun==2 and 1 or 3]
+        assert(centre.x==mx+face*(gun==2 and 32 or 16) and math.abs(centre.y-my)<0.01)
+        reset()
+        weapon=gun
+        p.x,p.face=240,face
+        enemies={{x=p.x+face*48,y=180,face=-face,hp=1}}
+        for frame=1,4 do update() end
+        assert(#enemies==0)
+    end
+end
+sector=3
+for gun=1,3 do
+    reset()
+    weapon=gun
+    p.x=nodes[1]-8
+    enemies={{x=nodes[1]+13,y=180,hp=3,face=-1}}
+    keys={a=true}
+    update()
+    assert(#shots==0 and enemies[1].hp==3 and #nodes==3)
+end
+print("RAIL and SCATTER muzzle alignment, standing hits and three weapon barriers passed")
+sector=2
+reset()
+local target=enemies[1]
+assert(target.hp==4)
+target.x,target.y=190,180
+enemies={target}
+keys={}
+for hit=1,4 do
+    shots={{x=target.x-5,y=target.y-12,dx=4,dy=0,age=1}}
+    update()
+    assert(target.hp==4-hit)
+    assert(#enemies==(hit==4 and 0 or 1))
+end
+print("Original ground ant to AUTO damage ratio passed")
+
+sector=2
+reset()
+keys={}
+p.x=110
+local jumper={x=310,y=180,hp=3,face=-1,ground=true}
+enemies={jumper,{x=325,y=180,face=-1,hp=3}}
+assert(not approachLeap(jumper,-200))
+enemies={jumper}
+update()
+assert(jumper.leaping and jumper.y<180 and not jumper.dodged)
+p.x=620
+for frame=1,18 do update() end
+assert(jumper.ground and not jumper.leaping and jumper.x<310)
+sector=3
+reset()
+local sentry={x=nodes[1]+25,y=180,face=-1,hp=3,ground=true}
+enemies={sentry}
+assert(not approachLeap(sentry,-192))
+print("Ant approach direction, congestion, landing and gate checks passed")
+
+sector=1
+reset()
+enemies={}
+p.x,p.y,p.ground=switch,lower,false
+keys={d=true}
+stationUpdate()
+assert(not station.enabled)
+p.ground=true
+stationUpdate()
+assert(station.enabled and station.door==0)
+keys={}
+for frame=1,21 do stationUpdate() end
+assert(station.door==105 and not gateBlocks(160))
+sector=4
+reset()
+enemies={}
+p.x=room.strips[1]-5
+keys={b=true}
+update()
+assert(p.hp==5)
+keys={}
+for frame=1,24 do update() end
+assert(p.hp==4 and p.x<room.strips[1]-5)
+reset()
+enemies={}
+p.x,p.hp=room.strips[1],1
+keys={a=true}
+pd.update()
+assert(state=="SIGNAL LOST" and #shots==0 and p.parts)
+print("Grounded power switch, opening gate, spike jump, recoil and fatal hit passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.
@@ -601,7 +736,7 @@ with Image.open(source/'smoke-table-24-126.png') as smoke:
 # Only simulated files are used here. Real WAVs remain optional and untracked.
 lua.execute("""
 audioAssets={["music/intro.pda"]=true,["music/abuse01.pda"]=true,
-    ["music/abuse04.pda"]=true,["music/victory.pda"]=true,["sfx/ambcave1.pda"]=true,["sfx/logo09.pda"]=true,["sfx/zap2.pda"]=true}
+    ["music/abuse04.pda"]=true,["music/victory.pda"]=true,["sfx/ambcave1.pda"]=true,["sfx/logo09.pda"]=true,["sfx/zap2.pda"]=true,["sfx/pldeth02.pda"]=true,["sfx/ammo01.pda"]=true}
 audioLog={}
 keys={}
 """)
@@ -638,6 +773,12 @@ assert(audioLog["weapons/hostile"])
 print("Weapon defaults, original preview, grip persistence and fallback passed")
 damage()
 assert(audioLog[52]==playerVoice)
+p.x,p.y=ammoTrigger.sx,lower
+for i=1,18 do stationUpdate() end
+assert(audioLog["sfx/ammo01"]==1)
+p.hp,p.immune=1,0
+damage(-1)
+assert(audioLog["sfx/pldeth02"]==1)
 print("Optional sample playback, intro stop and missing-file fallback passed")
 assert(currentTrack=="abuse01" and audioLog["music/abuse01"]==0 and not audioLog["music/intro"])
 sector=2 reset()

@@ -124,3 +124,4 @@ serviceAmmo = {
   {x=1802,y=297},
   {x=1531,y=296},
 }
+ammoTrigger = {sx=1518,sy=341,rx=50,ry=50}
