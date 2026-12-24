@@ -53,7 +53,7 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Level 01 Lab v0.52
+### Level 01 Lab v0.53
 
 The [route test](../tests/hazards.py) moves from the original start through
 all three save stations to the original exit, both continuously and with
@@ -85,6 +85,9 @@ The console animation continues after the write.
 Climbing and dive contact now have independent damage checks. Boulder and
 fragment hits apply horizontal knockback with a six-pixel cap. Splash cover
 is checked at pixel intervals. Boulder contact uses the same cover check. Hardware tuning remains open.
+
+Hardware feedback confirms playable controls and readable door animation.
+The pause map now uses a larger outlined player marker.
 
 The following checks remain before campaign integration.
 

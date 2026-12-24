@@ -80,6 +80,20 @@ local function mapPoint(px,py)
     return 9+math.floor(px*180/3000),37+math.floor(py/15)
 end
 
+-- An outlined crosshair stays readable on both light and dark map tiles.
+local function drawLocator(px,py)
+    for width=5,3,-2 do
+        g.setColor(width==5 and g.kColorBlack or g.kColorWhite)
+        g.setLineWidth(width)
+        g.drawLine(px-7,py,px+7,py)
+        g.drawLine(px,py-7,px,py+7)
+    end
+    g.setLineWidth(1)
+    g.setColor(g.kColorBlack)
+    g.fillRect(px-1,py-1,3,3)
+    g.setColor(g.kColorWhite)
+end
+
 function pd.gameWillPause()
     g.pushContext(pauseImage)
     g.setDrawOffset(0,0)
@@ -103,12 +117,9 @@ function pd.gameWillPause()
     g.drawLine(ex-3,ey-3,ex+3,ey+3)
     g.drawLine(ex-3,ey+3,ex+3,ey-3)
     local px,py=mapPoint(x,y)
-    g.setColor(g.kColorBlack)
-    g.fillRect(px-4,py-4,9,9)
-    g.setColor(g.kColorWhite)
-    g.fillRect(px-2,py-2,5,5)
+    drawLocator(px,py)
     g.drawRect(9,169,7,7)
-    g.fillRect(9,192,6,6)
+    drawLocator(13,194)
     g.setImageDrawMode(g.kDrawModeFillWhite)
     g.drawText("LEVEL 01",9,8)
     g.drawText("Save station",23,163)
