@@ -174,6 +174,29 @@ bayFrames(14,{r=true})
 assert(runner.x>=765)
 bayFrames(62,{})
 assert(pd.update==titleUpdate and atTitle and selectedMusic=="intro")
+-- Repeat via the lower passage. Walk off the first deck, release Right
+-- over the gap, then walk under the second deck to the shared exit.
+bayFrames(1,{d=true})
+runner=upvalue(pd.update,"p")
+local reachedDeck=false
+for frame=1,220 do
+    bayFrames(1,{r=true})
+    if runner.x>=534 and runner.ground and runner.y==148 then reachedDeck=true end
+    if runner.x>=616 then break end
+end
+assert(reachedDeck and runner.x<627)
+bayFrames(18,{})
+assert(runner.ground and runner.y==180)
+local underDeck=false
+for frame=1,60 do
+    bayFrames(1,{r=true})
+    if runner.x>=650 and runner.x<=690 and runner.y==180 then underDeck=true end
+    if runner.x>=765 then break end
+end
+assert(underDeck and runner.x>=765)
+bayFrames(62,{})
+assert(pd.update==titleUpdate and atTitle)
+print("Missed walkway jump, lower passage and shared exit passed")
 print("Shipped test bay: title entry, ladder landing, spring, pusher, hazard and exit passed")
 keys={a=true} pd.update() keys={}
 assert(player.x==167 and player.y==43 and selectedMusic==1)

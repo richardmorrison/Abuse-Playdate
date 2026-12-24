@@ -393,7 +393,7 @@ local function solid(x,y)
     end
     if room and room.platforms then
         for _,platform in ipairs(room.platforms) do
-            if x>=platform.left and x<=platform.right and y>=platform.y and y<=platform.y+4 then return true end
+            if x>=platform.left and x<=platform.right and y>=platform.y and y<platform.y+4 then return true end
         end
     end
     if room then return x<0 or x>=room.width or y<90 or y>=180 end
@@ -1906,7 +1906,7 @@ function pd.update()
         g.setColor(g.kColorWhite)
         g.drawLine(0,180,room.width,180)
         for _,platform in ipairs(room.platforms) do
-            g.drawRect(platform.left,platform.y,platform.right-platform.left+1,5)
+            g.drawRect(platform.left,platform.y,platform.right-platform.left+1,4)
         end
         for _,ladder in ipairs(room.ladders) do
             for _,side in ipairs({-5,5}) do
