@@ -124,6 +124,39 @@ checkpoints={}
 lua.globals().record_checkpoint=lambda data: checkpoints.update({data.id:json.dumps(dict(data.items()))})
 lua.execute(runtime_source+"""
 assert(atTitle and selectedMusic=="intro")
+local titleUpdate=pd.update
+keys={d=true} pd.update()
+assert(pd.update~=titleUpdate)
+local function bayFrames(n,k)
+    keys=k
+    for i=1,n do pd.update() end
+end
+local function upvalue(fn,key)
+    for i=1,250 do
+        local name,value=debug.getupvalue(fn,i)
+        if not name then break end
+        if name==key then return value end
+    end
+    error(key)
+end
+local runner=upvalue(pd.update,"p")
+bayFrames(7,{r=true})
+bayFrames(23,{u=true})
+assert(runner.ladder and runner.y==134)
+bayFrames(5,{r=true})
+assert(not runner.ladder and runner.y==134 and runner.ground)
+local bounced,pushed=false,false
+for i=1,150 do
+    local x=runner.x
+    bayFrames(1,{r=true})
+    bounced=bounced or runner.vy==-12
+    pushed=pushed or runner.x-x==6
+    if runner.x>=465 then break end
+end
+assert(bounced and pushed and runner.hp==91 and runner.x>=465)
+bayFrames(62,{})
+assert(pd.update==titleUpdate and atTitle and selectedMusic=="intro")
+print("Shipped test bay: title entry, ladder landing, spring, pusher, hazard and exit passed")
 keys={a=true} pd.update() keys={}
 assert(player.x==167 and player.y==43 and selectedMusic==1)
 for _,dir in ipairs({-1,1}) do

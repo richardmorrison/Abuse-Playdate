@@ -331,6 +331,16 @@ local function restartPreview()
     levelPreview.endFrames=0
     weapon=levelPreview.gear.weapon
     reset(levelPreview.gear)
+    if levelPreview.testBay then
+        room={name="Movement test",width=500,roof="",strips={},
+            ladders={{x=64,radius=7,top=134,bottom=180}},
+            springs={{left=160,right=184,y=180,speed=12}},
+            pushers={{left=244,right=296,top=170,bottom=180,speed=2}},
+            hazards={{left=362,right=389,top=174,bottom=182,damage=12}}}
+        enemies,nodes,health,ambushX,backdrop={},nil,nil,nil,nil
+        p.x,p.y=36,180
+        exitX=465
+    end
 end
 if levelPreview then
     sector=5
@@ -380,6 +390,7 @@ local function solid(x,y)
         if x>=1260 and x<1290 and y>=upper and y<upper+6 then return true end
         if x>=gate and x<gate+12 and gateBlocks(y) then return true end
     end
+    if levelPreview and levelPreview.testBay and x>=73 and x<=120 and y>=134 and y<=138 then return true end
     if room then return x<0 or x>=room.width or y<90 or y>=180 end
     local row=maps[sector][1+math.floor(y/15)]
     local i=1+math.floor(x/30)
@@ -1834,6 +1845,12 @@ function pd.update()
     if state=="intro" then introFrame() return end
     if state=="title" then titleFrame() return end
     Effects.step(solid)
+    if state=="play" and levelPreview and not levelPreview.testBay and p.ground and not p.ladder and p.x<28
+        and pd.buttonJustPressed(pd.kButtonDown) then
+        levelPreview.testBay=true
+        restartPreview()
+        return
+    end
     if state=="play" then update()
     elseif levelPreview and state=="SECTOR CLEAR" then
         levelPreview.endFrames=(levelPreview.endFrames or 0)+1
@@ -1865,7 +1882,27 @@ function pd.update()
         backdrop:draw(x-math.floor((x*layer.xm+layer.xp)/layer.xd),
                       y-math.floor((y*layer.ym+layer.yp)/layer.yd))
     end
-    foreground:draw(0,0)
+    if levelPreview and levelPreview.testBay then
+        g.clear(g.kColorBlack)
+        g.setColor(g.kColorWhite)
+        g.drawLine(0,180,room.width,180)
+        g.drawRect(73,134,48,5)
+        local ladder=room.ladders[1]
+        for _,side in ipairs({-5,5}) do
+            g.drawLine(ladder.x+side,ladder.top,ladder.x+side,ladder.bottom)
+        end
+        for y=ladder.top,ladder.bottom,6 do g.drawLine(ladder.x-5,y,ladder.x+5,y) end
+        local spring=room.springs[1]
+        for x=spring.left,spring.right-6,6 do
+            g.drawLine(x,180,x+3,175)
+            g.drawLine(x+3,175,x+6,180)
+        end
+        local belt=room.pushers[1]
+        for x=belt.left,belt.right-4,8 do
+            g.drawLine(x,174,x+4,177)
+            g.drawLine(x+4,177,x,180)
+        end
+    else foreground:draw(0,0) end
     Effects.light(p,shots,boss,station)
     if health then
         for i,h in ipairs(health.items) do
@@ -1999,6 +2036,13 @@ function pd.update()
         elseif #enemies==0 then hint="Sector secure. Reach the exit  >>"
         elseif tick<100 and sector==1 then hint="A  Fire      B  Jump      Crank  Aim"
         elseif p.x>=exitX then hint="Clear remaining hostiles  <<" end
+        if levelPreview and levelPreview.testBay then
+            if p.x<130 then hint="Up / Down  Climb     B  Jump off"
+            elseif p.x<220 then hint="Spring pad    Move sideways in the air"
+            elseif p.x<325 then hint="Arrows push right    Walk left to resist"
+            elseif p.x<411 then hint="Striped floor hurts    B  Jump across"
+            else hint="Exit ahead    Return to start" end
+        elseif levelPreview and p.x<28 then hint="Down  Enter movement test" end
         if p.packNotice and tick<p.packNotice then hint=p.message end
         label(station and stationHint() or hint,12,215)
     else
@@ -2009,7 +2053,7 @@ function pd.update()
             g.fillRect(45,76,310,94)
             g.setColor(g.kColorWhite)
             g.drawRect(45,76,310,94)
-            label("Demo complete",140,91)
+            label(levelPreview.testBay and "Movement test complete" or "Demo complete",100,91)
             label("Returning to start screen",97,131)
         else label(state.."    B  "..action,12,215) end
         if saveFailed then label("Save failed",12,32) end

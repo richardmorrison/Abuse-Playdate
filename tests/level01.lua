@@ -173,7 +173,7 @@ local function drawNodes(nodes,states)
     end
 end
 -- Register a destination here when its playable entry point ships.
-local function enterLockdown()
+local function enterLockdown(testBay)
     local update,pause=pd.update,pd.gameWillPause
     menu:removeAllMenuItems()
     local function leave(completed)
@@ -187,7 +187,7 @@ local function enterLockdown()
         gear[key]=player.owned[key] and player[key] or -1
         if player.equipped==key then gear.weapon=index+3 end
     end
-    pd.update,pd.gameWillPause=startLockdown(frontRight,gear,leave,drawLocator)
+    pd.update,pd.gameWillPause=startLockdown(frontRight,gear,leave,drawLocator,testBay)
 end
 local playableDestinations={[2]=enterLockdown}
 local function completion()
@@ -214,11 +214,13 @@ function pd.update()
         g.clear(g.kColorBlack)
         titleImage:draw(0,0)
         g.setColor(g.kColorBlack)
-        g.fillRect(0,202,400,38)
+        g.fillRect(0,182,400,58)
         g.setImageDrawMode(g.kDrawModeFillWhite)
+        g.drawText("Down  Level 02 movement test",15,185)
         g.drawText(player.notice and "A  Resume checkpoint     B  New run" or "A  Start demo",15,211)
         g.setImageDrawMode(g.kDrawModeCopy)
         if pd.buttonJustPressed(pd.kButtonA) then play(true)
+        elseif pd.buttonJustPressed(pd.kButtonDown) then enterLockdown(true)
         elseif player.notice and pd.buttonJustPressed(pd.kButtonB) then play(false) end
         return
     end

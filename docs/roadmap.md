@@ -53,7 +53,7 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Level 01 Lab v0.61
+### Level 01 Lab v0.62
 
 The [route test](../tests/hazards.py) moves from the original start through
 all three save stations to the original exit, both continuously and with
@@ -113,7 +113,7 @@ runtime review with traversal (21 ladders, six springs and two pushers).
 The runtime accepts ladder bounds and the preview test exercises climbing,
 holding, descending and jumping with a synthetic ladder. Player movement also accepts spring surfaces with a per-surface launch speed.
 An isolated input test covers launch, ceiling clearance, repeat landings and stepping off.
-Horizontal pusher zones now move the player in either direction and stop against solid geometry. A synthetic room test checks release at the zone edge and collision against a closed gate. The shipped excerpt has no added ladder, spring or pusher placements. Check entry, release and collision at the end of movement in isolated
+Horizontal pusher zones now move the player in either direction and stop against solid geometry. A synthetic room test checks release at the zone edge and collision against a closed gate. A playable movement test bay contains all four mechanics. Down on the title screen opens it directly. Check entry, release and collision at the end of movement in isolated
 test rooms. Rectangular contact hazards now have a visible surface and use the player damage cooldown. A test room covers entry, sustained contact and escape. Level 02 placements remain pending. Then review hazards and actors (lava, tracking guns, ROB1
 and JUGGER). The remaining types to assess are BLOCK, GATE_OR, INDICATOR,
 MARKER, POWER_FAST and STEP.
