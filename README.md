@@ -53,7 +53,7 @@ Press B after reaching the exit to revisit your latest checkpoint.
 
 This is a traversal build. Enemy movement, collision and checkpoint state
 are approximations. The full soundscape and transition
-to Level 02 are pending. Station checkpoints have been tested on Playdate. End-to-end hardware route verification is still open.
+to Level 02 are pending. A hardware playthrough reached the exit and confirmed that B returns to the last checkpoint.
 
 ## Level 01 switch doors in v0.43
 

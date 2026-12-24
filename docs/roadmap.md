@@ -89,10 +89,11 @@ is checked at pixel intervals. Boulder contact uses the same cover check. Hardwa
 Hardware testing confirms station checkpoints work on Playdate, alongside playable controls and readable door animation.
 The pause map now uses a larger outlined player marker.
 
-The following checks remain before campaign integration.
+The spawn-to-exit playable milestone passed on Playdate. The player reached the exit and could revisit the last checkpoint. The current completion state holds the final scene.
 
-1. Test the complete route on hardware, especially the lift edges, dense
-   ambushes, frame rate and save recovery after a power cycle.
+The next integration milestone is an explicit completion screen and a return to the campaign menu.
+
+1. Check lift edges and frame pacing in dense ambushes during integration testing.
 2. Compare ant pathfinding, trigger timing, splash damage, player knockback,
    moving platform edges and boulder push and fragmentation with the source.
 3. Check pad timing on hardware and finish transient object recovery and remaining
