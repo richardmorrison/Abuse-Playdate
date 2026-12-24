@@ -1674,7 +1674,7 @@ function pd.gameWillPause()
     end
     local index=state=="title" and selection or sector
     label(levelPreview and "LEVEL 02 PREVIEW" or string.format("SECTOR  %02d / %02d",index,last),10,6)
-    label(names[index],10,28)
+    label(room and state~="title" and room.name or names[index],10,28)
     g.fillRect(10,52,178,1)
     if state=="title" then
         label("Sector select",10,76)
@@ -1695,6 +1695,28 @@ function pd.gameWillPause()
             line(0,boss and 165 or 180,width)
             if room and room.ladders then
                 for _,ladder in ipairs(room.ladders) do g.drawRect(X(ladder.x)-1,Y(ladder.top),3,Y(ladder.bottom)-Y(ladder.top)+1) end
+            end
+            if room and room.springs then
+                for _,pad in ipairs(room.springs) do
+                    local x,y=X((pad.left+pad.right)//2),Y(pad.y)-2
+                    g.drawLine(x-3,y,x,y-4)
+                    g.drawLine(x,y-4,x+3,y)
+                end
+            end
+            if room and room.pushers then
+                for _,zone in ipairs(room.pushers) do
+                    local x,y=X((zone.left+zone.right)//2),Y(zone.bottom)-4
+                    local tip=x+(zone.speed>0 and 3 or -3)
+                    g.drawLine(x,y-3,tip,y)
+                    g.drawLine(tip,y,x,y+3)
+                end
+            end
+            if room and room.hazards then
+                for _,area in ipairs(room.hazards) do
+                    for x=X(area.left),X(area.right),2 do
+                        g.drawLine(x,Y(area.top)-3,x,Y(area.bottom))
+                    end
+                end
             end
             if room and room.platforms then
                 for _,platform in ipairs(room.platforms) do line(platform.left,platform.y,platform.right) end
@@ -1768,7 +1790,10 @@ function pd.gameWillPause()
         elseif nodes and #nodes>0 then goal="Gates left  "..#nodes
         elseif #enemies>0 then goal="Hostiles  "..#enemies
         else goal="Reach the exit" end
-        label(goal,10,203)
+        if levelPreview and levelPreview.testBay then
+            label("^ Spring    > Belt",10,190)
+            label("Stripes   Damage",10,212)
+        else label(goal,10,203) end
     end
     g.popContext()
     pd.setMenuImage(pauseImage)

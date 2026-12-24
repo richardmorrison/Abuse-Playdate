@@ -140,6 +140,11 @@ local function upvalue(fn,key)
     error(key)
 end
 local runner=upvalue(pd.update,"p")
+local bayLabels={}
+g.drawText=function(text) bayLabels[text]=true end
+pd.gameWillPause()
+assert(bayLabels["Movement test"] and bayLabels["^ Spring    > Belt"] and bayLabels["Stripes   Damage"])
+g.drawText=nil
 bayFrames(7,{r=true})
 bayFrames(23,{u=true})
 assert(runner.ladder and runner.y==134)

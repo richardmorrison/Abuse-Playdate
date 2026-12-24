@@ -24,10 +24,10 @@ You can also walk left from the Lockdown entrance and press **Down** at the prom
 Moving right takes you past a ladder and landing, a spring pad, a belt that pushes
 right, and a striped damage zone. Use Up to grab the ladder, B to jump off, and
 Left to walk against the belt. Walk into the stripe to test damage or jump across.
-Beyond the stripe, run right across the second spring to reach the upper walkway. Jump between its two platforms or drop to the lower passage. A ladder at the far edge of the second platform leads back down. Stop at the rails and press Down. Both paths meet at the exit. The route test also walks off the first platform and reaches the exit underneath the second platform. The pause map shows the platforms.
+Beyond the stripe, run right across the second spring to reach the upper walkway. Jump between its two platforms or drop to the lower passage. A ladder at the far edge of the second platform leads back down. Stop at the rails and press Down. Both paths meet at the exit. The route test also walks off the first platform and reaches the exit underneath the second platform. The pause map shows the platforms, ladders, springs, belt direction and striped damage zone.
 The exit returns to the title. **Restart sector** resets the test room.
 
-## Level 01 Lab v0.65 · playable from spawn to exit
+## Level 01 Lab v0.66 · playable from spawn to exit
 
 The [Level 01 build](docs/guide.md#level-01-lab) starts at the original
 spawn on the complete 3,000 × 1,800 foreground. Shoot through the right
@@ -53,7 +53,7 @@ Level 01 inherits the campaign crank grip until you choose a Level 01 grip.
 The Lab now scrolls the original background at one eighth of the camera
 speed and plays the campaign synth score. Open the system menu for the map
 and **Aim right** grip setting. The [build guide](docs/guide.md#level-01-lab)
-explains how to install `Abuse-v0.65-Synth.pdx.zip`.
+explains how to install `Abuse-v0.66-Synth.pdx.zip`.
 
 Ants deal melee damage during dives. Solid cover blocks boulder contact damage. Boulder and fragment hits can push the player sideways until blocked.
 
