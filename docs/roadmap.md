@@ -53,7 +53,7 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Level 01 Lab v0.48
+### Level 01 Lab v0.49
 
 The [route test](../tests/hazards.py) moves from the original start through
 all three save stations to the original exit, both continuously and with
@@ -73,6 +73,9 @@ The original launcher assets and bundle ID are shared. Both electric pad
 directions, boulder motion recovery and fragment impacts have scripted tests.
 
 Checkpoints now retain the position of triggered supply drops and verify each stored field.
+
+Lift riders now check clearance throughout each move. Damage below one HP
+leaves the player vulnerable. Both route tests revisit Station 3 after the exit.
 
 The following checks remain before campaign integration.
 

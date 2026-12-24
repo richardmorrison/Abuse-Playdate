@@ -149,7 +149,7 @@ local function drawNodes(nodes,states)
     end
 end
 function pd.update()
-    local retry=player and player.hp==0 and pd.buttonJustPressed(pd.kButtonB)
+    local retry=player and (player.hp==0 or player.done) and pd.buttonJustPressed(pd.kButtonB)
     if retry then play(true) end
     Score.update()
     clock=clock+1
@@ -237,7 +237,7 @@ function pd.update()
     local hint="D-pad  Move      A  Next      B  Switch"
     if player then
         hint=player.hp==0 and "Signal lost    B  Retry" or player.tick<(player.untilTick or 0) and player.notice
-            or player.done and "Level 01 exit reached"
+            or player.done and "Exit reached    B  Revisit checkpoint"
             or player.exit and "Down  /  Finish route"
             or player.portal and "Down  /  Teleport"
             or player.near and ("Down  /  Save at station "..player.near)

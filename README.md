@@ -17,7 +17,7 @@ the separate 27 Frabs maps are outside this build.
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
 
-## Level 01 Lab v0.48 · playable from spawn to exit
+## Level 01 Lab v0.49 · playable from spawn to exit
 
 The [Level 01 build](docs/guide.md#level-01-lab) starts at the original
 spawn on the complete 3,000 × 1,800 foreground. Shoot through the right
@@ -41,7 +41,9 @@ Level 01 inherits the campaign crank grip until you choose a Level 01 grip.
 The Lab now scrolls the original background at one eighth of the camera
 speed and plays the campaign synth score. Open the system menu for the map
 and **Aim right** grip setting. The [build guide](docs/guide.md#level-01-lab)
-explains how to install `Abuse-v0.48-Synth.pdx.zip`.
+explains how to install `Abuse-v0.49-Synth.pdx.zip`.
+
+Press B after reaching the exit to revisit your latest checkpoint.
 
 This is a traversal build. Enemy movement, collision and checkpoint state
 are approximations. The full soundscape and transition

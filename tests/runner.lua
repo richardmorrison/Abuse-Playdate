@@ -232,7 +232,9 @@ end
 
 function Runner.damage(p,amount)
     if p.immune>0 or p.done or p.travel or p.hp<=0 then return end
-    p.hp=math.max(0,p.hp-math.floor(amount*3/4))
+    local loss=math.floor(amount*3/4)
+    if loss<=0 then return end
+    p.hp=math.max(0,p.hp-loss)
     p.immune=32
 end
 
@@ -469,15 +471,19 @@ local function platformStep(p,lift)
     local dest=n[3-lift.at].y
     local nextY=liftPosition(n,lift.at,lift.progress)
     local prev=lift.y
-    lift.y=nextY
-    if riding then
-        if blocked(p,p.x,nextY-13) then
-            lift.y=prev
-            lift.progress=lift.progress-1
-            return
+    if riding and nextY~=prev then
+        local direction=nextY>prev and 1 or -1
+        for height=prev+direction,nextY,direction do
+            lift.y=height
+            if blocked(p,p.x,height-13) then
+                lift.y=prev
+                lift.progress=lift.progress-1
+                return
+            end
         end
         p.y=nextY-13
     end
+    lift.y=nextY
     if lift.y==dest then lift.at,lift.progress=3-lift.at,nil end
 end
 
