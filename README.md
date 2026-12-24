@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.34 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.35 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,23 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Grenade launcher in v0.35
+
+In Relay Hall, walk over the pack before the first raised deck. It gives
+ten grenades without changing the current weapon. Cycle past SCATTER to
+**GREN**. Aim above a group and press A. A grenade bursts on impact
+and leaves its owner unharmed. The last shot switches you back to AUTO.
+
+The [launch speed and inherited movement](original/data/lisp/guns.lsp#L70),
+[six-tick reload](original/src/cop.cpp#L307), [eight spin frames and blast](original/data/lisp/weapons.lsp#L28)
+come from the source. The Playdate version checks the flight path in small
+steps and blocks blast damage through solid cover. GREN uses the original
+launcher poses already used for SCATTER. Two existing effect samples stand
+in for the [optional throw and explosion recordings](docs/audio.md).
+
+The pack is a temporary placement in the custom room. Level 01 contains
+eleven grenade packs, all outside the current Service Lift crop.
 
 ## Long March ambush in v0.34
 
@@ -351,8 +368,9 @@ the weapon name shrinks until the next shot is ready.
 | AUTO | Keep firing as you move through corridors. |
 | RAIL | Line up several enemies and pierce them with one shot. |
 | SCATTER | Catch a turning flyer or hit a nearby target with several of five pellets. |
+| GREN | In Relay Hall, lob a grenade into a group or over a low step. |
 
-All three weapons have distinct aiming poses. Dynamic lights follow the player,
+Dynamic lights follow the player,
 projectiles and explosions. Enable Reduce Flashing before entering a sector
 to soften these effects.
 
@@ -386,7 +404,7 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.34 route passed scripted tests with both crank grips.
+   hardware test. The v0.35 route passed scripted tests with both crank grips.
    v0.21 hardware feedback was positive on gameplay and music. Check the
    new weapon mix on the console speaker and headphones.
 

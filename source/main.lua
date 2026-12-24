@@ -62,10 +62,15 @@ local gate,switch=1320,1910
 local ammoIcon=assert(g.image.new("ammo"))
 local heart=assert(g.image.new("heart"))
 local guns=assert(g.imagetable.new("guns"))
+local grenadeFrames=assert(g.imagetable.new("grenades"))
+local grenadePack=assert(g.image.new("grenade-pack"))
+-- Temporary pickup in the custom Relay Hall until the full level is loaded.
+local supplyX,supplyY=380,179
 local weapons={
     {name="AUTO",automatic=true,cooldown=6,sound="auto",angles={0}},
     {name="RAIL",cooldown=15,sound="rail",angles={0},pierces=true,pose=0,large=true},
     {name="SCATTER",cooldown=18,sound="scatter",angles={-16,-8,0,8,16},pose=24,range=160},
+    {name="GREN",cooldown=12,pose=24,grenade=true},
 }
 local sector,weapon=1,1
 local debris=assert(g.imagetable.new("debris"))
@@ -148,7 +153,8 @@ local p,enemies,shots,tick,state,hostileShots
 local enemyHealth=20//5
 local function reset()
     Effects.reset()
-    p={x=110,y=180,vy=0,hp=5,face=1,immune=0,cool=0,ground=true}
+    if weapon==4 then weapon=2 end
+    p={x=110,y=180,vy=0,grenades=0,rounds={},hp=5,face=1,immune=0,cool=0,ground=true}
     enemies={}
     hostileShots={}
     shots,tick,state={},0,"play"
@@ -270,7 +276,7 @@ local menu=pd.getSystemMenu()
 menu:addMenuItem("Restart sector",function() if state~="title" and state~="intro" then reset() end end)
 menu:addMenuItem("Sector select",showTitle)
 local function swap()
-    weapon=weapon%#weapons+1
+    weapon=weapon%(p and p.grenades>0 and #weapons or 3)+1
     fireSound("swap")
 end
 menu:addMenuItem("Swap weapon",swap)
@@ -703,12 +709,73 @@ end
 
 -- level.cpp hurt_radius approximates distance to the head or feet.
 -- STRAIT_ROCKET offsets its 25-pixel blast centre 20 pixels below impact.
-local function blastAmount(a,x,y)
+local function blastAmount(a,x,y,radius,power)
+    radius,power=radius or 25,power or 15
     local dx=math.abs(a.x-x)
     local dy=math.min(math.abs(a.y-y),math.abs(a.y-28-y))
     local distance=math.max(dx,dy)+math.ceil(math.min(dx,dy)/2)
-    if distance>=25 then return 0 end
-    return math.floor((25-distance)*15/25)
+    if distance>=radius then return 0 end
+    return math.floor((radius-distance)*power/radius)
+end
+
+-- do_explo excludes the creator. Blast damage stops at solid cover.
+local function detonate(b)
+    Effects.grenade(b.x,b.y)
+    local sound=sample("grenad01") or weaponSounds.scatter
+    sound:play(1)
+    for j=#enemies,1,-1 do
+        local a=enemies[j]
+        if not a.trigger and not a.sleeping then
+            local amount=blastAmount(a,b.x,b.y,40,36)
+            if amount>0 and clearRay(b.x,b.y,a.x,a.y-14) then
+                hitEnemy(j,amount,a.x-b.x)
+            end
+        end
+    end
+end
+
+local function sweepGrenade(b,x,y)
+    local ox,oy=b.x,b.y
+    local steps=math.max(1,math.ceil(math.max(math.abs(x-ox),math.abs(y-oy))/2))
+    for i=1,steps do
+        local nx,ny=ox+(x-ox)*i/steps,oy+(y-oy)*i/steps
+        if solid(nx,ny) then return true end
+        b.x,b.y=nx,ny
+        for _,a in ipairs(enemies) do
+            if not a.trigger and not a.sleeping and math.abs(nx-a.x)<=7 and ny>=a.y-28 and ny<=a.y+7 then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+local function stepGrenades()
+    for i=#p.rounds,1,-1 do
+        local b=p.rounds[i]
+        -- objects.cpp increments vertical acceleration by 200/256 per
+        -- original tick. Split each velocity step over two display frames.
+        if b.age>0 and b.age%2==0 then
+            b.gravity=b.gravity+200/256
+            b.dy=b.dy+b.gravity/2
+        end
+        b.age=b.age+1
+        if sweepGrenade(b,b.x+b.dx,b.y+b.dy) then
+            detonate(b)
+            table.remove(p.rounds,i)
+        elseif b.age>120 then table.remove(p.rounds,i) end
+    end
+end
+
+local function launchGrenade(mx,my,angle,vx)
+    local b={x=p.x,y=p.y-19,dx=p.ax*10+vx,dy=p.ay*10+p.vy,
+        age=0,gravity=0,frame=math.floor((angle+11)%360/45)}
+    local sound=sample("throw01") or weaponSounds.swap
+    sound:play(1)
+    if sweepGrenade(b,mx,my) then detonate(b)
+    else p.rounds[#p.rounds+1]=b end
+    p.grenades=p.grenades-1
+    if p.grenades==0 then weapon=1 end
 end
 
 local function rocketImpact(b)
@@ -993,6 +1060,11 @@ local function update()
             end
         end
     end
+    if sector==2 and not p.packTaken and math.abs(p.x-supplyX)<16 and math.abs(p.y-supplyY)<32 then
+        p.grenades,p.packTaken,p.packNotice=10,true,tick+45
+        local sound=sample("ammo01")
+        if sound then sound:play(1) end
+    end
     if not riding and not landing() and not pd.isCrankDocked() and pd.buttonJustPressed(pd.kButtonUp) then swap() end
     local angle
     if pd.isCrankDocked() then
@@ -1006,12 +1078,17 @@ local function update()
         local gun=weapons[weapon]
         local mx,my=muzzlePosition(gun)
         Effects.muzzle(mx,my)
-        for _,offset in ipairs(gun.angles) do
-            local theta=math.rad(angle+offset)
-            shots[#shots+1]={x=p.x,y=p.y-19,
-                muzzleX=mx,muzzleY=my,
-                age=gun.automatic and 0 or nil,dx=4*math.cos(theta),dy=-4*math.sin(theta),
-                rail=gun.pierces,remaining=gun.range}
+        if gun.grenade then
+            launchGrenade(mx,my,angle,p.x-oldX)
+        else
+            for _,offset in ipairs(gun.angles) do
+                local theta=math.rad(angle+offset)
+                shots[#shots+1]={x=p.x,y=p.y-19,
+                    muzzleX=mx,muzzleY=my,
+                    age=gun.automatic and 0 or nil,dx=4*math.cos(theta),dy=-4*math.sin(theta),
+                    rail=gun.pierces,remaining=gun.range}
+            end
+            fireSound(gun.sound)
         end
         local delay=gun.cooldown
         if station and gun.automatic then
@@ -1019,8 +1096,8 @@ local function update()
             if station.ammo>0 then station.ammo=station.ammo-1 else delay=10 end
         end
         p.cool,p.reload=delay,delay
-        fireSound(gun.sound)
     end
+    if #p.rounds>0 then stepGrenades() end
     if boss then
         attack()
         if state~="play" then return end
@@ -1271,6 +1348,9 @@ function pd.gameWillPause()
                 end
             end
         end
+        if sector==2 and not p.packTaken then
+            g.drawRect(X(supplyX)-3,Y(supplyY)-6,7,5)
+        end
         if station then
             g.drawRect(X(shaft)-2,Y(upper),5,Y(lower)-Y(upper))
             if not station.enabled then g.drawRect(X(switch)-3,Y(lower)-9,7,7) end
@@ -1452,6 +1532,7 @@ function pd.update()
             if not health.collected[i] then heart:draw(h.x-heartAnchor.x,h.y-heartAnchor.y) end
         end
     end
+    if sector==2 and not p.packTaken then grenadePack:draw(supplyX-12,supplyY-14) end
     Effects.draw(flies)
     g.setColor(g.kColorWhite)
     for _,a in ipairs(enemies) do
@@ -1501,6 +1582,9 @@ function pd.update()
             for t=1,5 do g.fillRect(b.x-t*b.dx,b.y-t*b.dy,3,2) end
         end
     end
+    for _,b in ipairs(p.rounds) do
+        grenadeFrames:getImage(1+(b.frame+math.floor((b.age-1)/2))%8):draw(b.x-8,b.y-8)
+    end
     if not p.parts then g.drawRect(p.x+p.ax*40-3,p.y-22+p.ay*40,6,6) end
     if station then drawStation(camera) end
     if room then
@@ -1518,6 +1602,7 @@ function pd.update()
     g.fillRect(0,0,400,27)
     g.fillRect(0,210,400,30)
     local count=station and weapons[weapon].automatic and (" "..station.ammo) or ""
+    if weapon==4 then count=" "..p.grenades end
     label(string.format("%02d",sector).."  /  "..weapons[weapon].name..count,9,4)
     label(boss and "WARDEN" or "HOSTILES  "..#enemies,278,4)
     g.setColor(g.kColorWhite)
@@ -1548,6 +1633,7 @@ function pd.update()
         elseif #enemies==0 then hint="Sector secure. Reach the exit  >>"
         elseif tick<100 and sector==1 then hint="A  Fire      B  Jump      Crank  Aim"
         elseif p.x>=exitX then hint="Clear remaining hostiles  <<" end
+        if p.packNotice and tick<p.packNotice then hint="Grenades +10   /   Swap to GREN" end
         label(station and stationHint() or hint,12,215)
     else
         local action=state=="SECTOR CLEAR" and names[sector+1] or

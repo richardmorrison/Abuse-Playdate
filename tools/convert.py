@@ -343,3 +343,15 @@ with (out/'map.lua').open('a') as f:
    f.write('  {'+','.join(f'{k}={v}' for k,v in node.items())+'},\n')
   f.write(' },\n')
  f.write('}\n')
+
+# GRENADE and GRENADE_ICON10, weapons.lsp. The 4gre launcher body
+# is already present in the second half of the gun table.
+grenades=Image.new('RGBA',(16*8,16))
+misc={n:b for n,t,b in spe('art/misc')}
+for i in range(8):
+ im,_=bitmap(misc[f'4gre{i+1:04}.pcx'],True)
+ assert max(im.size)<=16
+ grenades.paste(im,(16*i+(16-im.width)//2,(16-im.height)//2))
+grenades.save(out/'grenades-table-16-16.png')
+crate,_=bitmap(next(b for n,t,b in spe('art/chars/ammo') if n=='grenade_large'),True)
+crate.save(out/'grenade-pack.png')

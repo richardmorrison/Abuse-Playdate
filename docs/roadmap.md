@@ -53,7 +53,16 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Gameplay status at v0.34
+### Gameplay status at v0.35
+
+The original Level 01 object table contains eleven 20-round AUTO packs,
+one five-round AUTO pack, eight two-grenade packs, three ten-grenade packs,
+three two-rocket packs and four single firebombs. The playable crop contains
+only four of those AUTO packs. Test GREN in custom Relay Hall while the
+original map sections retain their pickup locations. Check the throw arc
+with both grips, deck impacts, blast visibility and automatic return to AUTO.
+The player rocket launcher and firebombs still need implementation before
+the original Level 01 loadout is complete.
 
 Long March now uses the five original green flyers linked to sensor 87.
 On hardware, check that the hanging shapes stand out from the ceiling
@@ -77,7 +86,7 @@ the crop. Keep the existing lift until its original trigger is accessible.
 | System | Implemented in the slices | Remaining before full Level 01 |
 | --- | --- | --- |
 | Damage and death | Two flinches, short directional push, normal death frames, immediate retry | Compare source-specific hit strength and vertical impulses, difficulty scaling and other death variants. Check recovery and ledge collisions on hardware. |
-| Weapons and supplies | Four AUTO hits per ground ant, loaded and empty timing, linked supply drop, barrel collision for all three weapons | Check the original Level 01 loadout and ammo economy. Keep RAIL and SCATTER labelled as adaptations. |
+| Weapons and supplies | Four AUTO hits per ground ant, loaded and empty timing, linked supply drop, barrel collision and Relay Hall grenade launcher | Restore player rockets and firebombs. Check the original ammo economy. Keep RAIL and SCATTER labelled as adaptations. |
 | Enemy movement and attacks | Clear-lane approach leaps, pounces, dodges, ledge pursuit, roof movement, linked flyers, paired and single rockets, blast falloff | Check enemy types and damage values against Level 01 encounters. |
 | Objects and hazards | Linked entrance fields, drop sensor, grounded power switch, lift, gates and spike reactions | Restore source switch chains, trap doors and hazard timing in small test scenes. Verify reset and backtracking. |
 

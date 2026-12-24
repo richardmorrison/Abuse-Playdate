@@ -28,6 +28,11 @@ function Effects.muzzle(x,y)
     if not quiet then add("muzzle",x,y,2) end
 end
 
+function Effects.grenade(x,y)
+    add("blast",x,y-12,14)
+    if not quiet then add("blast",x-6,y-18,14,4) end
+end
+
 function Effects.rocket(x,y)
     add("blast",x,y,14)
     if not quiet then add("spark",x-4,y+3,7,2) end

@@ -26,7 +26,7 @@ local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
  table.insert(fades,alpha)
 end,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={smoke=5,guns=48,actors=87,debris=12,flies=31,green=27,rockets=32,warden=5,effects=23,lights=4}
+local sizes={smoke=5,guns=48,actors=87,debris=12,flies=31,green=27,rockets=32,grenades=8,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -195,7 +195,7 @@ for frame=13,36 do
         assert(math.abs(x-p.x)<32 and y<p.y and y>=p.y-46)
     end
 end
-print("Stride transitions and 72 muzzle positions passed")
+print("Stride transitions and 96 muzzle positions passed")
 
 weapon=1
 reset()
@@ -879,6 +879,79 @@ hostileShots={{x=234,y=160,dx=1,dy=0,age=0,rocket=1}}
 stepHostileShots()
 assert(p.hp==5 and #hostileShots==0)
 print("Rocket blast falloff, ant interception, flyer immunity and cover passed")
+do
+    sector,weapon=2,3
+    reset()
+    enemies={}
+    keys={}
+    crank=nil
+    swap()
+    assert(weapon==1)
+    pd.gameWillPause()
+    p.x=supplyX
+    pd.update()
+    pd.update()
+    assert(p.packTaken and p.grenades==10 and weapon==1)
+    pd.gameWillPause()
+    swap() swap() swap()
+    assert(weapon==4)
+    p.x=170
+    keys={a=true,r=true}
+    pd.update()
+    assert(#p.rounds==1 and p.grenades==9 and p.cool==12)
+    local first=p.rounds[1]
+    assert(first.dx==14 and first.dy==0)
+    swap()
+    assert(weapon==1 and p.cool==12)
+    keys={}
+    for i=1,4 do pd.update() end
+    assert(first.age==5 and first.dy>0)
+    for i=1,50 do pd.update() end
+    assert(#p.rounds==0 and p.hp==5)
+    weapon=4
+    keys={a=true,u=true}
+    pd.update()
+    assert(p.rounds[1].dy<0 and p.rounds[1].y<p.y-19)
+    for i=1,12 do pd.update() end
+    assert(p.grenades==7 and p.cool==12)
+    keys={}
+    for i=1,40 do pd.update() end
+    for i=1,8 do assert(seen.grenades[i],"grenade frame "..i) end
+    p.grenades=1
+    keys={a=true}
+    pd.update()
+    assert(weapon==1 and p.grenades==0 and #p.rounds==1)
+    swap() swap() swap()
+    assert(weapon==1)
+    reset()
+    assert(not p.packTaken and #p.rounds==0)
+    print("Grenade pack, spin frames, momentum, cooldown, swapping and empty fallback passed")
+
+    enemies={{x=145,y=180,hp=4,face=-1},{x=165,y=180,hp=4,face=-1},
+        {x=205,y=180,hp=4,face=-1}}
+    weapon,p.grenades=4,2
+    keys={a=true}
+    update()
+    assert(#p.rounds==1)
+    keys={}
+    update()
+    assert(#p.rounds==0 and #enemies==2 and enemies[1].hp<4 and enemies[2].hp==4 and p.hp==5)
+    sector=3
+    reset()
+    weapon,p.grenades=4,1
+    p.x=nodes[1]-9
+    enemies={{x=nodes[1]+14,y=180,hp=4,face=-1}}
+    keys={a=true}
+    update()
+    assert(#p.rounds==0 and enemies[1].hp==4 and p.hp==5 and #nodes==3)
+    sector=2
+    reset()
+    weapon,p.grenades=4,1
+    enemies={{x=p.x+5,y=p.y,hp=4,face=-1}}
+    update()
+    assert(#enemies==0 and #p.rounds==0 and p.hp==5)
+    print("Grenade direct hit, blast falloff, shooter exclusion and gate cover passed")
+end
 """)
 
 # At the farthest camera position each layer must still fill the viewport.

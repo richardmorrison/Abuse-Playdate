@@ -72,6 +72,8 @@ before compiling. See the [original sound definitions](../original/data/lisp/sfx
 | plpain01.wav | Player hit |
 | pldeth02.wav | Fatal hit, otherwise uses the player hit cue |
 | ammo01.wav | Ammo pickup, silent if absent |
+| throw01.wav | Grenade launch, otherwise uses the weapon swap click |
+| grenad01.wav | Grenade explosion, otherwise uses the SCATTER sample |
 | health01.wav | Heart pickup |
 | switch01.wav | Power switch |
 | aslash01.wav | Ground ant pounce |
