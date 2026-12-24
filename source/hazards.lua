@@ -65,7 +65,7 @@ local function rock(a)
     end
 end
 
-function Hazards.step(s,x,y,action)
+function Hazards.step(s,x,y,action,hitTest)
     Traps.step(s.controls,x,y,action,inputs)
     for _,n in ipairs(actors) do
         local a=s.objects[n.id]
@@ -87,7 +87,7 @@ function Hazards.step(s,x,y,action)
         b.life=b.life-1
         for j=1,b.speed do
             b.x,b.y=b.x+b.dx,b.y+b.dy
-            if Hazards.solid(b.x,b.y) then b.life=0 break end
+            if (hitTest and hitTest(b.x,b.y)) or (not hitTest and Hazards.solid(b.x,b.y)) then b.life=0 break end
         end
         if b.life<=0 then table.remove(s.shots,i) end
     end

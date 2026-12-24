@@ -17,21 +17,24 @@ the separate 27 Frabs maps are outside this build.
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
 
-## Level 01 Lab v0.44
+## Level 01 Lab v0.45 · playable from spawn to exit
 
-This separate Playdate build lets you explore all 100 × 120 original
-foreground tiles with a free cursor. Press **A** to cycle between ten
-locations, **B** to operate a nearby switch, and use the D-pad to move.
-At Boulders, move right to trigger the row. Use the system menu to reset
-triggers. The lab has its own bundle ID and never reads campaign saves.
+The [separate Lab build](docs/guide.md#level-01-lab) starts at the original
+spawn on the complete 3,000 × 1,800 foreground. Shoot through the right
+wall for grenades, then head left to Station 1. **Down** saves at a console,
+operates switches, rides lifts and activates the exit. The Lab uses its
+own save and leaves the 24-sector campaign alone.
 
-The [builder](tools/level01.py) imports the original positions, triggers
-and artwork for 16 spray guns and five boulders. It marks three restart
-positions and includes the switch doors and trapdoors. [Build and test
-the lab](docs/guide.md#level-01-lab) separately from the v0.43 campaign.
+The scripted route reaches the exit both continuously and after reloading
+at each of the three stations. It checks both lifts, the collapsing floor,
+the delayed shaft hatch, the teleporters and the timed doors. The build
+includes ant encounters, 16 spray guns, five boulders, health pickups and
+all four Level 01 weapon types. Choose **Play / inspect** from the system
+menu to explore with the free cursor.
 
-This is a map and hazard preview. Player physics, combat, moving platforms,
-hidden walls, background layers and the playable exit still need integration.
+This is a traversal build. Enemy movement, collision and checkpoint state
+are approximations. Background layers, the full soundscape and transition
+to Level 02 are pending. Hardware verification of this route is still open.
 
 ## Level 01 switch doors in v0.43
 

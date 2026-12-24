@@ -99,20 +99,54 @@ python3 tests/hazards.py
 python3 tools/level01.py
 ```
 
-Open `Level01.pdx` in the simulator or sideload its zipped folder. The lab
-runs at 15 Hz and starts at the spray battery. D-pad moves the sensor
-target freely through walls. A cycles through ten stops. B operates switches.
-The menu offers Previous room and Reset triggers. R1–R3 mark the original
-restart objects. They do not save progress in this build.
+Open `Level01.pdx` in the simulator or sideload its zipped folder.
+The Lab launches in play mode at 30 Hz with 15 Hz machinery. Its
+`local.abuse.level01lab` bundle ID and `level01` save are separate from
+the campaign. The Lab replaces the earlier inspection app.
 
-- At Gun switch, press B and move right to see the five downward guns.
-- At Boulders, move right along the row. The rocks should drop in turn.
-- At Paired switches, press B on one side, release, then press B on the other.
-- At Timed doors, move right to follow the opening sequence.
-- At Hatch switch, press B then tap A to watch the shaft after the delays.
+| Control | Action |
+| --- | --- |
+| Left / Right | Move |
+| Crank | Aim. Dock it to fire in the direction you face. |
+| A | Hold to fire. Release after collecting a new weapon. |
+| B | Jump or retry after death |
+| Down | Use a nearby console, switch, platform, portal or exit |
+| Up | Cycle loaded weapons. Aim diagonally up with the crank docked and only AUTO available. |
+| Menu | Toggle play and inspection, retry the latest save or start from the beginning. |
 
-The cursor takes no damage. Projectile and rock collision uses a solid tile
-grid. The lab omits sound, moving terrain, enemies and checkpoint respawns.
+### Route through Level 01
+
+1. **Station 1.** Optionally fire right from spawn until the wall collapses.
+   Collect 20 grenades at the far end and return left. Walk down the slope
+   to the console near x=81. Press Down and wait for the save confirmation.
+2. **Station 2.** Drop left. Walk right and press Down at the switch near
+   x=525. Pass through the door. At x=1,000 drop down and follow the slope
+   left. Stand on the platform near x=345 and press Down. Ride to the bottom
+   and head right to the console near x=841.
+3. **Lower passage.** Continue right to x=1,165 and wait for the floor to
+   collapse. Head left to x=500 and drop again. Follow the long lower
+   corridor right. Ride the platform near x=2,175 up, then walk left to
+   the one-use switch near x=1,905. Press Down. After the fall, head left
+   to the shaft near x=1,695 and wait for its delayed hatch.
+4. **Station 3.** At the bottom, travel right to x=2,340. Press Down at the
+   door. Walk right onto the electric pad near x=1,470 and press Down again.
+   After the transfer, walk right to the console near x=1,413.
+5. **Exit.** Head right past the sensor and follow the timed doors as they
+   open. Operate the portal near x=2,160. Cross the boulder room to the right
+   and press Down at the exit near x=2,715. The Lab ends there.
+
+The top right shows map coordinates. A save restores position, full health,
+ammo, collected supplies, breakable wall state, paired switches and recorded
+enemy damage. Active shots, moving platforms and timers reset. Starting
+over preserves the saved position until you save again. Returning from
+inspection resumes the last save.
+
+### Inspection mode
+
+Select **Play / inspect** in the system menu. The D-pad moves freely,
+A cycles through ten stops, B operates switches and **Retry / reset**
+resets triggers. The cursor takes no damage. R1–R3 follow the original
+station numbers. The Lab uses campaign weapon effects without music.
 The campaign remains at v0.43.
 
 ## Sector guide

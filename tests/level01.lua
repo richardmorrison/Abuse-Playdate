@@ -1,8 +1,10 @@
 import "level"
 import "traps"
 import "hazards"
+import "encounters"
+import "runner"
 local pd,g=playdate,playdate.graphics
-pd.display.setRefreshRate(15)
+pd.display.setRefreshRate(30)
 local guns=assert(g.imagetable.new("gun2"))
 local rocks=assert(g.imagetable.new("bold"))
 local switches=assert(g.imagetable.new("switches"))
@@ -17,6 +19,7 @@ local stops={
 }
 local index,x,y,state,doorState,hatchState
 local chunks={}
+local player,clock,pending=nil,0,false
 local function reset()
     state=Hazards.new()
     doorState=Traps.new(upperDoors)
@@ -26,11 +29,23 @@ local function jump(i)
     index=i
     x,y=stops[i][2],stops[i][3]
 end
-reset()
-jump(1)
+local function play(resume)
+    reset()
+    clock,pending=0,false
+    player=Runner.new(doorState,hatchState,resume,state)
+    x,y=player.x,player.y
+end
+play(true)
 local menu=pd.getSystemMenu()
-menu:addMenuItem("Reset triggers",reset)
-menu:addMenuItem("Previous room",function() jump((index-2)%#stops+1) end)
+menu:addMenuItem("Play / inspect",function()
+    if player then
+        player=nil
+        reset()
+        jump(1)
+    else play(true) end
+end)
+menu:addMenuItem("Retry / reset",function() if player then play(true) else reset() end end)
+menu:addMenuItem("From start",function() play(false) end)
 
 local function clamp(v,max) return math.max(0,math.min(v,max)) end
 local function held(k) return pd.buttonIsPressed(k) and 1 or 0 end
@@ -59,32 +74,62 @@ local function drawNodes(nodes,states)
     end
 end
 function pd.update()
-    if pd.buttonJustPressed(pd.kButtonA) then jump(index%#stops+1) end
-    x=clamp(x+8*(held(pd.kButtonRight)-held(pd.kButtonLeft)),2999)
-    y=clamp(y+8*(held(pd.kButtonDown)-held(pd.kButtonUp)),1799)
-    local action=pd.buttonIsPressed(pd.kButtonB)
-    Hazards.step(state,x,y,action)
-    Traps.step(doorState,x,y,action,upperDoors)
-    Traps.step(hatchState,x,y,action,upperHatches)
-    local cx,cy=clamp(x-200,2600),clamp(y-120+(stops[index][4] or 0),1560)
+    local retry=player and player.hp==0 and pd.buttonJustPressed(pd.kButtonB)
+    if retry then play(true) end
+    clock=clock+1
+    local dx=held(pd.kButtonRight)-held(pd.kButtonLeft)
+    if player then
+        local angle
+        if not pd.isCrankDocked() then angle=(90-pd.getCrankPosition())%360
+        elseif player.grenades+player.missiles+player.firebombs==0 and held(pd.kButtonUp)==1 then angle=(dx==0 and player.face or dx)==1 and 45 or 135 end
+        if player.grenades+player.missiles+player.firebombs>0 and pd.buttonJustPressed(pd.kButtonUp) then Runner.swap(player) end
+        local action=pd.buttonJustPressed(pd.kButtonDown)
+        Runner.step(player,dx,not retry and pd.buttonJustPressed(pd.kButtonB),action,held(pd.kButtonA)==1,angle)
+        x,y=player.x,player.y
+        pending=pending or action
+    else
+        if pd.buttonJustPressed(pd.kButtonA) then jump(index%#stops+1) end
+        x=clamp(x+4*dx,2999)
+        y=clamp(y+4*(held(pd.kButtonDown)-held(pd.kButtonUp)),1799)
+        pending=pending or pd.buttonJustPressed(pd.kButtonB)
+    end
+    if clock%2==0 and not (player and (player.done or player.hp==0)) then
+        local action=pending or pd.buttonIsPressed(player and pd.kButtonDown or pd.kButtonB)
+        pending=false
+        Hazards.step(state,x,y,action,player and function(bx,by) return Runner.incoming(player,bx,by) end)
+        Traps.step(doorState,x,y,action,upperDoors)
+        -- Keep the last passable frame until the player clears a closing door.
+        if player then
+            for id=10,14 do
+                local door=doorState[id]
+                local n=door.node
+                if door.phase==3 and door.frame==17 and x>=n.x-14 and x<=n.x+19
+                    and y>n.y-59 and y-27<=n.y then door.frame=18 end
+            end
+        end
+        Traps.step(hatchState,x,y,action,upperHatches)
+    end
+    local cx,cy=clamp(x-200,2600),clamp(y-120+(player and -15 or stops[index][4] or 0),1560)
     g.setDrawOffset(-cx,-cy)
     drawTerrain(cx,cy)
-    for i,pos in ipairs(restarts) do
-        g.setColor(g.kColorBlack)
-        g.fillRect(pos.x-14,pos.y-22,28,21)
-        g.setColor(g.kColorWhite)
-        g.drawRect(pos.x-14,pos.y-22,28,21)
-        g.setImageDrawMode(g.kDrawModeFillWhite)
-        g.drawText("R"..i,pos.x-10,pos.y-21)
-        g.setImageDrawMode(g.kDrawModeCopy)
+    if not player then
+        for i,pos in ipairs(restarts) do
+            g.setColor(g.kColorBlack)
+            g.fillRect(pos.x-14,pos.y-22,28,21)
+            g.setColor(g.kColorWhite)
+            g.drawRect(pos.x-14,pos.y-22,28,21)
+            g.setImageDrawMode(g.kDrawModeFillWhite)
+            g.drawText("R"..i,pos.x-10,pos.y-21)
+            g.setImageDrawMode(g.kDrawModeCopy)
+        end
     end
     drawNodes(inputs,state.controls)
     drawNodes(upperDoors,doorState)
     drawNodes(upperHatches,hatchState)
     for _,n in ipairs(actors) do
         local a=state.objects[n.id]
-        if n.delay then guns:getImage(a.frame):draw(a.x-19,a.y-31)
-        else rocks:getImage(a.frame):draw(a.x-25,a.y-43) end
+        if a.hp>0 and n.delay then guns:getImage(a.frame):draw(a.x-19,a.y-31)
+        elseif a.hp>0 then rocks:getImage(a.frame):draw(a.x-25,a.y-43) end
     end
     for _,b in ipairs(state.shots) do
         g.setColor(g.kColorBlack)
@@ -96,16 +141,29 @@ function pd.update()
     end
     g.setLineWidth(1)
     g.setColor(g.kColorBlack)
-    g.drawRect(x-6,y-6,13,13)
-    g.setColor(g.kColorWhite)
-    g.drawRect(x-5,y-5,11,11)
+    if player then
+        Runner.draw(player)
+    else
+        g.drawRect(x-6,y-6,13,13)
+        g.setColor(g.kColorWhite)
+        g.drawRect(x-5,y-5,11,11)
+    end
     g.setDrawOffset(0,0)
     g.setColor(g.kColorBlack)
     g.fillRect(0,0,400,23)
     g.fillRect(0,218,400,22)
     g.setImageDrawMode(g.kDrawModeFillWhite)
-    g.drawText("01  /  "..stops[index][1],7,2)
+    g.drawText(player and ("01   HP "..player.hp.."   "..Runner.weapon(player)) or "01  /  "..stops[index][1],7,2)
     g.drawText(x.." , "..y,283,2)
-    g.drawText("D-pad  Move      A  Next      B  Switch",12,219)
+    local hint="D-pad  Move      A  Next      B  Switch"
+    if player then
+        hint=player.hp==0 and "Signal lost    B  Retry" or player.tick<(player.untilTick or 0) and player.notice
+            or player.done and "Level 01 exit reached"
+            or player.exit and "Down  /  Finish route"
+            or player.portal and "Down  /  Teleport"
+            or player.near and ("Down  /  Save at station "..player.near)
+            or Runner.hint(player)
+    end
+    g.drawText(hint,12,219)
     g.setImageDrawMode(g.kDrawModeCopy)
 end

@@ -23,7 +23,7 @@ with TemporaryDirectory() as folder:
 
 lua.execute("""
 assert(#actors==21 and #inputs==8 and #terrain==120 and #terrain[1]==100)
-assert(#restarts==3 and restarts[1].x==1413 and restarts[2].x==81 and restarts[3].x==841)
+assert(#restarts==3 and restarts[1].x==81 and restarts[2].x==841 and restarts[3].x==1413)
 assert(START.x==167 and START.y==43 and NEXT_LEVEL.x==2715 and NEXT_LEVEL.y==306)
 local s=Hazards.new()
 local function advance(x,y,b) Hazards.step(s,x,y,b) end
@@ -75,17 +75,159 @@ print("Five boulder sensors, saved velocities and terrain bounces passed")
 lua.execute("""
 local function noop() end
 keys={}
-local sizes={bold=4,gun2=27,switches=4,doors=6,trapdoors=14}
+local sizes={ant=5,grenades=8,platform=2,misc=5,guns=96,missiles=32,actors=87,sect=24,door=5,teleport=21,effects=23,bold=4,gun2=27,switches=4,doors=6,trapdoors=14}
 local img={draw=noop}
 local function atlas(name)
  return {getImage=function(self,id) assert(id>=1 and id<=sizes[name]) return img end}
 end
-playdate={display={setRefreshRate=noop},getSystemMenu=function() return {addMenuItem=noop} end,
+playdate={sound={sampleplayer={new=function() return {play=noop,setVolume=noop} end}},
+ datastore={write=function(data) saved=data end,read=function() return saved end},
+ isCrankDocked=function() return true end,getReduceFlashing=function() return false end,display={setRefreshRate=noop},getSystemMenu=function() return {addMenuItem=noop} end,
  kButtonA='a',kButtonB='b',kButtonUp='u',kButtonDown='d',kButtonLeft='l',kButtonRight='r',
  buttonIsPressed=function(k) return keys[k] end,buttonJustPressed=function(k) return keys[k] end,
- graphics=setmetatable({image={new=function(name) assert(name:match("^room[0-4]_[0-3]$")) return img end},
+ graphics=setmetatable({image={new=function(name) assert(name=="rocket-pack" or name=="firebomb-pack" or name=="grenade-pack" or name=="ammo" or name=="heart" or name:match("^room[0-4]_[0-3]$")) return img end},
  imagetable={new=atlas}},{__index=function() return noop end})}
-"""+'\n'.join(line for line in app.splitlines() if not line.startswith('import '))+"""
+"""+(Path(__file__).parent/"encounters.lua").read_text()+(Path(__file__).parent/"runner.lua").read_text()+'\n'.join(line for line in app.splitlines() if not line.startswith('import '))+"""
+assert(player.x==167 and player.y==43)
+local function frames(n,k)
+    keys=k
+    for i=1,n do pd.update() end
+end
+frames(12,{})
+assert(x==167 and y==79 and player.ground)
+frames(1,{b=true})
+assert(y<79)
+frames(25,{})
+frames(130,{a=true})
+frames(32,{})
+for _,w in ipairs(panelsData) do if w.y<100 then assert(player.life[w.id]==0) end end
+frames(118,{r=true})
+frames(10,{})
+assert(player.grenades==20 and #player.ants==2 and player.equipped)
+frames(1,{a=true})
+assert(player.grenades==19 and #player.rounds==1)
+frames(32,{})
+assert(#player.rounds==0)
+frames(1,{u=true})
+assert(not player.equipped)
+frames(139,{l=true})
+frames(10,{})
+assert(player.near==1 and player.grenades==19)
+print("Spawn slope, jump, opening chain reaction, grenade cache and ant ambush passed")
+assert(#encounters==42 and #panelsData>90 and #supplies==52)
+for _,kind in ipairs({"missiles","firebombs"}) do
+    play(false)
+    local n
+    for _,slot in ipairs(supplies) do if slot[kind] then n=slot break end end
+    player.x,player.y=n.x,n.y
+    frames(1,{a=true})
+    assert(player.equipped==kind and player[kind]>0 and #player.rounds==0)
+    frames(1,{})
+    local before=player[kind]
+    frames(1,{a=true})
+    assert(player[kind]==before-1)
+    frames(125,{})
+    assert(#player.rounds==0)
+end
+print("Rocket and firebomb pickups, held trigger and expiration passed")
+for _,reload in ipairs({false,true}) do
+play(false)
+frames(12,{})
+frames(22,{l=true})
+frames(10,{})
+assert(player.near==1 and x==79 and y==122)
+frames(1,{d=true})
+frames(7,{})
+assert(saved.id==1 and player.notice=="Station 1 secured")
+if reload then play(true) end
+assert(x==79 and y==122 and player.ground)
+frames(10,{l=true})
+frames(50,{})
+assert(x==39 and y==377)
+frames(118,{r=true})
+assert(x==511 and y==377 and doorState[10].phase==0)
+frames(1,{d=true})
+frames(16,{})
+assert(doorState[10].frame==20)
+frames(122,{r=true})
+frames(15,{})
+assert(x==999 and y==428)
+frames(164,{l=true})
+frames(20,{})
+assert(x==343 and y==661)
+frames(1,{d=true})
+frames(50,{})
+assert(x==343 and y==841)
+frames(124,{r=true})
+frames(10,{})
+assert(player.near==2 and x==839 and y==842)
+frames(1,{d=true})
+frames(7,{})
+assert(saved.id==2 and saved.ammo==player.ammo)
+if reload then play(true) end
+assert(x==839 and y==842 and doorState[8].active)
+local function go(n,k)
+    frames(n,k)
+    frames(12,{})
+    assert(player.hp>0)
+end
+go(82,{r=true})
+go(50,{})
+assert(player.life[38]==0 and y>900)
+go(167,{l=true})
+go(60,{})
+go(420,{r=true})
+go(35,{})
+go(1,{d=true})
+go(42,{})
+assert(y==721)
+go(66,{l=true})
+go(1,{d=true})
+go(147,{})
+assert(hatchState[49].phase==2 and y==1457)
+go(52,{l=true})
+go(32,{})
+go(161,{r=true})
+go(1,{d=true})
+assert(x==1410 and y==917)
+go(15,{r=true})
+go(1,{d=true})
+go(25,{})
+go(23,{r=true})
+assert(player.near==3)
+go(1,{d=true})
+assert(saved.id==3)
+local ammo,grenades=player.ammo,player.grenades
+if reload then play(true) end
+assert(player.ammo==ammo and player.grenades==grenades and grenades>0)
+go(53,{r=true})
+go(45,{})
+go(360,{r=true})
+go(6,{l=true})
+go(1,{d=true})
+assert(x==1710 and y==167)
+go(250,{r=true})
+go(1,{d=true})
+assert(player.done and player.exit)
+print("Level 01 spawn to exit passed",reload and "with three reloads" or "uninterrupted",player.hp)
+end
+play(true)
+assert(Runner.incoming(player,x,y-12) and player.hp==97)
+Runner.damage(player,1000)
+assert(player.hp==97)
+frames(32,{})
+Runner.damage(player,1000)
+assert(player.hp==0)
+frames(1,{b=true})
+assert(player.hp==100 and x==saved.x and y==saved.y)
+
+saved.x=-20
+play(true)
+assert(x==START.x and y==START.y)
+print("Damage, immunity, checkpoint retry and malformed save passed")
+player=nil
+reset()
+jump(1)
 for i=1,10 do
     assert(index==i)
     keys={b=true}

@@ -1,10 +1,10 @@
-"""Build the isolated Playdate Level 01 inspection bundle from the local SPEC files."""
+"""Build the standalone Playdate Level 01 traversal bundle from the local SPEC files."""
 import struct
 import tempfile
 import subprocess
 from pathlib import Path
 from shutil import copyfile
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageDraw
 from campaign import ROOT, DATA, spe
 from level_objects import object_table, local_values, trap_circuit
 
@@ -64,20 +64,32 @@ def build(out):
     width,height = struct.unpack_from('<II',raw)
     assert (width,height)==(100,120)
     scene = Image.new('L',(width*30,height*15))
+    shapes, cells = {}, []
     rows = []
     for y in range(height):
         row = ''
+        ids = []
         for x,num in enumerate(struct.unpack_from('<100H',raw,8+y*200)):
             tile = tiles[num & 16383]
+            count = tile[457]
+            outline = tile[458:458+2*count]
+            if outline not in shapes:
+                bitmap = Image.new('1',(30,15))
+                if count:
+                    ImageDraw.Draw(bitmap).polygon(list(outline), fill=1)
+                shapes[outline] = [sum(bool(bitmap.getpixel((i,j))) << i for i in range(30))
+                                   for j in range(15)]
+            ids.append(list(shapes).index(outline)+1)
             mask = Image.frombytes("L",(30,15),tile[4:454]).point(lambda v:255 if v else 0)
             scene.paste(gray(tile),(30*x,15*y),mask)
             row += '#' if tile[457] else '.'
         rows.append(row)
+        cells.append(ids)
     # Keep the texture of the original masonry and highlight collision edges.
     scene = scene.point(lambda v:min(255,v*1.55)).convert('1')
     for y,row in enumerate(rows):
         for x,cell in enumerate(row):
-            if cell=='#' and y and rows[y-1][x]=='.':
+            if cell=='#' and y and rows[y-1][x]=='.' and list(shapes.values())[cells[y][x]-1][2]==(1<<30)-1:
                 scene.paste(255,(30*x,15*y,30*x+30,15*y+1))
     for y in range(4):
         for x in range(5):
@@ -93,13 +105,120 @@ def build(out):
             f.write('}\n')
         f.write('terrain={\n'+''.join(f'"{row}",\n' for row in rows)+'}\n')
         objects = object_table(entries)
-        f.write('restarts={'+','.join('{x=%d,y=%d}'%(obj['x'],obj['y'])
-                for obj in objects.values() if obj['type']=='RESTART_POSITION')+'}\n')
+        for name,table in [('collisionCells',cells),('collisionShapes',shapes.values())]:
+            f.write(name+'={\n')
+            for row in table:
+                f.write('{'+','.join(map(str,row))+'},\n')
+            f.write('}\n')
+        def field(name, index):
+            raw=entries[name]
+            fmt=('<B','<H','<i')[raw[0]]
+            return struct.unpack_from(fmt,raw,1+(index-1)*struct.calcsize(fmt))[0]
+        def sensor(index):
+            obj=objects[index]
+            assert obj['type']=='SENSOR' and field('hp',index)==0
+            return '{x=%d,y=%d,rx=%d,ry=%d,offX=%d,offY=%d}'%(
+                obj['x'],obj['y'],obj['xvel'],obj['yvel'],field('xacel',index),field('yacel',index))
+        values=local_values(entries['lvars'],len(objects))
+        sources=set()
+        f.write('encounters={\n')
         for i,obj in objects.items():
-            if obj['type'] in ('START','NEXT_LEVEL'):
+            if obj['type'] not in ('ANT_ROOF','HIDDEN_ANT','ANT_CRACK'):
+                continue
+            source=obj['links'][0] if obj['links'] else 0
+            if source:
+                sources.add(source)
+            count=values[i][0] if obj['type']=='ANT_CRACK' else 0
+            f.write(' {id=%d,x=%d,y=%d,face=%d,source=%d,hp=%d,count=%d,mode=%d,kind=%d},\n'%(
+                i,obj['x'],obj['y'],1 if field('direction',i)==1 else -1,source,
+                20 if count else field('hp',i),count,obj['aistate'],obj['aitype']))
+        f.write('}\n')
+        f.write('antSignals={\n')
+        for i in sorted(sources | {188,241}):
+            n=objects[i]
+            if n['type']=='SENSOR':
+                f.write(' [%d]=%s,\n'%(i,sensor(i)))
+            elif n['type']=='GATE_DELAY':
+                f.write(' [%d]={source=%d,delay=%d},\n'%(i,n['links'][0],values[i][0]))
+            else:
+                assert n['type']=='DEATH_SENSOR'
+                f.write(' [%d]={watch={%s}},\n'%(i,','.join(map(str,n['links']))))
+        f.write('}\n')
+        f.write('pickupSensor='+sensor(153)+'\n')
+        f.write('supplies={\n')
+        for i,obj in objects.items():
+            amount={'HEALTH':0,'MBULLET_ICON20':20,'MBULLET_ICON5':5}.get(obj['type'])
+            if obj['type'] in ('ROCKET_ICON2','FBOMB_ICON1'):
+                key='missiles' if obj['type']=='ROCKET_ICON2' else 'firebombs'
+                f.write(' {id=%d,x=%d,y=%d,%s=%d},\n'%(i,obj['x'],obj['y'],key,field('hp',i)))
+            elif obj['type'].startswith('GRENADE_ICON'):
+                f.write(' {id=%d,x=%d,y=%d,grenades=%d,source=%d},\n'%(
+                    i,obj['x'],obj['y'],field('hp',i),obj['links'][0] if obj['links'] else 0))
+            elif amount is not None:
+                assert obj['links'] in ([],[153])
+                f.write(' {id=%d,x=%d,y=%d,ammo=%d,linked=%s},\n'%(
+                    i,obj['x'],obj['y'],amount,'true' if obj['links'] else 'false'))
+        f.write('}\n')
+        f.write('platforms={\n')
+        for i,obj in objects.items():
+            if obj['type']!='SMART_PLAT_SMALL':
+                continue
+            a,b,*gate=obj['links']
+            inhibit='nil'
+            if gate:
+                inv=objects[gate[0]]
+                assert inv['type']=='GATE_NOT'
+                inhibit=sensor(inv['links'][0])
+            speed=field('yacel',i) or field('xacel',i)
+            assert speed>0 and obj['aitype']==1 and objects[a]['x']==objects[b]['x']==obj['x']
+            f.write(' {id=%d,steps=%d,inhibit=%s,%s,%s},\n'%(i,speed,inhibit,sensor(a),sensor(b)))
+        f.write('}\n')
+        stations = sorted((obj['xvel'],obj['x'],obj['y']) for obj in objects.values()
+                          if obj['type']=='RESTART_POSITION')
+        assert [s[0] for s in stations]==[1,2,3]
+        f.write('restarts={'+','.join('{id=%d,x=%d,y=%d}'%s for s in stations)+'}\n')
+        for line in (ROOT/'source/map.lua').read_text().splitlines():
+            if line.startswith(('torsoOffsets =','trapBounds=')):
+                f.write(line+'\n')
+        f.write('portals={\n')
+        for i,obj in objects.items():
+            if obj['type'] in ('TP_DOOR','TELE2'):
+                dest,=obj['links']
+                assert objects[dest]['links']==[i]
+                f.write(' [%d]={x=%d,y=%d,dest=%d,pad=%s},\n'%(i,obj['x'],obj['y'],dest,
+                        'true' if obj['type']=='TELE2' else 'false'))
+        f.write('}\n')
+        f.write('floorSensor='+sensor(205)+'\n')
+        delay,=local_values(entries['lvars'],len(objects))[204]
+        f.write('floorDelay=%d\n'%delay)
+        f.write('panelsData={\n')
+        kinds=['1','2','3','4','5','_2x2','_3WAL','_3FLR']
+        art={n:b for n,t,b in spe('art/chars/sect') if t==21}
+        for i,obj in objects.items():
+            if obj['type'].startswith('HIDDEN_WALL'):
+                kind = 1+3*kinds.index(obj['type'][11:])
+                data=art[f'sect{kind:04}.pcx']
+                w,h=struct.unpack_from('<HH',data)
+                anchor=data[5+w*h]
+                life=field('hp',i)
+                link=obj['links'][0] if obj['links'] else 0
+                if link and objects[link]['type']=='DEATH_SENSOR':
+                    link=-objects[link]['links'][0]
+                f.write(' {id=%d,x=%d,y=%d,first=%d,hp=%d,locked=%s,left=%d,w=%d,h=%d},\n' %
+                        (i,obj['x'],obj['y'],kind,25 if life==60 else life,link or 'false',
+                         obj['x']-anchor,w,h))
+        f.write('}\n')
+        for i,obj in objects.items():
+            if obj['type'] in ('START','NEXT_LEVEL','NEXT_LEVEL_TOP','TELE_BEAM'):
                 f.write('%s={x=%d,y=%d}\n'%(obj['type'],obj['x'],obj['y']))
 
-    for file,keys,w,h in [('gun2',['stopped','csht0001.pcx','csht0002.pcx']+
+    for file,keys,w,h in [('ant',[f'aisw{i:04}.pcx' for i in range(2,7)],43,34),
+                          ('chars/platform',['small_off','small_on'],62,17),
+                          ('misc',['console','console2','console_on','end_port1','end_port2'],105,69),
+                          ('chars/sect',[f'sect{i:04}.pcx' for i in range(1,25)],92,47),
+                          ('door',[f'door{i:04}.pcx' for i in range(1,6)],62,43),
+                          ('chars/teleport',['close']+[f'elec{i:04}.pcx' for i in range(1,16)]+[f'beam{i:04}.pcx' for i in range(1,6)],48,93),
+                          ('gun2',['stopped','csht0001.pcx','csht0002.pcx']+
                            [f'cspn{i:04}.pcx' for i in range(1,25)],39,33),
                           ('bold',[f'bold{i:04}.pcx' for i in range(1,5)],54,45)]:
         figures = {n:b for n,t,b in spe('art/'+file) if t==21}
@@ -108,7 +227,8 @@ def build(out):
             data = figures[key]
             fw,fh = struct.unpack_from('<HH',data)
             cx = data[5+fw*fh]
-            ox,oy = (25 if file=='bold' else 19)-cx,h-1-fh
+            ox,oy = (w-fw)//2,h-1-fh
+            if file=='bold': ox=25-cx
             assert ox>=1 and oy>=1 and ox+fw<w
             mask = Image.frombytes('L',(fw,fh),data[4:4+fw*fh]).point(lambda p:255 if p else 0)
             frame = Image.new('RGBA',(w,h))
@@ -116,11 +236,16 @@ def build(out):
             frame.paste('white',(0,0,w,h),frame.getchannel('A').filter(ImageFilter.MaxFilter(3)))
             frame.paste(gray(data).point(lambda p:255 if p>65 else 0),(ox,oy),mask)
             sheet.paste(frame,(i*w,0))
-        sheet.save(out/f'{file}-table-{w}-{h}.png')
-    for name in ('traps.lua','hazards.lua','switches-table-15-13.png','doors-table-26-62.png','trapdoors-table-52-18.png'):
+        sheet.save(out/f'{Path(file).name}-table-{w}-{h}.png')
+    for name in ('rocket-pack.png','firebomb-pack.png','missiles-table-20-20.png','guns-table-64-48.png','grenade-pack.png','grenades-table-16-16.png','heart.png','ammo.png','actors-table-64-48.png','effects-table-64-56.png','traps.lua','hazards.lua','switches-table-15-13.png','doors-table-26-62.png','trapdoors-table-52-18.png'):
         copyfile(ROOT/'source'/name,out/name)
+    (out/'weapons').mkdir(exist_ok=True)
+    for cue in ('auto','hostile','swap','scatter','rail'):
+        copyfile(ROOT/'source/weapons'/(cue+'.wav'),out/'weapons'/(cue+'.wav'))
+    copyfile(ROOT/"tests/encounters.lua",out/"encounters.lua")
+    copyfile(ROOT/"tests/runner.lua",out/"runner.lua")
     copyfile(ROOT/'tests/level01.lua',out/'main.lua')
-    (out/'pdxinfo').write_text('name=Abuse Level 01 Lab\nauthor=Local prototype\nbundleID=local.abuse.level01lab\nversion=0.44\nbuildNumber=44\n')
+    (out/'pdxinfo').write_text('name=Abuse Level 01 Lab\nauthor=Local prototype\nbundleID=local.abuse.level01lab\nversion=0.45\nbuildNumber=45\n')
 
 
 if __name__ == '__main__':

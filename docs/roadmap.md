@@ -6,10 +6,10 @@ essential to play, correctness or hardware performance.
 
 ## Remaining work estimate · baseline v0.28
 
-The 24-sector prototype can be played through. **0 of 22 full numbered maps**
-have been verified from original spawn to original exit. The target here is a
-faithful single-player campaign on hardware, including the trainer. Keep
-the current route playable while restoring systems. Leave extras until last.
+The 24-sector prototype can be played through. **1 of 22 original layouts**
+has a scripted spawn-to-exit route in the separate Lab. **0 of 22** have
+passed full hardware and fidelity review. The target is a faithful
+single-player campaign on hardware, including the trainer.
 
 The [map inventory](inventory.md) counts 9,576 objects across 91 source types
 and 7,336 links. Our crops contain 532 object origins and 8,698 of 368,850
@@ -53,18 +53,29 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Level 01 Lab v0.44
+### Level 01 Lab v0.45
 
-The separate inspection app loads the entire foreground in 20 sections.
-At most four section images are referenced by the camera at once.
-The 16 guns, five falling boulders and their triggers have scripted
-tests. Their collision currently uses static tiles and a point anchor.
-Verify scrolling, shot visibility and trigger order on hardware.
+The [route test](../tests/hazards.py) moves from the original start through
+all three save stations to the original exit, both continuously and with
+three reloads. It also checks the optional grenade cache, damage, retries,
+pickup handling and the ten inspection stops. The foreground streams from
+20 sections. The camera references at most four section images at once.
 
-Next, connect the player to the original start and verify the route to
-the first restart. Add hidden walls, moving platforms, teleporters and
-linked encounters along the route. Test boulder push, damage, destruction,
-shot cover, checkpoint recovery and the exit before counting Level 01 complete.
+The Lab imports the original tile boundaries, destructible panels, two
+platforms, linked doors, teleporters, ant placements and cracks, spray
+guns, boulders and supplies. Combat and movement use simplified collisions
+and deterministic timing. A closing door waits for the player to clear it.
+
+The following checks remain before campaign integration.
+
+1. Test the complete route on hardware, especially the lift edges, dense
+   ambushes, frame rate and save recovery after a power cycle.
+2. Compare ant pathfinding, trigger timing, splash damage, player knockback,
+   moving platform edges and boulder push and fragmentation with the source.
+3. Finish the electric pad relocation, timed object persistence, background
+   layers, pause map, grip choices and audio integration. Consolidate the
+   Lab and campaign movement and weapon code.
+4. Verify alternate paths, then connect the exit to the next level.
 
 ### Campaign gameplay status at v0.43
 
