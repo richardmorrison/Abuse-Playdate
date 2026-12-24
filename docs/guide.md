@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.40
+# Abuse for Playdate · v0.41
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -69,7 +69,8 @@ the weapon name and leaves shots already in flight unchanged.
 
 Each sector starts at 100 HP. Read the number beside the five 20 HP bars
 for the exact total. Standard ant shots cost 3 HP. A flyer rocket costs
-up to 11 HP depending on distance. Contact, floor strips and Vault bolts
+up to 11 HP depending on distance. An ant dive costs 3 HP. Walking ants and
+flyers cause no damage by touch. Floor strips and Vault bolts
 currently cost 15 HP. The prototype uses Medium scaling.
 
 Flyer rockets can lift you off a ledge or push you down during a jump.
@@ -273,6 +274,7 @@ the corridor’s background density so the targets stay visible.
 | 0.38 | First pickup selection, empty weapon priority and saved sector inventories. |
 | 0.39 | Directional flyer rocket knockback and airborne recovery checks. |
 | 0.40 | 100 HP, Medium healing and damage, partial bars and angled ant shot impulses. |
+| 0.41 | Original dive attack and player outlines, close pounces and harmless passive contact. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

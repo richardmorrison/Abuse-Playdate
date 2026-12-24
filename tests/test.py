@@ -316,7 +316,7 @@ for _,dir in ipairs({-1,1}) do
         keys={}
         for i=1,9 do pd.update() end
         assert(ant.x==x+100*dir and ant.ground and not ant.pouncing)
-        assert(p.hp==(dodge and 100 or 85))
+        assert(p.hp==(dodge and 100 or 97))
     end
 end
 print("Pounce wind-up, direction lock, contact and jump evasion passed")
@@ -497,9 +497,9 @@ sector=3
 reset()
 for _,x in ipairs(nodes) do
     p.x=x-7
-    assert(not contactHit({x=x+13,y=p.y}))
+    assert(not contactHit({x=x+13,y=p.y,pouncing=true,face=-1}))
     p.x=x+13
-    assert(not contactHit({x=x-7,y=p.y}))
+    assert(not contactHit({x=x-7,y=p.y,pouncing=true,face=1}))
 end
 -- A rail shot overlaps the far hitbox before its centre touches the node.
 for _,direction in ipairs({1,-1}) do
@@ -518,10 +518,25 @@ end
 sector=1
 reset()
 p.x=gate-4
-local other={x=gate+16,y=p.y}
+local other={x=gate+16,y=p.y,pouncing=true,face=-1}
 assert(not contactHit(other))
 station.door=105
 assert(contactHit(other))
+other.face=1
+assert(not contactHit(other))
+other.face=-1
+other.pouncing=nil
+assert(not contactHit(other))
+other.flying=true
+assert(not contactHit(other))
+sector=3
+reset()
+p.x=110
+enemies={{x=122,y=180,face=-1,hp=4,ground=true}}
+keys={}
+for i=1,20 do update() end
+assert(p.hp==97 and p.x==110 and p.push==0)
+print("Ant dive facing, harmless walking and flyer contact, close wall pounce passed")
 reset()
 enemies={}
 keys={}
@@ -1383,6 +1398,9 @@ print("Weapon sample format, timing and peak levels passed")
 import sys
 sys.path.insert(0, str(source.parent/'tools'))
 from campaign import service_crop, spe
+from contact import contact_data
+assert (source/'map.lua').read_text().endswith(contact_data())
+print("Attack frame and player boundaries match original figures")
 from level_objects import field_circuit, local_values
 
 entries = {name:data for name,_,data in spe('levels/level01')}

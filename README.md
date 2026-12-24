@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.40 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.41 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -17,6 +17,19 @@ the separate 27 Frabs maps are outside this build.
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
 
+## Ant attacks in v0.41
+
+Walking into an ant or brushing past a flyer no longer costs health.
+Watch for the ant’s dive pose, including during a running leap. Its
+forward attack deals 3 HP on Medium without pushing you. A nearby ant
+can still pounce when a wall is behind you.
+
+The [converter](tools/contact.py) reads the dive’s base damage of 4 and
+its attack outline from `ant.spe`, plus 21 player outlines from `cop.spe`.
+The game checks the edges against the current player pose using the
+[original collision approach](original/src/level.cpp#L423). Closed gates
+still block the hit. On hardware, try jumping over a dive in both directions.
+
 ## Health and combat in v0.40
 
 You start each sector with 100 HP. The five bars each hold 20 HP, and the
@@ -27,7 +40,7 @@ At full health you can leave it for the return trip.
 A [standard ant shot](original/src/cop.cpp#L941) costs 3 HP and pushes
 according to its angle. Flyer rockets cost up to 11 HP at the blast centre.
 Both use the [original damage multiplier](original/data/lisp/people.lsp#L329).
-The port still gives 32 frames of protection after a hit. Contact, floor
+The port still gives 32 frames of protection after a hit. Floor
 strips and custom Vault bolts use a provisional 15 HP per hit.
 
 ## Flyer rocket knockback in v0.39
@@ -469,7 +482,7 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.40 route passed scripted tests with both crank grips.
+   hardware test. The v0.41 route passed scripted tests with both crank grips.
    v0.21 hardware feedback was positive on gameplay and music. Check the
    new weapon mix on the console speaker and headphones.
 

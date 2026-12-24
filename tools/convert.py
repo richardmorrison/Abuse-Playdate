@@ -366,3 +366,7 @@ missile_frames.save(out/'missiles-table-20-20.png')
 for name in ('rocket','firebomb'):
  icon,_=bitmap(next(b for n,t,b in spe('art/chars/ammo') if n==name+'_small'),True)
  icon.save(out/(name+'-pack.png'))
+
+from contact import contact_data
+with (out/'map.lua').open('a') as f:
+ f.write(contact_data())

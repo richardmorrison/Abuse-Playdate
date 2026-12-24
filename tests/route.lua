@@ -39,7 +39,7 @@ crank=nil
 keys.r=true
 for i=1,106 do advance() end
 keys.r=false
-for i=1,300 do advance() end
+for i=1,3600 do advance() if state=="SIGNAL LOST" then break end end
 assert(state=='SIGNAL LOST')
 keys.b=true
 advance()
@@ -108,9 +108,11 @@ keys={a=true}
 for i=1,42 do advance() end
 keys={r=true,a=true}
 for i=1,200 do
- -- Turn back if the last ant dives past the player on the exit ledge.
- if p.x>=exitX-6 and #enemies==1 and enemies[1].x<p.x then
-  keys.l=p.face>0
+ -- Aim back at ants that dive past the player on the exit ledge.
+ if p.x>=exitX-6 and #enemies>0 and enemies[1].x<p.x then
+  local target=enemies[1]
+  crank=90+math.deg(math.atan(target.y-12-(p.y-19),target.x-p.x))
+  keys.l=false
   keys.r=false
  else keys={r=true,a=true} end
  keys.b=p.ground and p.x>1574 and p.x<1620
@@ -119,6 +121,7 @@ for i=1,200 do
 end
 print(state,p.x,p.y,#enemies,p.hp)
 assert(state=='SECTOR CLEAR')
+crank=nil
 local carryAuto=station.ammo
 keys={b=true}
 advance()
@@ -127,7 +130,7 @@ pd.gameWillPause()
 keys={r=true}
 for i=1,40 do advance() end
 keys={}
-for i=1,1800 do advance() if state=="SIGNAL LOST" then break end end
+for i=1,3600 do advance() if state=="SIGNAL LOST" then break end end
 assert(state=="SIGNAL LOST")
 keys={b=true}
 advance()
@@ -198,7 +201,7 @@ for i=1,6 do advance() end
 assert(#nodes==2)
 crank=nil
 keys={}
-for i=1,300 do advance() end
+for i=1,3600 do advance() if state=="SIGNAL LOST" then break end end
 assert(state=="SIGNAL LOST")
 keys={b=true}
 advance()

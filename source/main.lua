@@ -406,7 +406,7 @@ end
 
 local function damage(direction,pushX,pushY,base)
     if p.immune>0 or p.hp<=0 then return end
-    -- Contact, floor strips and custom Vault bolts use a provisional base of 20.
+    -- Floor strips and custom Vault bolts use a provisional base of 20.
     p.hp=math.max(0,p.hp-medium(base or 20))
     p.immune=32
     -- people.lsp holds each full-body flinch for four 15 Hz ticks.
@@ -630,12 +630,13 @@ end
 -- ant.cpp checks for a nearby target on the same floor and waits before
 -- jumping. Stagger checks on a repeatable schedule for the scripted route.
 local function canPounce(a,d)
-    if not a.ground or math.abs(d)>=100 or math.abs(d)<36 or math.abs(a.y-p.y)>=10 then return false end
+    if not a.ground or math.abs(d)>=100 or math.abs(a.y-p.y)>=10 then return false end
     if tick<(a.nextPounce or 0) then return false end
     if not a.phase then a.phase=math.floor(a.x/2)%8 end
     if (tick+a.phase)%8~=0 then return false end
     for x=a.x,a.x+a.face*100,a.face*4 do
-        if solid(x,a.y-15) or not solid(x,a.y) then return false end
+        if solid(x,a.y-15) then return (x-p.x)*a.face>6 end
+        if not solid(x,a.y) then return false end
     end
     return true
 end
@@ -649,12 +650,6 @@ local function clearRay(x,y,tx,ty)
         if solid(x+dx*i/n,y+dy*i/n) then return false end
     end
     return true
-end
-
-local function contactHit(a)
-    if p.immune>0 or a.crouch or math.abs(p.x-a.x)>=22 or math.abs(a.y-p.y)>=24 then return false end
-    -- Use the live collision map in both directions, including moving doors.
-    return clearRay(a.x,a.y-14,p.x,p.y-14)
 end
 
 local function antAim(a,d,vx)
@@ -1241,6 +1236,31 @@ local function bodyFrame()
     return idleFrames[1+math.floor(elapsed/2)%6]
 end
 
+-- level.cpp tests the attack edges against the current player outline.
+-- Work in player-relative coordinates without allocating transformed tables.
+local function contactHit(a)
+    if p.immune>0 or a.flying or antFrame(a)~=56 then return false end
+    local dx,dy=a.x-p.x,a.y-p.y
+    if math.abs(dx)>46 or math.abs(dy)>30 then return false end
+    if not clearRay(a.x,a.y-14,p.x,p.y-14) then return false end
+    local hit,body=antDive.hit,playerBounds[bodyFrame()]
+    for i=1,#hit-2,2 do
+        local x,y=dx+a.face*hit[i],dy+hit[i+1]
+        local ux,uy=a.face*(hit[i+2]-hit[i]),hit[i+3]-hit[i+1]
+        for j=1,#body-2,2 do
+            local vx,vy=p.face*(body[j+2]-body[j]),body[j+3]-body[j+1]
+            local det=ux*vy-uy*vx
+            if det~=0 then
+                local rx,ry=p.face*body[j]-x,body[j+1]-y
+                local t=(rx*vy-ry*vx)/det
+                local u=(rx*uy-ry*ux)/det
+                if t>=0 and t<=1 and u>=0 and u<=1 then return true end
+            end
+        end
+    end
+    return false
+end
+
 local function torsoOrigin()
     return p.x+(p.face<0 and 4 or 0),p.y+torsoOffsets[bodyFrame()]
 end
@@ -1419,7 +1439,7 @@ local function update()
                 pursueAnt(a,d,vx)
             end
             if contactHit(a) then
-                damage(p.x<a.x and -1 or 1)
+                damage(p.x<a.x and -1 or 1,0,0,antDive.damage)
                 if p.hp==0 then return end
             end
         end
