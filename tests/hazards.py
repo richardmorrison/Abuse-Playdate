@@ -414,6 +414,22 @@ if reload then
         error("Missing preview state "..key)
     end
     local function actor() return captured(pd.update,"p") end
+    -- A synthetic ladder in the running preview exercises the input path.
+    local testRoom=captured(pd.update,"room")
+    local feet=actor().y
+    local before=displayedWeapon()
+    testRoom.ladders={{x=actor().x,radius=5,top=feet-12,bottom=feet}}
+    frames(2,{u=true})
+    assert(actor().ladder and actor().y==feet-4 and displayedWeapon()==before)
+    frames(6,{u=true})
+    assert(actor().y==feet-12)
+    frames(2,{d=true})
+    assert(actor().y==feet-8)
+    frames(1,{b=true})
+    assert(not actor().ladder and actor().vy<0)
+    testRoom.ladders=nil
+    actions["Restart sector"]()
+    print("Ladder grab, hold, top rung, descent and jump passed")
     for i=1,weaponCount do
         if displayedWeapon():find("AUTO") then break end
         actions["Swap weapon"]()

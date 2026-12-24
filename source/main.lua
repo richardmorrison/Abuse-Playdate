@@ -1282,6 +1282,42 @@ for i=1,6 do
     autoTravel[i]=speed/2
 end
 
+-- Ladder bounds use the same foot position as vertical movement.
+local function climbLadder(direction,jump,dx)
+    if not room or not room.ladders then return false end
+    local ladder=p.ladder
+    if ladder and (jump or dx~=0 or math.abs(p.x-ladder.x)>ladder.radius) then
+        p.ladder=nil
+        if jump then p.vy=-10 end
+        return false
+    end
+    if not ladder and direction~=0 and not jump and dx==0 then
+        for _,candidate in ipairs(room.ladders) do
+            local inside=math.abs(p.x-candidate.x)<=candidate.radius
+                and p.y>=candidate.top and p.y<=candidate.bottom
+            if inside and ((direction<0 and p.y>candidate.top)
+                or (direction>0 and p.y<candidate.bottom)) then
+                ladder=candidate
+                p.ladder=ladder
+                break
+            end
+        end
+    end
+    if not ladder then return false end
+    p.vy,p.ground=0,false
+    for step=1,2 do
+        local ny=p.y+direction
+        if ny<ladder.top or ny>ladder.bottom or blocked(p.x,ny) then break end
+        p.y=ny
+    end
+    -- Stay on the top rung until the player steps sideways or jumps.
+    if p.y==ladder.bottom and direction>0 then
+        p.ladder=nil
+        p.ground=blocked(p.x,p.y+1)
+    end
+    return true
+end
+
 local function update()
     tick=tick+1
     p.immune=math.max(0,p.immune-1)
@@ -1293,13 +1329,18 @@ local function update()
     end
     local riding=station and stationUpdate()
     local dx=held(pd.kButtonRight)-held(pd.kButtonLeft)
+    local climbing=false
     if not riding then
         recoil()
+        local jump=pd.buttonJustPressed(pd.kButtonB)
+        climbing=climbLadder(held(pd.kButtonDown)-held(pd.kButtonUp),jump,dx)
         if dx~=0 then p.face=dx end
         move(p,dx*4)
         if boss then p.x=math.min(p.x,215) end
-        if pd.buttonJustPressed(pd.kButtonB) and p.ground then p.vy=-10 cue(playerVoice,310) end
-        vertical(p)
+        if not climbing then
+            if jump and p.ground then p.vy=-10 cue(playerVoice,310) end
+            vertical(p)
+        end
         if station then pushFields(station) end
     end
     p.walkSince=not riding and p.ground and oldX~=p.x and (wasWalking or tick) or nil
@@ -1330,7 +1371,7 @@ local function update()
         end
     end
     local previewSwap=levelPreview and p.grenades+p.missiles+p.firebombs>0
-    if not riding and not landing() and pd.buttonJustPressed(pd.kButtonUp)
+    if not climbing and not riding and not landing() and pd.buttonJustPressed(pd.kButtonUp)
         and (previewSwap or (not levelPreview and not pd.isCrankDocked())) then swap() end
     local angle
     if pd.isCrankDocked() then
