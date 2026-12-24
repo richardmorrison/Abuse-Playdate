@@ -102,6 +102,23 @@ The exit shows Level 01 complete. After one second the game enters Lockdown, the
    Lab and campaign movement and weapon code.
 4. Verify alternate paths, then connect the exit to the next level.
 
+### Level 02 coverage
+
+The original Level 02 data contains 346 objects, 43 object types and 173
+links. Thirty types also appear in Level 01. A shared type name alone
+does not establish that every configuration works in the Playdate runtime.
+
+Thirteen types occur in Level 02 and are absent from Level 01. Start the
+runtime review with traversal (21 ladders, six springs and two pushers).
+Check entry, release and collision at the end of movement in isolated
+test rooms. Then review hazards and actors (lava, tracking guns, ROB1
+and JUGGER). The remaining types to assess are BLOCK, GATE_OR, INDICATOR,
+MARKER, POWER_FAST and STEP.
+
+Lockdown remains the playable excerpt used to verify the transition, music,
+inventory and checkpoint return. The counts above describe the full source
+file and do not measure the excerpt's coverage.
+
 ### Campaign gameplay status at v0.43
 
 The original Level 01 object table contains eleven 20-round AUTO packs,
