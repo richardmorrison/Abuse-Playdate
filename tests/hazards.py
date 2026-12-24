@@ -201,10 +201,18 @@ frames(12,{})
 frames(22,{l=true})
 frames(10,{})
 assert(player.near==1 and x==79 and y==122)
+local drop
+for _,n in ipairs(supplies) do if n.linked then drop=n break end end
+assert(drop)
+local item=player.items[drop.id]
+item.active,item.y=true,drop.y+3
 frames(1,{d=true})
 frames(7,{})
 assert(saved.id==1 and player.notice=="Station 1 secured")
-if reload then play(true) end
+if reload then
+    play(true)
+    assert(player.items[drop.id].active and player.items[drop.id].y==saved["dropY"..drop.id])
+end
 assert(x==79 and y==122 and player.ground)
 frames(10,{l=true})
 frames(50,{})

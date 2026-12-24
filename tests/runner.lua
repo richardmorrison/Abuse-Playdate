@@ -185,7 +185,14 @@ function Runner.new(doors,hatches,resume,state)
                 if count>0 and key==saved.equipped then p.equipped=key end
             end
         end
-        for id,item in pairs(p.items) do item.taken=saved["item"..id]==true end
+        for _,n in ipairs(supplies) do
+            local item=p.items[n.id]
+            item.taken=saved["item"..n.id]==true
+            local height=saved["dropY"..n.id]
+            if n.linked and type(height)=="number" and height%1==0 and height>=n.y and height<1800 then
+                item.active,item.y=true,height
+            end
+        end
         for id,a in pairs(state.objects) do
             local hp=saved["actor"..id]
             if type(hp)=="number" and hp%1==0 and hp>=0 and hp<=a.hp then a.hp=hp end
@@ -599,7 +606,14 @@ function Runner.step(p,dx,jump,action,fire,angle)
                 if hp then p.saving["ant"..group.n.id.."_"..i]=hp end
             end
         end
-        for id,item in pairs(p.items) do if item.taken then p.saving["item"..id]=true end end
+        for _,n in ipairs(supplies) do
+            local item=p.items[n.id]
+            if item.taken then
+                p.saving["item"..n.id]=true
+            elseif n.linked and item.active then
+                p.saving["dropY"..n.id]=item.y
+            end
+        end
         for id,a in pairs(p.state.objects) do p.saving["actor"..id]=a.hp end
         for id,hp in pairs(p.life) do p.saving["wall"..id]=hp end
         for i=8,9 do p.saving["switch"..i]=p.doors[i].active end
