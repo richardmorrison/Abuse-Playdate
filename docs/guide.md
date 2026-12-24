@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.41
+# Abuse for Playdate · v0.42
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -95,6 +95,7 @@ At the title screen the same panel shows sector selection help.
    entrance. They repel you without damage and let shots through.
    Four ants drop behind you near the start. Turn and fire
    RAIL as they land. At the locked gate, step left to **LIFT** and press Down.
+   The hatch opens automatically during the ride and closes after arrival.
    Walk right along the lower passage to trigger four falling AUTO packs,
    each worth 20 rounds. Small squares on the map follow the packs.
    Each of the six hearts restores up to 15 HP
@@ -275,6 +276,7 @@ the corridor’s background density so the targets stay visible.
 | 0.39 | Directional flyer rocket knockback and airborne recovery checks. |
 | 0.40 | 100 HP, Medium healing and damage, partial bars and angled ant shot impulses. |
 | 0.41 | Original dive attack and player outlines, close pounces and harmless passive contact. |
+| 0.42 | Animated Service Lift hatch and isolated Level 01 trapdoor circuit tests. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

@@ -26,7 +26,7 @@ local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
  table.insert(fades,alpha)
 end,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={smoke=5,guns=96,missiles=32,actors=87,debris=12,flies=31,green=27,rockets=32,grenades=8,warden=5,effects=23,lights=4}
+local sizes={trapdoors=14,smoke=5,guns=96,missiles=32,actors=87,debris=12,flies=31,green=27,rockets=32,grenades=8,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -55,8 +55,33 @@ end},getReduceFlashing=function() return quietMode or false end,graphics=g,displ
 """)
 lua.execute((source/'score.lua').read_text())
 lua.execute((source/'map.lua').read_text())
+lua.execute((source/'traps.lua').read_text())
+lua.execute('''
+local c=Traps.new()
+Traps.step(c,1505,-570,true)
+Traps.step(c,1485,-540,true)
+Traps.step(c,1485,-570,false)
+assert(not c[6].active and c[161].remaining==0)
+for t=1,72 do
+    Traps.step(c,t==1 and 1504 or 0,t==1 and -541 or 0,t==1)
+    assert(c[6].active and c[161].active==(t>=21) and c[154].active==(t>=62))
+    for _,id in ipairs({158,159,160}) do
+        local door=c[id]
+        assert(door.frame==door.node.first+math.min(t-1,6))
+        assert(Traps.blocks(door,door.node.x+12,door.node.y-5)==(t<=4))
+    end
+    assert(c[49].frame==1+math.max(0,math.min(t-63,6)))
+    assert(Traps.blocks(c[49],1275,185)==(t<67))
+end
+assert(c[49].phase==2)
+for i=1,10 do Traps.animate(c[49],false) end
+assert(c[49].phase==0 and c[49].frame==1)
+c=Traps.new()
+assert(not c[6].active and c[154].remaining==0 and Traps.blocks(c[49],1275,185))
+print("One-use switch, four trapdoors, ordered delays, frame collision and reset passed")
+''')
 lua.execute((source/'effects.lua').read_text())
-lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','').replace('import "score"','')+"""
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "traps"','').replace('import "effects"','').replace('import "score"','')+"""
 assert(loadProgress()==1)
 saved={version=1,unlocked=25}
 assert(loadProgress()==1)
@@ -69,6 +94,7 @@ local advance=playdate.update
 """+(source.parent/"tests/route.lua").read_text())
 
 lua.execute("""
+for i=1,7 do assert(seen.trapdoors[i]) end
 for i=47,55 do assert(seen.actors[i],"missing player pose "..i) end
 for i=1,48 do assert(seen.guns[i]) end
 for i=1,23 do assert(seen.effects[i], "missing effect "..i) end
@@ -91,7 +117,7 @@ print("Effects and reduced flashing passed")
 
 lua.globals().quietMode=False
 # Relaunch with the previous run's persisted data.
-lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','').replace('import "score"','')+"""
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "traps"','').replace('import "effects"','').replace('import "score"','')+"""
 ;(function()
 assert(state=="intro" and selection==24 and intro.age==-60)
 keys={}
@@ -1258,7 +1284,7 @@ keys={}
 crank=nil
 playdate.getCrankPosition=function() return (-(crank or 0))%360 end
 """)
-lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','').replace('import "score"','')+"""
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "traps"','').replace('import "effects"','').replace('import "score"','')+"""
 assert(frontRight and unlocked==1)
 local advance=playdate.update
 """+(source.parent/"tests/route.lua").read_text())
@@ -1304,7 +1330,7 @@ audioAssets={["music/intro.pda"]=true,["music/abuse01.pda"]=true,
 audioLog={}
 keys={}
 """)
-lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','').replace('import "score"','')+"""
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "traps"','').replace('import "effects"','').replace('import "score"','')+"""
 pd.update()
 assert(audioLog["sfx/logo09"]==1)
 for i=1,60 do pd.update() end
@@ -1401,11 +1427,15 @@ from campaign import service_crop, spe
 from contact import contact_data
 assert (source/'map.lua').read_text().endswith(contact_data())
 print("Attack frame and player boundaries match original figures")
-from level_objects import field_circuit, local_values
+from level_objects import field_circuit, local_values, trap_circuit
 
 entries = {name:data for name,_,data in spe('levels/level01')}
 left,top,width,height = service_crop
 circuit = field_circuit(entries, left*30, top*15, width*30, height*15)
+traps = trap_circuit(entries,left*30,top*15)
+assert len(traps)==len(lua.globals().trapCircuit)==7
+for i,(index,values) in enumerate(traps,1):
+    assert dict(lua.globals().trapCircuit[i].items())==dict(id=index,**values)
 generated = lua.globals().serviceCircuit
 assert len(circuit) == len(generated)
 for i,(index,values) in enumerate(circuit,1):

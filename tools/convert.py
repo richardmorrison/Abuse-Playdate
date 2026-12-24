@@ -367,6 +367,31 @@ for name in ('rocket','firebomb'):
  icon,_=bitmap(next(b for n,t,b in spe('art/chars/ammo') if n==name+'_small'),True)
  icon.save(out/(name+'-pack.png'))
 
+from level_objects import trap_circuit
+doors={n:b for n,t,b in spe('art/chars/tdoor') if t==21}
+atlas=Image.new('RGBA',(52*7,18*2))
+bounds=[]
+for row,prefix in enumerate(('tdor','cdor')):
+ for col in range(7):
+  data=doors[f'{prefix}{col+1:04}.pcx']
+  im,cx=bitmap(data,True)
+  atlas.paste(im,(52*col+10-cx,18*row))
+  # Figure boundary coordinates are relative to the bottom anchor.
+  offset=4+struct.unpack_from('<H',data)[0]*16
+  count=data[offset+3]
+  points=data[offset+4:offset+4+2*count]
+  if points:
+   xs,ys=points[::2],points[1::2]
+   bounds.append('{'+','.join(map(str,(min(xs)-cx+1,min(ys)-15,max(xs)-cx+1,max(ys)-15)))+'}')
+  else:
+   bounds.append('false')
+atlas.save(out/'trapdoors-table-52-18.png')
+with (out/'map.lua').open('a') as f:
+ f.write('trapCircuit = {\n')
+ for index,node in trap_circuit(entries,service_crop[0]*30,service_crop[1]*15):
+  f.write('  {id='+str(index)+','+','.join(f'{k}={v}' for k,v in node.items())+'},\n')
+ f.write('}\ntrapBounds={'+','.join(bounds)+'}\n')
+
 from contact import contact_data
 with (out/'map.lua').open('a') as f:
  f.write(contact_data())

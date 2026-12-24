@@ -53,7 +53,7 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Gameplay status at v0.41
+### Gameplay status at v0.42
 
 The original Level 01 object table contains eleven 20-round AUTO packs,
 one five-round AUTO pack, eight two-grenade packs, three ten-grenade packs,
@@ -90,14 +90,17 @@ jumping between decks. Check both display settings.
 The entrance force fields now use the Level 01 delay chain. Check their
 contrast and pushback on hardware. The shaft trapdoor (object 49) depends
 on delay gates 154 and 161 and a one-use switch (object 6) 570 pixels above
-the crop. Keep the existing lift until its original trigger is accessible.
+the crop. The four doors, their frame boundaries and both delays now pass an isolated
+switch test. The lift drives the shaft animation in the crop. Once the
+upper rooms are accessible, connect switch 6 to the live doors, replace
+the temporary platform collision and verify descent and backtracking.
 
 | System | Implemented in the slices | Remaining before full Level 01 |
 | --- | --- | --- |
 | Damage and death | 100 HP, Medium healing and damage, two flinches, angled ant shots, directional flyer rocket impulses, pose-specific ant dive damage, normal death frames, immediate retry | Check close pounces and jump clearance on device. Floor strips are prototype placements with provisional damage. Verify source hazards, other difficulty settings and death variants. Test survivability with the retained 32-frame protection window. Compare rocket displacement on the 30 Hz port with the original 15 Hz motion. Check recovery and ledge collisions on hardware. |
 | Weapons and supplies | Four AUTO hits per ground ant, loaded and empty timing, linked supply drop, barrel collision, grenades, player rockets and firebombs | Verify projectile behaviour on device. Check the original ammo economy. Keep RAIL and SCATTER labelled as adaptations. |
 | Enemy movement and attacks | Clear-lane approach leaps, pounces, dodges, ledge pursuit, roof movement, linked flyers, paired and single rockets, blast falloff | Check enemy types and damage values against Level 01 encounters. |
-| Objects and hazards | Linked entrance fields, drop sensor, grounded power switch, lift, gates and spike reactions | Restore source switch chains, trap doors and hazard timing in small test scenes. Verify reset and backtracking. |
+| Objects and hazards | Linked entrance fields, drop sensor, grounded power switch, lift, gates and spike reactions | Test remaining switch doors and hazard timing in small scenes. Verify reset and backtracking. |
 
 On hardware, try a hit next to a closed gate, a retry during the death
 animation and a walk from the lower lift landing to POWER. Confirm the four

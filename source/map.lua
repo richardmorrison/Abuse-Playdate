@@ -148,6 +148,16 @@ linkedFlyers = {
   {x=540,y=104,green=true,sx=855,sy=140,rx=50,ry=50,delay=20,gap=3,total=2,maxX=10,maxY=5},
  },
 }
+trapCircuit = {
+  {id=6,x=1485,y=-570},
+  {id=49,source=154,first=1,x=1260,y=194},
+  {id=154,source=161,delay=40},
+  {id=158,source=6,first=8,x=1560,y=-541},
+  {id=159,source=6,first=8,x=1530,y=-541},
+  {id=160,source=6,first=1,x=1470,y=-541},
+  {id=161,source=6,delay=20},
+}
+trapBounds={{-9,-12,39,-1},{-4,-13,34,-1},{0,-13,30,-1},{0,-13,30,-1},false,false,false,{-9,-13,29,-1},{-7,-13,29,-1},{-5,-13,29,-1},{-3,-13,29,-1},false,false,false}
 antDive={damage=4,hit={1,-21,27,-20,27,-9,-1,-6,1,-21}}
 playerBounds={
   [1]={-13,0,-6,-28,2,-28,8,0,-13,0},

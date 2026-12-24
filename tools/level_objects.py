@@ -121,3 +121,44 @@ def field_circuit(entries, left, top, width, height):
                 and top <= obj['y'] < top+height):
             visit(index)
     return sorted(nodes.items())
+
+
+def trap_circuit(entries, left, top):
+    """Collect all Level 01 trapdoors and shared inputs in SPEC order."""
+    objects = object_table(entries)
+    values = local_values(entries['lvars'], len(objects))
+    nodes = {}
+    visiting = set()
+
+    def visit(index):
+        if index in nodes:
+            return
+        if index in visiting or index not in objects:
+            raise ValueError('Invalid trapdoor link')
+        visiting.add(index)
+        obj = objects[index]
+        kind = obj['type']
+        position = dict(x=obj['x'] - left, y=obj['y'] - top)
+        if obj['aistate']:
+            raise ValueError('Expected inactive trapdoor circuit')
+        if kind == 'SWITCH_ONCE':
+            node = position
+        else:
+            source, = obj['links']
+            visit(source)
+            if kind == 'GATE_DELAY':
+                delay, = values[index]
+                if delay <= 0:
+                    raise ValueError('Invalid trapdoor delay')
+                node = dict(source=source, delay=delay)
+            elif kind in ('TRAP_DOOR2', 'TRAP_DOOR3'):
+                node = dict(source=source, first=1 if kind == 'TRAP_DOOR2' else 8, **position)
+            else:
+                raise ValueError(f'Unsupported trapdoor input {kind}')
+        visiting.remove(index)
+        nodes[index] = node
+
+    for index, obj in objects.items():
+        if obj['type'] in ('TRAP_DOOR2', 'TRAP_DOOR3'):
+            visit(index)
+    return sorted(nodes.items())

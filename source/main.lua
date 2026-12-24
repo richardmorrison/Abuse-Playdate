@@ -1,9 +1,11 @@
 import "map"
+import "traps"
 import "effects"
 import "score"
 local pd,g=playdate,playdate.graphics
 pd.display.setRefreshRate(30)
 local scenes={assert(g.image.new("sector")),assert(g.image.new("relay")),assert(g.image.new("grid")),assert(g.image.new("vault"))}
+local trapArt=assert(g.imagetable.new("trapdoors"))
 local rockets=assert(g.imagetable.new("rockets"))
 local green,ambushX
 local flies=assert(g.imagetable.new("flies"))
@@ -208,6 +210,7 @@ local function reset(gear)
     station=sector==1 and {door=0,collected={},packs={},packY={},ammo=0,notice=0} or nil
     if station then
         station.circuit={}
+        station.hatch=Traps.new()[49]
         station.quiet=pd.getReduceFlashing()
         for _,node in ipairs(serviceCircuit) do
             station.circuit[node.id]={active=false,remaining=0}
@@ -496,12 +499,7 @@ local function fieldStep(s)
                 item.active=triggered(node)
             end
         elseif node.delay then
-            if item.remaining>0 then
-                item.remaining=item.remaining-1
-                if item.remaining==0 then item.active=not item.active end
-            elseif s.circuit[node.source].active~=item.active then
-                item.remaining=node.delay
-            end
+            Traps.delay(item,s.circuit[node.source].active,node.delay)
         else
             item.active=s.circuit[node.source].active
             if item.active and not item.bottom then
@@ -568,6 +566,9 @@ local function stationUpdate()
             cue(worldVoice,220)
         end
     end
+    -- The upper switch is outside this crop. The temporary lift drives
+    -- the same hatch animation while the existing platform carries the rider.
+    if tick%2==0 then Traps.animate(s.hatch,s.dest~=nil) end
     if s.dest then
         p.y=p.y+(s.dest>p.y and 5 or -5)
         if p.y==s.dest then
@@ -1525,7 +1526,7 @@ local function drawStation(camera)
     local s=station
     drawFields(s,camera)
     for y=upper,lower-10,10 do g.drawRect(shaft-8,y,16,2) end
-    g.fillRect(shaft-15,s.dest and p.y or upper,30,3)
+    if s.dest then g.fillRect(shaft-15,p.y,30,3) end
     if s.door<105 then
         local h=105-s.door
         g.fillRect(gate,75,12,h)
@@ -1820,6 +1821,10 @@ function pd.update()
             g.drawLine(b.lastX,b.lastY,b.x,b.y)
             g.drawRect(b.x-2,b.y-2,5,5)
         end
+    end
+    if station then
+        local hatch=station.hatch
+        trapArt:getImage(hatch.frame):draw(hatch.node.x-10,hatch.node.y-16)
     end
     if p.parts then
         drawDefeat()
