@@ -327,6 +327,20 @@ local function showTitle()
     intro=nil
     state="title"
 end
+-- Original traversal rooms for the Playdate preview.
+local previewRooms={
+    {name="Pump Gallery",width=560,roof="",strips={},
+     ladders={{x=80,radius=7,top=142,bottom=180}},
+     platforms={{left=89,right=225,y=142},{left=255,right=346,y=142}},
+     springs={{left=376,right=400,y=180,speed=11}},
+     pushers={},hazards={{left=150,right=193,top=175,bottom=181,damage=12}}},
+    {name="Transfer Hall",width=620,roof="",strips={},
+     ladders={{x=466,radius=7,top=146,bottom=180}},
+     platforms={{left=206,right=296,y=146},{left=330,right=456,y=146}},
+     springs={{left=152,right=179,y=180,speed=11}},
+     pushers={{left=60,right=127,top=174,bottom=180,speed=2}},
+     hazards={{left=274,right=317,top=176,bottom=181,damage=12}}}
+}
 local function restartPreview()
     levelPreview.endFrames=0
     weapon=levelPreview.gear.weapon
@@ -341,6 +355,12 @@ local function restartPreview()
         enemies,nodes,health,ambushX,backdrop={},nil,nil,nil,nil
         p.x,p.y=36,180
         exitX=765
+    elseif levelPreview.stage then
+        room=previewRooms[levelPreview.stage]
+        enemies,nodes,health,ambushX,backdrop={},nil,nil,nil,nil
+        p.x,p.y,p.hp=30,180,levelPreview.entryHealth
+        p.frame,p.ax,p.ay=13,1,0
+        exitX=room.width-28
     end
 end
 if levelPreview then
@@ -1544,6 +1564,12 @@ local function update()
         a.walkSince=not a.flying and not a.jumping and not a.pouncing and a.x~=oldX and (a.walkSince or tick) or nil
     end
     if state=="play" and not boss and p.x>=exitX and (not nodes or #nodes==0) and #enemies==0 and (not station or p.y<=upper and station.enabled) then
+        if levelPreview and not levelPreview.testBay and (levelPreview.stage or 0)<#previewRooms then
+            levelPreview.stage=(levelPreview.stage or 0)+1
+            levelPreview.gear,levelPreview.entryHealth=inventory(),p.hp
+            restartPreview()
+            return
+        end
         state="SECTOR CLEAR"
         if levelPreview then Score.select("victory") else unlock(sector+1,inventory()) end
         cue(worldVoice,880)
@@ -1889,7 +1915,7 @@ function pd.update()
     if state=="intro" then introFrame() return end
     if state=="title" then titleFrame() return end
     Effects.step(solid)
-    if state=="play" and levelPreview and not levelPreview.testBay and p.ground and not p.ladder and p.x<28
+    if state=="play" and levelPreview and not levelPreview.stage and not levelPreview.testBay and p.ground and not p.ladder and p.x<28
         and pd.buttonJustPressed(pd.kButtonDown) then
         levelPreview.testBay=true
         restartPreview()
@@ -1926,9 +1952,24 @@ function pd.update()
         backdrop:draw(x-math.floor((x*layer.xm+layer.xp)/layer.xd),
                       y-math.floor((y*layer.ym+layer.yp)/layer.yd))
     end
-    if levelPreview and levelPreview.testBay then
+    if levelPreview and (levelPreview.testBay or levelPreview.stage) then
         g.clear(g.kColorBlack)
         g.setColor(g.kColorWhite)
+        if levelPreview.stage then
+            -- Keep overhead fittings above the playable silhouette.
+            local left=math.max(0,(camera//80)*80)
+            for x=left,math.min(room.width,camera+400),80 do
+                if levelPreview.stage==1 then
+                    g.drawRect(x,60,80,9)
+                    g.drawRect(x+4,57,5,15)
+                    g.drawRect(x+40,69,8,14)
+                else
+                    g.drawLine(x,54,x+40,77)
+                    g.drawLine(x+40,77,x+80,54)
+                    g.drawLine(x,54,x+80,54)
+                end
+            end
+        end
         g.drawLine(0,180,room.width,180)
         for _,platform in ipairs(room.platforms) do
             g.drawRect(platform.left,platform.y,platform.right-platform.left+1,4)
@@ -1945,10 +1986,11 @@ function pd.update()
                 g.drawLine(x+3,spring.y-5,x+6,spring.y)
             end
         end
-        local belt=room.pushers[1]
-        for x=belt.left,belt.right-4,8 do
-            g.drawLine(x,174,x+4,177)
-            g.drawLine(x+4,177,x,180)
+        for _,belt in ipairs(room.pushers) do
+            for x=belt.left,belt.right-4,8 do
+                g.drawLine(x,174,x+4,177)
+                g.drawLine(x+4,177,x,180)
+            end
         end
     else foreground:draw(0,0) end
     Effects.light(p,shots,boss,station)
@@ -2093,6 +2135,8 @@ function pd.update()
             elseif p.x<700 then hint="B  Jump the gap or take the lower path"
             elseif p.x<=725 then hint="Down at the ladder to descend"
             else hint="Exit ahead    Return to start" end
+        elseif levelPreview and levelPreview.stage then
+            hint=room.name.."    >>"
         elseif levelPreview and p.x<28 then hint="Down  Enter movement test" end
         if p.packNotice and tick<p.packNotice then hint=p.message end
         label(station and stationHint() or hint,12,215)

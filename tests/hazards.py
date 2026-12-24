@@ -614,8 +614,22 @@ if reload then
         end
         crank=90+math.deg(math.atan(ty-(p.y-19),tx-p.x))
         frames(1,{a=true,r=move or not p.ground})
-        if captured(pd.update,"state")~="play" then break end
+        if captured(pd.update,"room").name=="Pump Gallery" or captured(pd.update,"state")~="play" then break end
     end
+    for _,name in ipairs({"Pump Gallery","Transfer Hall"}) do
+        assert(captured(pd.update,"room").name==name and selectedMusic==2)
+        local hp=actor().hp
+        actions["Restart sector"]()
+        assert(captured(pd.update,"room").name==name and actor().hp==hp)
+        for frame=1,250 do
+            local p=actor()
+            local jump=p.ground and ((name=="Pump Gallery" and p.x>=118 and p.x<145)
+                or (name=="Transfer Hall" and p.x>=249 and p.x<267))
+            frames(1,{r=true,b=jump})
+            if captured(pd.update,"state")~="play" or captured(pd.update,"room").name~=name then break end
+        end
+    end
+    print("Lockdown to Pump Gallery and Transfer Hall passed")
     assert(captured(pd.update,"state")=="SECTOR CLEAR" and selectedMusic=="victory")
     assert(messages["Demo complete"] and messages["Returning to start screen"])
     crank=nil

@@ -2,6 +2,10 @@
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
+## Level 02 preview route
+
+From the title press Right for Lockdown. Clear the gate and enemies to enter Pump Gallery. Climb its ladder for the upper path or cross the floor hazard. In Transfer Hall, follow the belt to the spring and jump the platform gap. Health and gear carry between rooms. Restart sector restores the current room entry. The far-right exit ends the demo.
+
 ## Hardware movement test
 
 Press **Right** on the title screen to start the playable Lockdown excerpt directly, using your current Level 01 checkpoint loadout when available. Press **Down** to enter the movement-test room.
@@ -110,7 +114,7 @@ python3 tools/level01.py
 ```
 
 Open `lab-build/Abuse.pdx` in the simulator or sideload
-`lab-build/Abuse-v0.67-Synth.pdx.zip`. Only the version changes in the
+`lab-build/Abuse-v0.68-Synth.pdx.zip`. Only the version changes in the
 download name. The enclosed folder stays `Abuse.pdx`. This build uses the original **Abuse** launcher
 art and bundle ID `local.abuse.sector01`. It replaces the playable campaign
 with Level 01 at 30 Hz with 15 Hz machinery. It leaves the `campaign`

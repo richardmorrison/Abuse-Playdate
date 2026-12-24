@@ -27,7 +27,7 @@ Left to walk against the belt. Walk into the stripe to test damage or jump acros
 Beyond the stripe, run right across the second spring to reach the upper walkway. Jump between its two platforms or drop to the lower passage. A ladder at the far edge of the second platform leads back down. Stop at the rails and press Down. Both paths meet at the exit. The route test also walks off the first platform and reaches the exit underneath the second platform. The pause map shows the platforms, ladders, springs, belt direction and striped damage zone.
 The exit returns to the title. **Restart sector** resets the test room.
 
-## Level 01 Lab v0.67 · playable from spawn to exit
+## Level 01 Lab v0.68 · playable from spawn to exit
 
 The [Level 01 build](docs/guide.md#level-01-lab) starts at the original
 spawn on the complete 3,000 × 1,800 foreground. Shoot through the right
@@ -53,7 +53,7 @@ Level 01 inherits the campaign crank grip until you choose a Level 01 grip.
 The Lab now scrolls the original background at one eighth of the camera
 speed and plays the campaign synth score. Open the system menu for the map
 and **Aim right** grip setting. The [build guide](docs/guide.md#level-01-lab)
-explains how to install `Abuse-v0.67-Synth.pdx.zip`.
+explains how to install `Abuse-v0.68-Synth.pdx.zip`.
 
 Ants deal melee damage during dives. Solid cover blocks boulder contact damage. Boulder and fragment hits can push the player sideways until blocked.
 
@@ -61,7 +61,7 @@ The sideload includes a quick-start guide and upstream author and license notice
 
 The Level 01 and Lockdown pause maps use the same outlined crosshair for your position. Lockdown also shows the remaining gate count.
 
-The exit shows **Level 01 complete**. Press B to revisit your latest checkpoint. After one second, the existing Lockdown sector opens as a Level 02 preview with the player’s weapons and ammunition. Up cycles AUTO and loaded launchers in the preview, including with the crank docked. Restart sector restores the entry loadout. Clear the gate and remaining hostiles, then reach the exit to hear the victory cue. The demo returns automatically to its start screen, where A resumes your checkpoint. The synth score switches from the Level 01 loop to the victory cue at the exit. Revisiting a checkpoint resumes the Level 01 music. A playable destination selects its own numbered cue on entry.
+The exit shows **Level 01 complete**. Press B to revisit your latest checkpoint. After one second, the existing Lockdown sector opens as a Level 02 preview with the player’s weapons and ammunition. Up cycles AUTO and loaded launchers in the preview, including with the crank docked. Restart sector restores the entry loadout. Clear the gate and remaining hostiles to enter Pump Gallery, then Transfer Hall. These two original Playdate traversal rooms carry health and gear forward. The Transfer Hall exit plays the victory cue. The demo returns automatically to its start screen, where A resumes your checkpoint. The synth score switches from the Level 01 loop to the victory cue at the exit. Revisiting a checkpoint resumes the Level 01 music. A playable destination selects its own numbered cue on entry.
 
 This is a traversal build. Enemy movement, collision and checkpoint state
 are approximations. Full Level 02 coverage and soundscape tuning remain open. A hardware playthrough reached the exit and confirmed that B returns to the last checkpoint.
