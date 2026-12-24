@@ -99,13 +99,13 @@ python3 tests/hazards.py
 python3 tools/level01.py
 ```
 
-Open `Level01.pdx` in the simulator or sideload
-`lab-build/Abuse-v0.43-Synth.pdx.zip`. Keep this filename across releases.
-The version in the filename is fixed. Inside, `Level01.pdx/pdxinfo` tracks
-the actual version (currently 0.46). Keep the campaign archive separate.
-The Lab launches in play mode at 30 Hz with 15 Hz machinery. Its
-`local.abuse.level01lab` bundle ID and `level01` save are separate from
-the campaign. The Lab replaces the earlier inspection app.
+Open `lab-build/Abuse.pdx` in the simulator or sideload
+`lab-build/Abuse-v0.47-Synth.pdx.zip`. Only the version changes in the
+download name. The enclosed folder stays `Abuse.pdx`. This build uses the original **Abuse** launcher
+art and bundle ID `local.abuse.sector01`. It replaces the playable campaign
+with Level 01 at 30 Hz with 15 Hz machinery. It leaves the `campaign`
+save alone. The older standalone Lab entry and its checkpoints stay
+separate. Expect a fresh start when switching from that entry.
 
 | Control | Action |
 | --- | --- |
@@ -133,7 +133,7 @@ the campaign. The Lab replaces the earlier inspection app.
    to the shaft near x=1,695 and wait for its delayed hatch.
 4. **Station 3.** At the bottom, travel right to x=2,340. Press Down at the
    door. Walk right onto the electric pad near x=1,470 and press Down again.
-   After the transfer, walk right to the console near x=1,413.
+   Wait one second for the fade, then walk right to the console near x=1,413.
 5. **Exit.** Head right past the sensor and follow the timed doors as they
    open. Operate the portal near x=2,160. Cross the boulder room to the right
    and press Down at the exit near x=2,715. The Lab ends there.
@@ -141,7 +141,7 @@ the campaign. The Lab replaces the earlier inspection app.
 The top right shows map coordinates. A save restores position, full health,
 ammo, collected supplies, breakable wall state, paired switches and recorded
 enemy damage. Saves also retain door and hatch phases, control timers,
-floor triggers and lift progress. Active shots and live enemy positions reset. Starting
+floor triggers, boulder motion and lift progress. Active shots and live enemy positions reset. Starting
 over preserves the saved position until you save again. Returning from
 inspection resumes the last save.
 

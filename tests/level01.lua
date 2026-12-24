@@ -213,6 +213,7 @@ function pd.update()
     g.setLineWidth(1)
     g.setColor(g.kColorBlack)
     if player then
+        for _,b in ipairs(player.fragments) do rocks:getImage(5):draw(b.x-25,b.y-43) end
         Runner.draw(player)
     else
         g.drawRect(x-6,y-6,13,13)

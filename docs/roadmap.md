@@ -53,7 +53,7 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Level 01 Lab v0.46
+### Level 01 Lab v0.47
 
 The [route test](../tests/hazards.py) moves from the original start through
 all three save stations to the original exit, both continuously and with
@@ -69,6 +69,8 @@ and deterministic timing. A closing door waits for the player to clear it.
 The Lab now shares campaign dive hit detection and handles short ledges.
 It restores lift and circuit state at checkpoints and includes parallax,
 a pause map, saved crank preferences and campaign synth cues.
+The original launcher assets and bundle ID are shared. Both electric pad
+directions, boulder motion recovery and fragment impacts have scripted tests.
 
 The following checks remain before campaign integration.
 
@@ -76,7 +78,7 @@ The following checks remain before campaign integration.
    ambushes, frame rate and save recovery after a power cycle.
 2. Compare ant pathfinding, trigger timing, splash damage, player knockback,
    moving platform edges and boulder push and fragmentation with the source.
-3. Finish electric pad relocation, transient object recovery and remaining
+3. Check pad timing on hardware and finish transient object recovery and remaining
    sound effects. Check map readability, grip settings and synth playback
    on hardware. Consolidate the
    Lab and campaign movement and weapon code.

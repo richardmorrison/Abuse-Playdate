@@ -122,6 +122,18 @@ local function machinery(p,data,restore)
             end
         end
     end
+    for _,n in ipairs(actors) do
+        if n.vx then
+            local a=p.state.objects[n.id]
+            local key="rock"..n.id
+            local y=field(key.."y",a.y,0,1799)
+            local vy=field(key.."vy",a.vy,-64,64)
+            local spin=field(key.."spin",a.spin,0,11)
+            if restore and not Hazards.solid(a.x,y) then
+                a.y,a.vy,a.spin,a.frame=y,vy,spin,1+spin//3
+            end
+        end
+    end
     circuit(p.doors,"door")
     circuit(p.hatches,"hatch")
     circuit(p.state.controls,"control")
@@ -141,7 +153,7 @@ end
 
 function Runner.new(doors,hatches,resume,state)
     local p={hp=100,immune=0,ammo=0,grenades=0,missiles=0,firebombs=0,owned={},rounds={},items={},state=state,x=START.x,y=START.y,face=1,vy=0,tick=0,doors=doors,hatches=hatches,
-        life={},portalFrames={},floorGate={remaining=0,active=false},falling={},shots={},bursts={},cool=0,angle=0,body=11}
+        fragments={},life={},portalFrames={},floorGate={remaining=0,active=false},falling={},shots={},bursts={},cool=0,angle=0,body=11}
     for _,n in ipairs(supplies) do
         p.items[n.id]={x=n.x,y=n.y,active=not n.linked and (not n.source or n.source==0)}
     end
@@ -226,6 +238,19 @@ function Runner.incoming(p,x,y)
     return false
 end
 
+-- Launch velocities from bolder_ai in duong.lsp.
+local debris={{-4,-8},{4,-9},{2,-5},{-3,-5},{-1,2}}
+local function damageActor(p,n,a,damage)
+    if damage<=0 or a.hp<=0 or (n.delay and a.frame==1) then return end
+    a.hp=math.max(0,a.hp-damage)
+    if a.hp>0 then return end
+    table.insert(p.bursts,{x=a.x,y=a.y-15,age=0})
+    if n.delay then return end
+    for _,v in ipairs(debris) do
+        table.insert(p.fragments,{x=a.x,y=a.y,vx=v[1],vy=v[2],age=0})
+    end
+end
+
 local function hitActor(p,x,y)
     for _,a in ipairs(p.ants) do
         if a.hp>0 and math.abs(a.x-x)<10 and y<a.y and y>a.y-26 then
@@ -236,10 +261,7 @@ local function hitActor(p,x,y)
     for _,n in ipairs(actors) do
         local a=p.state.objects[n.id]
         if a.hp>0 and math.abs(a.x-x)<(n.delay and 16 or 20) and y<=a.y and y>a.y-(n.delay and 30 or 40) then
-            if not n.delay or a.frame~=1 then
-                a.hp=math.max(0,a.hp-5)
-                if a.hp==0 then table.insert(p.bursts,{x=a.x,y=a.y-15,age=0}) end
-            end
+            damageActor(p,n,a,5)
             return true
         end
     end
@@ -247,8 +269,8 @@ end
 
 local function blast(p,b)
     local radius=b.kind=="firebombs" and 60 or 40
-    local power=b.kind=="firebombs" and 40 or b.kind=="missiles" and 50 or 36
-    if b.kind~="firebombs" then cues.scatter:play(1) end
+    local power=b.kind=="fragment" and 15 or b.kind=="firebombs" and 40 or b.kind=="missiles" and 50 or 36
+    if b.kind~="firebombs" and b.kind~="fragment" then cues.scatter:play(1) end
     table.insert(p.bursts,{x=b.x,y=b.y,age=0})
     local function amount(a)
         local dx,dy=math.abs(a.x-b.x),math.min(math.abs(a.y-b.y),math.abs(a.y-28-b.y))
@@ -262,10 +284,39 @@ local function blast(p,b)
         end
         return math.floor((radius-d)*power/radius)
     end
+    if b.kind=="fragment" then
+        local damage=amount(p)
+        if damage>=2 then Runner.damage(p,damage) end
+    end
     for _,a in ipairs(p.ants) do Encounter.hit(p,a,amount(a)) end
     for _,n in ipairs(actors) do
         local a=p.state.objects[n.id]
-        if not n.delay or a.frame~=1 then a.hp=math.max(0,a.hp-amount(a)) end
+        damageActor(p,n,a,amount(a))
+    end
+end
+
+local function stepFragments(p)
+    for i=#p.fragments,1,-1 do
+        local b=p.fragments[i]
+        b.vy,b.age=b.vy+1,b.age+1
+        local sx=b.vx<0 and -1 or 1
+        for j=1,math.abs(b.vx) do
+            if solid(p,b.x+sx,b.y) then b.vx=-b.vx break end
+            b.x=b.x+sx
+        end
+        local sy=b.vy<0 and -1 or 1
+        for j=1,math.abs(b.vy) do
+            if solid(p,b.x,b.y+sy) then
+                if sy>0 then
+                    table.remove(p.fragments,i)
+                    b.kind="fragment"
+                    blast(p,b)
+                else b.vy=-b.vy end
+                break
+            end
+            b.y=b.y+sy
+        end
+        if b.age>=90 and p.fragments[i]==b then table.remove(p.fragments,i) end
     end
 end
 
@@ -434,10 +485,10 @@ local function travel(p,action)
         end
         if dx<20 and dy<30 then p.portal=id end
     end
-    if action and p.portal then
+    if action and p.portal and not p.travel then
         local n=portals[p.portal]
         p.travel=n
-        p.time=n.pad and 30 or 1
+        p.time=n.pad and 31 or 1
     end
     if p.travel then
         local n=p.travel
@@ -570,7 +621,10 @@ function Runner.step(p,dx,jump,action,fire,angle)
         if e.age>=14 then table.remove(p.bursts,i) end
     end
     shoot(p,fire)
-    if p.tick%2==0 then explode(p) end
+    if p.tick%2==0 then
+        stepFragments(p)
+        explode(p)
+    end
 end
 
 function Runner.hint(p)
@@ -596,6 +650,12 @@ function Runner.hostile(p)
     end
 end
 
+local function drawActor(fade,image,x,y,flip)
+    if fade>0 and not pd.getReduceFlashing() then
+        image:drawFaded(x,y,1-fade/15,g.image.kDitherTypeBayer8x8,flip or g.kImageUnflipped)
+    else image:draw(x,y,flip or g.kImageUnflipped) end
+end
+
 function Runner.draw(p)
     consoles:getImage(4):draw(NEXT_LEVEL_TOP.x-52,NEXT_LEVEL_TOP.y-67)
     consoles:getImage(5):draw(NEXT_LEVEL.x-52,NEXT_LEVEL.y-67)
@@ -610,7 +670,7 @@ function Runner.draw(p)
     end
     for id,n in pairs(portals) do
         if n.pad then
-            local frame=p.travel==n and 2+(29-p.time)//2 or 1
+            local frame=p.travel==n and 2+(30-p.time)//2 or 1
             if pd.getReduceFlashing() then frame=1 end
             pads:getImage(frame):draw(n.x-24,n.y-91)
         else
@@ -640,10 +700,12 @@ function Runner.draw(p)
     if p.immune>0 and not pd.getReduceFlashing() and p.immune%4>=2 then
         g.setImageDrawMode(g.kDrawModeFillWhite)
     end
-    sprites:getImage(p.body):draw(p.x-32,p.y-46,p.face<0 and g.kImageFlippedX or g.kImageUnflipped)
+    -- TELE2 runs fifteen pictures at 15 Hz. Fade both sprite layers together.
+    local fade=p.travel and p.travel.pad and (30-p.time)//2 or 0
+    drawActor(fade,sprites:getImage(p.body),p.x-32,p.y-46,p.face<0 and g.kImageFlippedX or g.kImageUnflipped)
     local pose=1+math.floor(p.angle/15+0.5)%24
     local torso=p.equipped and weaponArt:getImage(poses[p.equipped]+pose) or sprites:getImage(12+pose)
-    torso:draw(p.x-32+(p.face<0 and 4 or 0),p.y+torsoOffsets[p.body]-46)
+    drawActor(fade,torso,p.x-32+(p.face<0 and 4 or 0),p.y+torsoOffsets[p.body]-46)
     g.setImageDrawMode(g.kDrawModeCopy)
     g.setColor(g.kColorWhite)
     for _,b in ipairs(p.shots) do g.drawLine(b.px,b.py,b.x,b.y) end

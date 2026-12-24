@@ -4,11 +4,14 @@ import tempfile
 import subprocess
 from zipfile import ZipFile, ZIP_DEFLATED
 from pathlib import Path
-from shutil import copyfile
+from shutil import copyfile, copytree
 from PIL import Image, ImageFilter, ImageDraw
 from campaign import ROOT, DATA, spe
 from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
+
+
+VERSION="0.47"
 
 
 def hazards(entries):
@@ -253,7 +256,7 @@ def build(out):
                           ('chars/teleport',['close']+[f'elec{i:04}.pcx' for i in range(1,16)]+[f'beam{i:04}.pcx' for i in range(1,6)],48,93),
                           ('gun2',['stopped','csht0001.pcx','csht0002.pcx']+
                            [f'cspn{i:04}.pcx' for i in range(1,25)],39,33),
-                          ('bold',[f'bold{i:04}.pcx' for i in range(1,5)],54,45)]:
+                          ('bold',[f'bold{i:04}.pcx' for i in range(1,5)]+["bsmall"],54,45)]:
         figures = {n:b for n,t,b in spe('art/'+file) if t==21}
         sheet = Image.new('RGBA',(w*len(keys),h))
         for i,key in enumerate(keys):
@@ -278,19 +281,23 @@ def build(out):
     copyfile(ROOT/"tests/encounters.lua",out/"encounters.lua")
     copyfile(ROOT/"tests/runner.lua",out/"runner.lua")
     copyfile(ROOT/'tests/level01.lua',out/'main.lua')
-    (out/'pdxinfo').write_text('name=Abuse Level 01 Lab\nauthor=Local prototype\nbundleID=local.abuse.level01lab\nversion=0.46\nbuildNumber=46\n')
+    # Keep the same launcher identity and art as the campaign.
+    copytree(ROOT/'source/launcher',out/'launcher')
+    info=dict(line.split('=',1) for line in (ROOT/'source/pdxinfo').read_text().splitlines() if line)
+    info.update(version=VERSION,buildNumber=VERSION.split(".")[1])
+    (out/'pdxinfo').write_text(''.join(f'{key}={value}\n' for key,value in info.items()))
 
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as folder:
         build(Path(folder))
-        bundle=ROOT/'Level01.pdx'
+        bundle=ROOT/'lab-build'/'Abuse.pdx'
+        bundle.parent.mkdir(exist_ok=True)
         subprocess.run(['pdc',folder,str(bundle)],check=True)
-        # Stable sideload names. Only pdxinfo carries the build version.
-        archive=ROOT/'lab-build'/'Abuse-v0.43-Synth.pdx.zip'
-        archive.parent.mkdir(exist_ok=True)
+        # Version the download while preserving the installed app identity.
+        archive=ROOT/'lab-build'/f'Abuse-v{VERSION}-Synth.pdx.zip'
         with ZipFile(archive,'w',compression=ZIP_DEFLATED) as packed:
             for item in sorted(bundle.rglob('*')):
                 if item.is_file() and not item.name.startswith('.'):
-                    packed.write(item,item.relative_to(ROOT))
+                    packed.write(item,item.relative_to(bundle.parent))
         print(archive)

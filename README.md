@@ -17,13 +17,17 @@ the separate 27 Frabs maps are outside this build.
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
 
-## Level 01 Lab v0.46 · playable from spawn to exit
+## Level 01 Lab v0.47 · playable from spawn to exit
 
-The [separate Lab build](docs/guide.md#level-01-lab) starts at the original
+The [Level 01 build](docs/guide.md#level-01-lab) starts at the original
 spawn on the complete 3,000 × 1,800 foreground. Shoot through the right
 wall for grenades, then head left to Station 1. **Down** saves at a console,
 operates switches, rides lifts and activates the exit. The Lab uses its
-own save and leaves the 24-sector campaign alone.
+own save. Sideloading this test build updates **Abuse** and replaces the
+24-sector campaign executable. Campaign progress uses a separate save key.
+The original launcher card, icons, animations and wrapping paper are back.
+Electric pads fade the player during transfer. Destroyed boulders release
+five fragments that explode on landing.
 
 The scripted route reaches the exit both continuously and after reloading
 at each of the three stations. It checks both lifts, the collapsing floor,
@@ -35,7 +39,7 @@ menu to explore with the free cursor.
 The Lab now scrolls the original background at one eighth of the camera
 speed and plays the campaign synth score. Open the system menu for the map
 and **Aim right** grip setting. The [build guide](docs/guide.md#level-01-lab)
-explains the fixed download name `Abuse-v0.43-Synth.pdx.zip`.
+explains how to install `Abuse-v0.47-Synth.pdx.zip`.
 
 This is a traversal build. Enemy movement, collision and checkpoint state
 are approximations. The full soundscape and transition

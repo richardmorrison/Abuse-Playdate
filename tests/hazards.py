@@ -13,7 +13,10 @@ with TemporaryDirectory() as folder:
     path=Path(folder)
     build(path)
     info=(path/'pdxinfo').read_text().splitlines()
-    assert 'name=Abuse Level 01 Lab' in info and 'bundleID=local.abuse.level01lab' in info
+    assert {'name=Abuse','bundleID=local.abuse.sector01','imagePath=launcher'} <= set(info)
+    for name in ('card.png','icon.png','wrapping-pattern.png','launchImage.png',
+                 'card-highlighted/animation.txt','icon-highlighted/animation.txt','launchImages/1.png'):
+        assert (path/'launcher'/name).is_file(),name
     with Image.open(path/'backdrop.png') as back:
         assert back.size==(725,435) and back.getbbox()
     with Image.open(path/'overview.png') as overview:
@@ -83,8 +86,9 @@ print("Five boulder sensors, saved velocities and terrain bounces passed")
 lua.execute("""
 local function noop() end
 keys={}
-local sizes={ant=5,grenades=8,platform=2,misc=5,guns=96,missiles=32,actors=87,sect=24,door=5,teleport=21,effects=23,bold=4,gun2=27,switches=4,doors=6,trapdoors=14}
-local img={draw=noop}
+local sizes={ant=5,grenades=8,platform=2,misc=5,guns=96,missiles=32,actors=87,sect=24,door=5,teleport=21,effects=23,bold=5,gun2=27,switches=4,doors=6,trapdoors=14}
+local fades=0
+local img={draw=noop,drawFaded=function(self,x,y,alpha) assert(alpha>0 and alpha<1) fades=fades+1 end}
 local function atlas(name)
  return {getImage=function(self,id) assert(id>=1 and id<=sizes[name]) return img end}
 end
@@ -123,6 +127,37 @@ local function frames(n,k)
     keys=k
     for i=1,n do pd.update() end
 end
+for _,id in ipairs({104,105}) do
+    local n=portals[id]
+    local dest=portals[n.dest]
+    player.x,player.y=n.x,n.y-16
+    fades=0
+    frames(30,{d=true})
+    assert(player.travel==n and player.time==1 and fades==56)
+    frames(1,{})
+    assert(not player.travel and player.x==dest.x and player.y==dest.y-16)
+end
+print("Both pad directions, repeated presses and fifteen animation frames passed")
+play(false)
+local rock=player.state.objects[295]
+rock.y,rock.vy,rock.spin=218,4,8
+local snapshot={}
+machinery(player,snapshot,false)
+play(false)
+machinery(player,snapshot,true)
+rock=player.state.objects[295]
+assert(rock.y==218 and rock.vy==4 and rock.spin==8 and rock.frame==3)
+print("Moving boulder height, speed and rotation restored")
+play(false)
+player.x,player.y=159,84
+local testRock={hp=40,x=167,y=40}
+damageActor(player,{},testRock,40)
+damageActor(player,{},testRock,40)
+assert(#player.fragments==5 and player.fragments[2].vy==-9)
+for i=1,40 do stepFragments(player) end
+assert(#player.fragments==0 and #player.bursts==6 and player.hp<100)
+print("Boulder breakup, fragment landings and splash damage passed")
+play(false)
 frames(12,{})
 assert(x==167 and y==79 and player.ground)
 frames(1,{b=true})
