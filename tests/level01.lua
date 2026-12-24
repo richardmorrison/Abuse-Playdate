@@ -173,6 +173,7 @@ local function completion()
     g.setImageDrawMode(g.kDrawModeCopy)
     if nextLevel and clock-player.finishedAt>=30 and not player.advancing then
         player.advancing=true
+        Score.select(NEXT_LEVEL.destination)
         nextLevel()
     end
 end

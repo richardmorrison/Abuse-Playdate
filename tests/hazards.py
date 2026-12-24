@@ -33,7 +33,9 @@ with TemporaryDirectory() as folder:
     for module in ('level','melee','traps','hazards'):
         modules.append((path/(module+'.lua')).read_text())
         lua.execute(modules[-1])
+    packaged_score=(path/'score.lua').read_text()
     app=(path/'main.lua').read_text()
+    assert 'import "score"' in app
 
 lua.execute("""
 assert(#actors==21 and #inputs==8 and #terrain==120 and #terrain[1]==100)
@@ -110,12 +112,16 @@ playdate={setMenuImage=function(image) menuImage=image end,
  buttonIsPressed=function(k) return keys[k] end,buttonJustPressed=function(k) return keys[k] end,
  graphics=setmetatable({image={new=function(name) assert(name==400 or name=="overview" or name=="backdrop" or name=="rocket-pack" or name=="firebomb-pack" or name=="grenade-pack" or name=="ammo" or name=="heart" or name:match("^room[0-4]_[0-3]$")) return img end},
  imagetable={new=atlas}},{__index=function() return noop end})}
-"""+(Path(__file__).resolve().parents[1]/"source/score.lua").read_text()+(Path(__file__).parent/"encounters.lua").read_text()+(Path(__file__).parent/"runner.lua").read_text()+'\n'.join(line for line in app.splitlines() if not line.startswith('import '))
+"""+packaged_score+"""
+local selectedMusic
+local selectCue=Score.select
+Score.select=function(key) selectedMusic=key selectCue(key) end
+"""+(Path(__file__).parent/"encounters.lua").read_text()+(Path(__file__).parent/"runner.lua").read_text()+'\n'.join(line for line in app.splitlines() if not line.startswith('import '))
 
 checkpoints={}
 lua.globals().record_checkpoint=lambda data: checkpoints.update({data.id:json.dumps(dict(data.items()))})
 lua.execute(runtime_source+"""
-assert(player.x==167 and player.y==43)
+assert(player.x==167 and player.y==43 and selectedMusic==1)
 for _,dir in ipairs({-1,1}) do
     for _,height in ipairs({15,30,45}) do
         local a={x=0,y=100,vy=0,ground=true,wait=200,face=dir,hp=15}
@@ -357,7 +363,7 @@ go(1,{d=true})
 assert(x==1710 and y==167)
 go(250,{r=true})
 go(1,{d=true})
-assert(player.done and player.exit and NEXT_LEVEL.destination==2)
+assert(player.done and player.exit and NEXT_LEVEL.destination==2 and selectedMusic=="victory")
 local messages={}
 g.drawText=function(text) messages[text]=true end
 frames(35,{})
@@ -368,12 +374,12 @@ player.finishedAt=clock
 frames(29,{})
 assert(transitions==0)
 frames(3,{})
-assert(transitions==1)
+assert(transitions==1 and selectedMusic==2)
 playableDestinations[2]=nil
 g.drawText=nil
 local exitHP=player.hp
 frames(1,{b=true})
-assert(not player.done and player.near==3 and player.hp==100)
+assert(not player.done and player.near==3 and player.hp==100 and selectedMusic==1)
 frames(8,{l=true})
 assert(player.x<saved.x)
 play(true)

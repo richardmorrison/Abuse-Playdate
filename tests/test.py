@@ -1439,6 +1439,10 @@ for _,key in ipairs({"intro",1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,
         audioLog={}
         for frame=1,300 do Score.update() end
         assert(not next(audioLog))
+    else
+        audioLog={}
+        for frame=1,300 do Score.update() end
+        assert(next(audioLog))
     end
 end
 print("All synth cues, loops and victory ending passed")
