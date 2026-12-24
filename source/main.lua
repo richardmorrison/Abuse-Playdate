@@ -24,16 +24,23 @@ local function loadProgress()
     return 1
 end
 -- Keep grip preferences independent of campaign unlocks.
-local function loadGrip()
+local function loadControls()
     local ok,data=pcall(pd.datastore.read,"controls")
-    return ok and type(data)=="table" and data.frontRight==true
+    return ok and type(data)=="table" and data or {}
 end
-local frontRight=loadGrip()
-local gripSaveFailed=false
+local settings=loadControls()
+local frontRight=settings.frontRight==true
+local originalShots=settings.originalShots==true
+local soundOptions=false
+local settingsSaveFailed=false
+local function saveControls()
+    local ok,written=pcall(pd.datastore.write,{frontRight=frontRight,originalShots=originalShots},"controls")
+    local saved=loadControls()
+    settingsSaveFailed=not ok or written==false or saved.frontRight~=frontRight or saved.originalShots~=originalShots
+end
 local function toggleGrip()
     frontRight=not frontRight
-    local ok,written=pcall(pd.datastore.write,{frontRight=frontRight},"controls")
-    gripSaveFailed=not ok or written==false or loadGrip()~=frontRight
+    saveControls()
 end
 local function crankAngle(position)
     -- Reflect horizontally around the vertical axis. Up and down stay fixed.
@@ -86,7 +93,7 @@ for name,volume in pairs({auto=0.24,rail=0.25,scatter=0.21,hostile=0.17,swap=0.1
     weaponSounds[name]=player
 end
 local function fireSound(name)
-    local override=(name=="auto" or name=="hostile") and sample("zap2")
+    local override=originalShots and (name=="auto" or name=="hostile") and sample("zap2")
     local player=override or weaponSounds[name]
     player:play(1)
 end
@@ -218,6 +225,7 @@ local function showIntro(withLogo)
     end
 end
 local function showTitle()
+    soundOptions=false
     stopOpeningAudio()
     if not intro then playMusic("intro") end
     if not intro then selection=unlocked end
@@ -988,7 +996,32 @@ local function introFrame()
     intro.age=intro.age+1
 end
 
+local function soundFrame()
+    local available=sample("zap2")
+    if pd.buttonJustPressed(pd.kButtonB) then soundOptions=false end
+    if available and (pd.buttonJustPressed(pd.kButtonLeft) or pd.buttonJustPressed(pd.kButtonRight)) then
+        originalShots=not originalShots
+        saveControls()
+    end
+    if pd.buttonJustPressed(pd.kButtonA) then fireSound("auto") end
+    g.setDrawOffset(0,0)
+    g.clear(g.kColorBlack)
+    label("WEAPON SOUNDS",20,20)
+    label("AUTO and ant fire",20,62)
+    if available then
+        label(originalShots and "< Original >" or "< Enhanced >",20,90)
+    else
+        label("Enhanced",20,90)
+        label("Original sample not installed",20,120)
+    end
+    if settingsSaveFailed then label("Settings not saved",20,160) end
+    label("A  Preview",20,204)
+    label("B  Back",300,204)
+end
+
 local function titleFrame()
+    if not soundOptions and pd.buttonJustPressed(pd.kButtonDown) then soundOptions=true end
+    if soundOptions then soundFrame() return end
     if pd.buttonJustPressed(pd.kButtonUp) then showIntro() return end
     if pd.buttonJustPressed(pd.kButtonB) then toggleGrip() end
     if pd.buttonJustPressed(pd.kButtonLeft) then selection=selection>1 and selection-1 or unlocked end
@@ -997,9 +1030,10 @@ local function titleFrame()
     g.clear(g.kColorBlack)
     title:draw(0,0)
     label("Up  Story",12,172)
+    label("Down  Sound",254,172)
     label(frontRight and "Aim right: crank toward you" or "Aim right: crank away from you",8,200)
     label("B  Flip",322,200)
-    if gripSaveFailed then label("Grip not saved",8,5) end
+    if settingsSaveFailed then label("Settings not saved",8,5) end
     label(string.format("< %02d / %02d >",selection,last),8,220)
     label(names[selection],128,220)
     label("A  Play",322,220)

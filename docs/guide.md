@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.25
+# Abuse for Playdate · v0.26
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -20,6 +20,8 @@ directory at the top level. On macOS or Linux with `zip` installed, run
 `zip -r Abuse.pdx.zip Abuse.pdx`. The bundle and ZIP are local build outputs
 and are excluded from Git.
 
+Press Down at the title for weapon sounds. A previews AUTO and B returns.
+Left or Right selects the original AUTO and ant shots if installed.
 See the [local audio guide](audio.md) for optional music and sound effects.
 
 ## Controls
@@ -220,6 +222,7 @@ the corridor’s background density so the targets stay visible.
 | 0.23 | First map-driven ceiling ambush with the original linked sensor and landing poses. |
 | 0.24 | Low ceiling pursuit, downward shots and drops at edges and barriers. |
 | 0.25 | Six original Service Lift hearts and pause map markers. |
+| 0.26 | Saved weapon sound preference and title screen preview. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

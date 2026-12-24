@@ -7,6 +7,11 @@ Keep audio builds private unless you have permission to redistribute the files.
 
 ## Weapon effects
 
+Enhanced is the default even when `source/sfx/zap2.wav` is present.
+After building with that recording, press Down on the title screen and
+use Left or Right to switch. A previews AUTO. B returns. The setting only
+affects AUTO and ant fire. Builds without the sample use Enhanced automatically.
+
 Run `python3 tools/weapon_audio.py` to regenerate the five mono, 22,050 Hz
 PCM files in `source/weapons`. The full converter also runs this step.
 All five sounds come from seeded filtered noise, short frequency sweeps and
@@ -65,7 +70,7 @@ before compiling. See the [original sound definitions](../original/data/lisp/sfx
 | ambcave1.wav | Story ambience, stops on skip or completion |
 | zap2.wav | AUTO and ranged ant shots |
 | plpain01.wav | Player hit |
-| health01.wav | Health kit |
+| health01.wav | Heart pickup |
 | switch01.wav | Power switch |
 | aslash01.wav | Ground ant pounce |
 | adie05.wav | Ground ant death |

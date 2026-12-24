@@ -142,7 +142,7 @@ assert(not frontRight)
 for i=0,359 do assert(crankAngle(i)==(90-i)%360) end
 keys={b=true}
 pd.update()
-assert(frontRight and loadGrip() and not gripSaveFailed and loadProgress()==24)
+assert(frontRight and loadControls().frontRight and not settingsSaveFailed and loadProgress()==24)
 for i=0,359 do assert(crankAngle(i)==crankAngle(i+360) and crankAngle(i)==(90+i)%360) end
 sector=1
 reset()
@@ -159,7 +159,7 @@ assert(p.frame==16)
 showTitle()
 keys={b=true}
 pd.update()
-assert(not frontRight and not loadGrip() and loadProgress()==24)
+assert(not frontRight and not loadControls().frontRight and loadProgress()==24)
 print("Both crank orientations, docked aim and separate grip saves passed")
 
 sector=1
@@ -499,7 +499,25 @@ sector=1
 reset()
 keys={a=true}
 update()
-assert(audioLog["sfx/zap2"]==1 and not audioLog["weapons/auto"])
+assert(not audioLog["sfx/zap2"] and audioLog["weapons/auto"]==1)
+keys={d=true} titleFrame()
+assert(soundOptions)
+keys={r=true} titleFrame()
+assert(loadControls().originalShots and loadControls().frontRight==frontRight)
+keys={a=true} titleFrame()
+assert(audioLog["sfx/zap2"]==1)
+audioLog["sfx/zap2"]=nil
+fireSound("hostile")
+assert(audioLog["sfx/zap2"]==1)
+keys={b=true} titleFrame()
+assert(not soundOptions)
+toggleGrip()
+assert(loadControls().originalShots)
+samples.zap2=false
+audioLog["sfx/zap2"]=nil
+fireSound("hostile")
+assert(audioLog["weapons/hostile"])
+print("Weapon defaults, original preview, grip persistence and fallback passed")
 damage()
 assert(audioLog[52]==playerVoice)
 print("Optional sample playback, intro stop and missing-file fallback passed")

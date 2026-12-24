@@ -6,6 +6,8 @@ essential to play, correctness or hardware performance.
 
 ## Current work
 
+- v0.26 adds weapon sound selection. Check the AUTO preview volume against the title music.
+
 - v0.25 restores six original Service Lift hearts. Check their visibility on
   both decks and confirm that collected hearts disappear from the pause map.
 

@@ -1,6 +1,6 @@
 name=Abuse
 author=Local prototype
 bundleID=local.abuse.sector01
-version=0.25
-buildNumber=25
+version=0.26
+buildNumber=26
 imagePath=launcher
