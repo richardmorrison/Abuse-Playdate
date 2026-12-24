@@ -375,7 +375,32 @@ assert(messages["Level 01 complete"] and messages["Level 02 preview: Lockdown"])
 assert(pd.update==originalUpdate)
 frames(1,{})
 assert(pd.update~=originalUpdate and selectedMusic==2)
-frames(3,{})
+local labels={grenades="GREN",missiles="RKT",firebombs="FIRE"}
+local function displayedWeapon()
+    messages={}
+    frames(1,{})
+    for text in pairs(messages) do
+        if text:match("^02  /  ") then return text end
+    end
+end
+local carried=player.equipped
+local entryLabel="02  /  "..(carried and labels[carried] or "AUTO").." "..(carried and player[carried] or player.ammo)
+assert(displayedWeapon()==entryLabel)
+local weaponCount=1
+for key in pairs(labels) do if player[key]>0 then weaponCount=weaponCount+1 end end
+local visited={}
+for i=1,weaponCount do
+    frames(1,{u=true})
+    local label=assert(displayedWeapon())
+    assert(not visited[label] and not label:match("RAIL") and not label:match("SCATTER"))
+    visited[label]=true
+end
+assert(displayedWeapon()==entryLabel)
+frames(1,{a=true})
+actions["Restart sector"]()
+assert(displayedWeapon()==entryLabel)
+pd.gameWillPause()
+assert(messages["LEVEL 02 PREVIEW"])
 assert(actions["Level 01 checkpoint"])
 actions["Level 01 checkpoint"]()
 g.drawText=nil

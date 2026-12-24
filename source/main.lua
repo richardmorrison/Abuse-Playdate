@@ -358,7 +358,7 @@ local function swap()
     repeat
         weapon=weapon%#weapons+1
         local ammo=weapons[weapon].ammo
-    until not ammo or (p and p[ammo]>0)
+    until weapon==1 or (ammo and p and p[ammo]>0) or (not levelPreview and not ammo)
     fireSound("swap")
 end
 menu:addMenuItem("Swap weapon",swap)
@@ -1329,10 +1329,13 @@ local function update()
             end
         end
     end
-    if not riding and not landing() and not pd.isCrankDocked() and pd.buttonJustPressed(pd.kButtonUp) then swap() end
+    local previewSwap=levelPreview and p.grenades+p.missiles+p.firebombs>0
+    if not riding and not landing() and pd.buttonJustPressed(pd.kButtonUp)
+        and (previewSwap or (not levelPreview and not pd.isCrankDocked())) then swap() end
     local angle
     if pd.isCrankDocked() then
-        angle=(p.face==1 and 0 or 180)+p.face*45*(held(pd.kButtonUp)-held(pd.kButtonDown))
+        local aimUp=previewSwap and 0 or held(pd.kButtonUp)
+        angle=(p.face==1 and 0 or 180)+p.face*45*(aimUp-held(pd.kButtonDown))
     else
         angle=crankAngle(pd.getCrankPosition())
     end
@@ -1576,7 +1579,7 @@ function pd.gameWillPause()
         return
     end
     local index=state=="title" and selection or sector
-    label(string.format("SECTOR  %02d / %02d",index,last),10,6)
+    label(levelPreview and "LEVEL 02 PREVIEW" or string.format("SECTOR  %02d / %02d",index,last),10,6)
     label(names[index],10,28)
     g.fillRect(10,52,178,1)
     if state=="title" then
@@ -1876,7 +1879,7 @@ function pd.update()
     local ammo=(station or p).ammo
     local count=ammo and weapons[weapon].automatic and (" "..ammo) or ""
     if weapons[weapon].ammo then count=" "..p[weapons[weapon].ammo] end
-    label(string.format("%02d",sector).."  /  "..weapons[weapon].name..count,9,4)
+    label((levelPreview and "02" or string.format("%02d",sector)).."  /  "..weapons[weapon].name..count,9,4)
     label(boss and "WARDEN" or "HOSTILES  "..#enemies,278,4)
     g.setColor(g.kColorWhite)
     if p.cool>0 then
