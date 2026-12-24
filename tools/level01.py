@@ -288,6 +288,29 @@ def build(out):
     (out/'pdxinfo').write_text(''.join(f'{key}={value}\n' for key,value in info.items()))
 
 
+def verify_sideload(archive):
+    prefix="Abuse.pdx/"
+    with ZipFile(archive) as packed:
+        names=set(packed.namelist())
+        if packed.testzip() or any(not name.startswith(prefix) for name in names):
+            raise ValueError("Invalid Abuse sideload archive")
+        info=dict(line.split("=",1) for line in packed.read(prefix+"pdxinfo").decode().splitlines() if line)
+        expected={"name":"Abuse","bundleID":"local.abuse.sector01","imagePath":"launcher","version":VERSION}
+        for key,value in expected.items():
+            if info.get(key)!=value:
+                raise ValueError(f"Unexpected {key} in packaged pdxinfo")
+        required={"card.pdi","icon.pdi","wrapping-pattern.pdi","launchImage.pdi",
+                  "card-highlighted/animation.txt","icon-highlighted/animation.txt","launchImages/1.pdi"}
+        launcher=ROOT/"source/launcher"
+        for asset in launcher.rglob("*"):
+            if asset.is_file() and asset.suffix in (".png",".txt"):
+                relative=asset.relative_to(launcher)
+                required.add(str(relative.with_suffix(".pdi") if asset.suffix==".png" else relative))
+        for asset in sorted(required):
+            if prefix+"launcher/"+asset not in names:
+                raise ValueError(f"Missing packaged launcher asset: {asset}")
+
+
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as folder:
         build(Path(folder))
@@ -296,8 +319,12 @@ if __name__ == '__main__':
         subprocess.run(['pdc',folder,str(bundle)],check=True)
         # Version the download while preserving the installed app identity.
         archive=ROOT/'lab-build'/f'Abuse-v{VERSION}-Synth.pdx.zip'
-        with ZipFile(archive,'w',compression=ZIP_DEFLATED) as packed:
-            for item in sorted(bundle.rglob('*')):
-                if item.is_file() and not item.name.startswith('.'):
-                    packed.write(item,item.relative_to(bundle.parent))
+        with tempfile.TemporaryDirectory(dir=archive.parent) as staging:
+            candidate=Path(staging)/archive.name
+            with ZipFile(candidate,'w',compression=ZIP_DEFLATED) as packed:
+                for item in sorted(bundle.rglob('*')):
+                    if item.is_file() and not item.name.startswith('.'):
+                        packed.write(item,item.relative_to(bundle.parent))
+            verify_sideload(candidate)
+            candidate.replace(archive)
         print(archive)
