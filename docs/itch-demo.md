@@ -38,7 +38,7 @@ Try **Aim right** in the system menu if you prefer the handle pointing toward yo
 
 ## Credits and source
 
-Crack dot Com created Abuse. Richard Morrison maintains this independent Playdate adaptation. Thanks to the developers and contributors who preserved the source and game data.
+Crack dot Com created *Abuse*. The original data credits also include Justin Cassidy and other contributors. Richard Morrison maintains the Playdate adaptation. It draws on the Abuse 1996 SDL2 port and the earlier port contributors listed below. This demo uses a built-in Playdate synth score and generated weapon effects.
 
 - [Abuse 1996 source port used as the reference](https://github.com/antrad/Abuse_1996/tree/00c5284c233b37574ae4c86a418d3bc297b7ae8a)
 - [Original author credits preserved in that revision](https://github.com/antrad/Abuse_1996/blob/00c5284c233b37574ae4c86a418d3bc297b7ae8a/AUTHORS)

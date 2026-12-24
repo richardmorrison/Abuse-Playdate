@@ -4,7 +4,7 @@
 
 Play the complete first level with crank aiming, station saves and a synth score. After the Level 01 exit, the current build continues into the Lockdown excerpt and six Playdate test rooms. Press Right at the title to try those rooms directly, or Down for the movement test. The planned itch.io release is free with payments disabled. Player feedback will guide whether development continues beyond the demo.
 
-[Demo controls and build guide](docs/guide.md) · [itch.io page draft](docs/itch-demo.md)
+[Demo controls and build guide](docs/guide.md) · [itch.io page draft](docs/itch-demo.md) · [screenshots and credits](docs/itch-media/v0.72/gallery.md)
 
 ## Earlier campaign prototype
 
