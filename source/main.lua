@@ -1451,7 +1451,7 @@ local function update()
     end
     if state=="play" and not boss and p.x>=exitX and (not nodes or #nodes==0) and #enemies==0 and (not station or p.y<=upper and station.enabled) then
         state="SECTOR CLEAR"
-        if not levelPreview then unlock(sector+1,inventory()) end
+        if levelPreview then Score.select("victory") else unlock(sector+1,inventory()) end
         cue(worldVoice,880)
     end
 end

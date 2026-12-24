@@ -402,7 +402,48 @@ assert(displayedWeapon()==entryLabel)
 pd.gameWillPause()
 assert(messages["LEVEL 02 PREVIEW"])
 assert(actions["Level 01 checkpoint"])
-actions["Level 01 checkpoint"]()
+if reload then
+    -- Inspect the preview for aiming decisions. Movement, firing and exit
+    -- activation all use the packaged update loop and ordinary inputs.
+    local function captured(fn,key)
+        for i=1,250 do
+            local name,value=debug.getupvalue(fn,i)
+            if not name then break end
+            if name==key then return value end
+        end
+        error("Missing preview state "..key)
+    end
+    local function actor() return captured(pd.update,"p") end
+    for i=1,weaponCount do
+        if displayedWeapon():find("AUTO") then break end
+        actions["Swap weapon"]()
+    end
+    assert(displayedWeapon():find("AUTO"))
+    for tick=1,900 do
+        local p=actor()
+        local tx,ty,dist=p.x+50,p.y-19,230
+        local nodes=captured(pd.update,"nodes")
+        local barrier=nodes and nodes[1]
+        for _,e in ipairs(captured(pd.update,"enemies")) do
+            local d=math.abs(e.x-p.x)
+            if not e.sleeping and d<dist and (not barrier or e.x<barrier) then tx,ty,dist=e.x,e.y-13,d end
+        end
+        local move=dist>=100
+        if nodes and nodes[1] and nodes[1]-p.x<145 and dist==230 then
+            tx,ty,move=nodes[1]-16,108,false
+        end
+        crank=90+math.deg(math.atan(ty-(p.y-19),tx-p.x))
+        frames(1,{a=true,r=move or not p.ground})
+        if captured(pd.update,"state")~="play" then break end
+    end
+    assert(captured(pd.update,"state")=="SECTOR CLEAR" and selectedMusic=="victory")
+    assert(messages["Preview complete    B  Level 01 checkpoint"])
+    crank=nil
+    frames(1,{b=true})
+    print("Level 01 to Lockdown, combat clear, victory cue and B return passed")
+else
+    actions["Level 01 checkpoint"]()
+end
 g.drawText=nil
 frames(1,{})
 assert(pd.update==originalUpdate and not player.done and player.near==3 and selectedMusic==1)
