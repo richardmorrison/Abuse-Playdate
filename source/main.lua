@@ -1958,7 +1958,13 @@ function pd.update()
     else
         local action=state=="SECTOR CLEAR" and names[sector+1] or
             state=="MISSION CLEAR" and "Sector select" or "Retry sector"
-        if levelPreview and state=="SECTOR CLEAR" then label("Preview complete    B  Level 01 checkpoint",12,215)
+        if levelPreview and state=="SECTOR CLEAR" then
+            g.setColor(g.kColorBlack)
+            g.fillRect(45,76,310,94)
+            g.setColor(g.kColorWhite)
+            g.drawRect(45,76,310,94)
+            label("Lockdown preview complete",88,91)
+            label("B  Revisit Level 01 checkpoint",77,131)
         else label(state.."    B  "..action,12,215) end
         if saveFailed then label("Save failed",12,32) end
     end

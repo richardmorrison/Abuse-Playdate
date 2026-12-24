@@ -11,7 +11,7 @@ from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
 
 
-VERSION="0.58"
+VERSION="0.59"
 
 
 def hazards(entries):
@@ -303,12 +303,22 @@ def build(out):
     (out/'pdxinfo').write_text(''.join(f'{key}={value}\n' for key,value in info.items()))
 
 
+def demo_documents():
+    files={"README.txt":ROOT/"docs/demo-readme.txt"}
+    for name in ("AUTHORS","COPYING","COPYING.GPL","COPYING.WTFPL"):
+        files[name]=ROOT/"original"/name
+    return files
+
+
 def verify_sideload(archive):
     prefix="Abuse.pdx/"
     with ZipFile(archive) as packed:
         names=set(packed.namelist())
         if packed.testzip() or any(not name.startswith(prefix) for name in names):
             raise ValueError("Invalid Abuse sideload archive")
+        for name,source in demo_documents().items():
+            if packed.read(prefix+"docs/"+name)!=source.read_bytes():
+                raise ValueError(f"Incorrect packaged document: {name}")
         info=dict(line.split("=",1) for line in packed.read(prefix+"pdxinfo").decode().splitlines() if line)
         expected={"name":"Abuse","bundleID":"local.abuse.sector01","imagePath":"launcher","version":VERSION}
         for key,value in expected.items():
@@ -332,6 +342,10 @@ if __name__ == '__main__':
         bundle=ROOT/'lab-build'/'Abuse.pdx'
         bundle.parent.mkdir(exist_ok=True)
         subprocess.run(['pdc',folder,str(bundle)],check=True)
+        docs=bundle/"docs"
+        docs.mkdir(exist_ok=True)
+        for name,source in demo_documents().items():
+            copyfile(source,docs/name)
         # Version the download while preserving the installed app identity.
         archive=ROOT/'lab-build'/f'Abuse-v{VERSION}-Synth.pdx.zip'
         with tempfile.TemporaryDirectory(dir=archive.parent) as staging:

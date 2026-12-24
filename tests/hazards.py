@@ -453,7 +453,7 @@ if reload then
         if captured(pd.update,"state")~="play" then break end
     end
     assert(captured(pd.update,"state")=="SECTOR CLEAR" and selectedMusic=="victory")
-    assert(messages["Preview complete    B  Level 01 checkpoint"])
+    assert(messages["Lockdown preview complete"] and messages["B  Revisit Level 01 checkpoint"])
     crank=nil
     frames(1,{b=true})
     print("Level 01 to Lockdown, combat clear, victory cue and B return passed")
