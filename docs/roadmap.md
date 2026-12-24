@@ -111,8 +111,9 @@ does not establish that every configuration works in the Playdate runtime.
 Thirteen types occur in Level 02 and are absent from Level 01. Start the
 runtime review with traversal (21 ladders, six springs and two pushers).
 The runtime accepts ladder bounds and the preview test exercises climbing,
-holding, descending and jumping with a synthetic ladder. The shipped excerpt
-has no added ladder placements. Check entry, release and collision at the end of movement in isolated
+holding, descending and jumping with a synthetic ladder. Player movement also accepts spring surfaces with a per-surface launch speed.
+An isolated input test covers launch, ceiling clearance, repeat landings and stepping off.
+The shipped excerpt has no added ladder or spring placements. Check entry, release and collision at the end of movement in isolated
 test rooms. Then review hazards and actors (lava, tracking guns, ROB1
 and JUGGER). The remaining types to assess are BLOCK, GATE_OR, INDICATOR,
 MARKER, POWER_FAST and STEP.

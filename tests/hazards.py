@@ -431,6 +431,26 @@ if reload then
     assert(not actor().ladder and actor().vy<0)
     testRoom.ladders=nil
     actions["Restart sector"]()
+    local jumper=actor()
+    testRoom.springs={{left=jumper.x-8,right=jumper.x+8,y=jumper.y,speed=12}}
+    local floorY=jumper.y
+    frames(1,{})
+    assert(jumper.y==floorY and jumper.vy==-12 and not jumper.ground)
+    frames(1,{})
+    assert(jumper.y==floorY-11 and jumper.vy==-11)
+    local bounced=false
+    for i=1,50 do
+        frames(1,{})
+        assert(jumper.y>=118 and jumper.y<=floorY)
+        if jumper.y==floorY and jumper.vy==-12 then bounced=true break end
+    end
+    assert(bounced)
+    frames(12,{r=true})
+    frames(40,{})
+    assert(jumper.ground and jumper.y==floorY and jumper.x>testRoom.springs[1].right)
+    testRoom.springs=nil
+    actions["Restart sector"]()
+    print("Spring launch, ceiling clearance, repeated landing and ordinary floor passed")
     print("Ladder grab, hold, top rung, descent and jump passed")
     for i=1,weaponCount do
         if displayedWeapon():find("AUTO") then break end

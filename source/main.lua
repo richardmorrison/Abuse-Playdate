@@ -394,11 +394,19 @@ end
 local function move(a,dx)
     if not blocked(a.x+dx,a.y) then a.x=a.x+dx end
 end
-local function vertical(a)
+local function vertical(a,springs)
     a.vy=math.min(9,a.vy+1)
     local step=a.vy<0 and -1 or 1
     a.ground=false
     for i=1,math.abs(a.vy) do
+        if springs and step==1 then
+            for _,spring in ipairs(springs) do
+                if a.y==spring.y and a.x>=spring.left and a.x<=spring.right then
+                    a.vy=-spring.speed
+                    return
+                end
+            end
+        end
         if blocked(a.x,a.y+step) then
             a.ground=step==1
             a.vy=0
@@ -1340,7 +1348,7 @@ local function update()
         if boss then p.x=math.min(p.x,215) end
         if not climbing then
             if jump and p.ground then p.vy=-10 cue(playerVoice,310) end
-            vertical(p)
+            vertical(p,room and room.springs)
         end
         if station then pushFields(station) end
     end
