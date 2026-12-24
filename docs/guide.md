@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.28
+# Abuse for Playdate · v0.29
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -228,6 +228,7 @@ the corridor’s background density so the targets stay visible.
 | 0.26 | Saved weapon sound preference and title screen preview. |
 | 0.27 | Service Lift ammo pickups and slower empty AUTO fire. |
 | 0.28 | Ten corridor hearts, map inventory and campaign estimate. |
+| 0.29 | Original player flinches and solid cover for contact and shots. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)
@@ -249,4 +250,6 @@ explosions. These effects do not inflict extra damage or delay sector completion
 
 With Reduce Flashing enabled before starting a sector, muzzle and projectile
 glows are suppressed and explosions use dimmer frames without a light pulse.
+The player also stays visible after a hit. Hold fire and move through a hit
+to check that the short reaction does not interrupt control.
 Check visibility with both settings, especially during rapid fire near the gate.

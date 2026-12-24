@@ -49,6 +49,14 @@ as complete only after the last check.
 
 ## Current work
 
+**Order agreed for the next builds.** Finish the gameplay systems in the
+existing slices. Then expand Level 01 first and verify its original route
+before expanding the other maps.
+
+- v0.29 restores player flinches and tightens contact and projectile collision.
+  Check recovery while firing on device. Still to compare with the original
+  are damage amounts, knockback, death, enemy attacks and weapon behaviour.
+
 - v0.28 adds ten original hearts across three corridors. Check stacked
   pickups and map visibility on the device.
 

@@ -81,13 +81,17 @@ for name,base,count,start,first in [('cop','4wlk',10,0,1),('cop','stopped',1,10,
                               ('ant','dive',1,55,1),('ant','acff',1,56,1),
                               ('ant','asht',4,57,2),('ant','wait',3,61,1),
                               ('ant','ant',1,64,1),('ant','affc',2,65,1),('ant','acff',4,67,1),
-                              ('ant','ajmp.pcx',1,71,1),('ant','awkc',10,72,1),('ant','cfire',3,82,1)]:
+                              ('ant','ajmp.pcx',1,71,1),('ant','awkc',10,72,1),('ant','cfire',3,82,1),
+                              ('cop','4flh',2,85,2)]:
  archive={n:b for n,t,b in spe('art/'+name)}
  for i in range(count):
   key=base if base.startswith('jump_') or base in ('dive','ant','ajmp.pcx') else f'{base}{i+first:04}.pcx'
   im,cx=bitmap(archive[key],True)
   # cop.cpp aligns the torso with the unoutlined lower sprite.
-  if name=='cop': torso_offsets[start+i+1]=29-(im.height-2)
+  if base=='4flh':
+   # Full-body reactions have no separate gun attachment. Centre the silhouette.
+   cx=im.width//2
+  elif name=='cop': torso_offsets[start+i+1]=29-(im.height-2)
   k=start+i
   # Keep the wide dive pose inside its atlas cell.
   sheet.paste(im,(k%8*64+max(0,32-cx),k//8*48+47-im.height))

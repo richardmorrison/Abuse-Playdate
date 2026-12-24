@@ -290,9 +290,13 @@ local function vertical(a)
 end
 local function held(key) return pd.buttonIsPressed(key) and 1 or 0 end
 local function damage()
-    if p.immune>0 then return end
+    if p.immune>0 or p.hp<=0 then return end
     p.hp=p.hp-1
     p.immune=32
+    -- people.lsp holds each full-body flinch for four 15 Hz ticks.
+    p.reaction=p.reaction==86 and 87 or 86
+    p.hitTick=tick
+    p.quiet=pd.getReduceFlashing()
     cue(playerVoice,52,"plpain01")
     if p.hp==0 then state="SIGNAL LOST" end
 end
@@ -441,6 +445,12 @@ local function clearRay(x,y,tx,ty)
         if solid(x+dx*i/n,y+dy*i/n) then return false end
     end
     return true
+end
+
+local function contactHit(a)
+    if p.immune>0 or a.crouch or math.abs(p.x-a.x)>=22 or math.abs(a.y-p.y)>=24 then return false end
+    -- Use the live collision map in both directions, including moving doors.
+    return clearRay(a.x,a.y-14,p.x,p.y-14)
 end
 
 local function antAim(a,d,vx)
@@ -777,7 +787,7 @@ local function update()
             for j=#enemies,1,-1 do
                 local a=enemies[j]
                 if not a.trigger and math.abs(b.x-a.x)<17 and b.y<a.y and b.y>a.y-26
-                    and not (gateBlocks(b.y) and (b.x<gate)~=(a.x<gate)) then
+                    and clearRay(b.x,b.y,a.x,b.y) then
                     a.hp=a.hp-(b.rail and 3 or 1)
                     a.flash=3
                     if a.hp<=0 then
@@ -816,8 +826,7 @@ local function update()
             else
                 pursueAnt(a,d,vx)
             end
-            local separated=nodes and nodes[1] and p.x<nodes[1] and a.x>nodes[1]
-            if not separated and not a.crouch and math.abs(p.x-a.x)<22 and math.abs(a.y-p.y)<24 and p.immune==0 then
+            if contactHit(a) then
                 damage()
             end
         end
@@ -1129,7 +1138,9 @@ function pd.update()
         g.drawLine(b.lastX,b.lastY,b.x,b.y)
         g.drawRect(b.x-2,b.y-2,5,5)
     end
-    if p.immune%4<2 then
+    if p.hitTick and tick-p.hitTick<8 then
+        actor(p.reaction,p)
+    elseif p.quiet or p.immune%4<2 then
         actor(bodyFrame(),p)
         local pose=weapons[weapon].pose
         local torso=pose and guns:getImage(pose+p.frame-12) or frames:getImage(p.frame)

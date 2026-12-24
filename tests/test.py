@@ -26,7 +26,7 @@ local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
  table.insert(fades,alpha)
 end,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={smoke=5,guns=48,actors=85,flies=10,warden=5,effects=23,lights=4}
+local sizes={smoke=5,guns=48,actors=87,flies=10,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -477,6 +477,65 @@ for index,r in ipairs(rooms) do
 end
 assert(total==10)
 print("Ten corridor hearts, jump reachability, pause maps and reset passed")
+sector=3
+reset()
+for _,x in ipairs(nodes) do
+    p.x=x-7
+    assert(not contactHit({x=x+13,y=p.y}))
+    p.x=x+13
+    assert(not contactHit({x=x-7,y=p.y}))
+end
+-- A rail shot overlaps the far hitbox before its centre touches the node.
+for _,direction in ipairs({1,-1}) do
+    for _,open in ipairs({false,true}) do
+        reset()
+        local x=nodes[2]+3
+        if open then table.remove(nodes,2) end
+        p.x=x-direction*40
+        enemies={{x=x+direction*10,y=180,hp=3,face=-direction}}
+        shots={{x=x-direction*9,y=161,dx=direction*4,dy=0,rail=true}}
+        keys={}
+        update()
+        assert(open and #enemies==0 or not open and #enemies==1 and enemies[1].hp==3)
+    end
+end
+sector=1
+reset()
+p.x=gate-4
+local other={x=gate+16,y=p.y}
+assert(not contactHit(other))
+station.door=105
+assert(contactHit(other))
+reset()
+enemies={}
+keys={}
+quietMode=true
+damage()
+assert(p.hp==4 and p.quiet)
+for frame=1,7 do
+    seen.actors[86]=nil
+    pd.update()
+    assert(seen.actors[86])
+    damage()
+    assert(p.hp==4)
+end
+seen.actors[86]=nil
+pd.update()
+assert(not seen.actors[86])
+for frame=9,32 do
+    seen.actors={}
+    pd.update()
+    assert(seen.actors[bodyFrame()])
+end
+quietMode=false
+damage()
+keys={a=true,r=true}
+local before=p.x
+pd.update()
+assert(p.hp==3 and seen.actors[87] and not p.quiet and p.x>before and #shots>0)
+reset()
+assert(not p.hitTick and not p.reaction)
+print("Both hit reactions, immunity, reduced flashing, controls and contact barriers passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.
