@@ -161,9 +161,17 @@ for i=1,160 do
     if runner.ground and runner.y==148 then
         if runner.x<610 then firstDeck=true else secondDeck=true end
     end
-    if runner.x>=765 then break end
+    if runner.x>=711 then break end
 end
-assert(firstDeck and secondDeck and runner.x>=765)
+assert(firstDeck and secondDeck and runner.y==148)
+bayFrames(1,{d=true})
+assert(runner.ladder and runner.x==718 and runner.y==150)
+bayFrames(4,{})
+assert(runner.ladder and runner.y==150)
+bayFrames(15,{d=true})
+assert(not runner.ladder and runner.ground and runner.y==180)
+bayFrames(14,{r=true})
+assert(runner.x>=765)
 bayFrames(62,{})
 assert(pd.update==titleUpdate and atTitle and selectedMusic=="intro")
 print("Shipped test bay: title entry, ladder landing, spring, pusher, hazard and exit passed")

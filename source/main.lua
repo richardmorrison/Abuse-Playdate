@@ -333,7 +333,7 @@ local function restartPreview()
     reset(levelPreview.gear)
     if levelPreview.testBay then
         room={name="Movement test",width=800,roof="",strips={},
-            ladders={{x=64,radius=7,top=134,bottom=180}},
+            ladders={{x=64,radius=7,top=134,bottom=180},{x=718,radius=7,top=148,bottom=180}},
             springs={{left=160,right=184,y=180,speed=12},{left=480,right=505,y=180,speed=11}},
             platforms={{left=73,right=120,y=134},{left=534,right=601,y=148},{left=634,right=708,y=148}},
             pushers={{left=244,right=296,top=170,bottom=180,speed=2}},
@@ -1322,6 +1322,14 @@ local function climbLadder(direction,jump,dx)
                 and p.y>=candidate.top and p.y<=candidate.bottom
             if inside and ((direction<0 and p.y>candidate.top)
                 or (direction>0 and p.y<candidate.bottom)) then
+                -- At the lip, line up with the rails before descending.
+                if direction>0 and p.y<=candidate.top+2 then
+                    while p.x~=candidate.x do
+                        local step=p.x<candidate.x and 1 or -1
+                        if blocked(p.x+step,p.y) then break end
+                        p.x=p.x+step
+                    end
+                end
                 ladder=candidate
                 p.ladder=ladder
                 break
@@ -1685,6 +1693,9 @@ function pd.gameWillPause()
         end
         if room or boss then
             line(0,boss and 165 or 180,width)
+            if room and room.ladders then
+                for _,ladder in ipairs(room.ladders) do g.drawRect(X(ladder.x)-1,Y(ladder.top),3,Y(ladder.bottom)-Y(ladder.top)+1) end
+            end
             if room and room.platforms then
                 for _,platform in ipairs(room.platforms) do line(platform.left,platform.y,platform.right) end
             end
@@ -1897,11 +1908,12 @@ function pd.update()
         for _,platform in ipairs(room.platforms) do
             g.drawRect(platform.left,platform.y,platform.right-platform.left+1,5)
         end
-        local ladder=room.ladders[1]
-        for _,side in ipairs({-5,5}) do
-            g.drawLine(ladder.x+side,ladder.top,ladder.x+side,ladder.bottom)
+        for _,ladder in ipairs(room.ladders) do
+            for _,side in ipairs({-5,5}) do
+                g.drawLine(ladder.x+side,ladder.top,ladder.x+side,ladder.bottom)
+            end
+            for y=ladder.top,ladder.bottom,6 do g.drawLine(ladder.x-5,y,ladder.x+5,y) end
         end
-        for y=ladder.top,ladder.bottom,6 do g.drawLine(ladder.x-5,y,ladder.x+5,y) end
         for _,spring in ipairs(room.springs) do
             for x=spring.left,spring.right-6,6 do
                 g.drawLine(x,spring.y,x+3,spring.y-5)
@@ -2053,7 +2065,8 @@ function pd.update()
             elseif p.x<325 then hint="Arrows push right    Walk left to resist"
             elseif p.x<411 then hint="Striped floor hurts    B  Jump across"
             elseif p.x<534 then hint="Spring right to the upper walkway"
-            elseif p.x<705 then hint="B  Jump the gap or take the lower path"
+            elseif p.x<700 then hint="B  Jump the gap or take the lower path"
+            elseif p.x<=725 then hint="Down at the ladder to descend"
             else hint="Exit ahead    Return to start" end
         elseif levelPreview and p.x<28 then hint="Down  Enter movement test" end
         if p.packNotice and tick<p.packNotice then hint=p.message end
