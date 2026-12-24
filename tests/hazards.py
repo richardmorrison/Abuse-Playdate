@@ -12,12 +12,20 @@ lua=LuaRuntime()
 with TemporaryDirectory() as folder:
     path=Path(folder)
     build(path)
+    info=(path/'pdxinfo').read_text().splitlines()
+    assert 'name=Abuse Level 01 Lab' in info and 'bundleID=local.abuse.level01lab' in info
+    with Image.open(path/'backdrop.png') as back:
+        assert back.size==(725,435) and back.getbbox()
+    with Image.open(path/'overview.png') as overview:
+        assert overview.size==(180,120)
+    assert any(Image.open(tile).getchannel('A').getextrema()==(0,255)
+               for tile in path.glob('room*.png'))
     assert len(list(path.glob('room*.png')))==20
     for sheet in path.glob('*-table-*.png'):
         w,h=map(int,sheet.stem.split('-')[-2:])
         with Image.open(sheet) as im:
             assert im.width%w==0 and im.height%h==0
-    for module in ('level','traps','hazards'):
+    for module in ('level','melee','traps','hazards'):
         lua.execute((path/(module+'.lua')).read_text())
     app=(path/'main.lua').read_text()
 
@@ -80,15 +88,37 @@ local img={draw=noop}
 local function atlas(name)
  return {getImage=function(self,id) assert(id>=1 and id<=sizes[name]) return img end}
 end
-playdate={sound={sampleplayer={new=function() return {play=noop,setVolume=noop} end}},
- datastore={write=function(data) saved=data end,read=function() return saved end},
- isCrankDocked=function() return true end,getReduceFlashing=function() return false end,display={setRefreshRate=noop},getSystemMenu=function() return {addMenuItem=noop} end,
+local actions={}
+local function register(self,label,values,default,fn)
+    actions[label]=fn or values
+    return {setValue=noop}
+end
+local crank,controls,menuImage
+playdate={setMenuImage=function(image) menuImage=image end,
+ sound={synth={new=function() return {setVolume=noop,setAttack=noop,setRelease=noop,stop=noop,playNote=noop} end},sampleplayer={new=function() return {play=noop,setVolume=noop} end}},
+ datastore={write=function(data,key) if key=="labControls" then controls=data else saved=data end end,
+ read=function(key) if key=="labControls" then return controls end return saved end},
+ getCrankPosition=function() return crank end,isCrankDocked=function() return crank==nil end,getReduceFlashing=function() return false end,display={setRefreshRate=noop},getSystemMenu=function() return {addMenuItem=register,addOptionsMenuItem=register} end,
  kButtonA='a',kButtonB='b',kButtonUp='u',kButtonDown='d',kButtonLeft='l',kButtonRight='r',
  buttonIsPressed=function(k) return keys[k] end,buttonJustPressed=function(k) return keys[k] end,
- graphics=setmetatable({image={new=function(name) assert(name=="rocket-pack" or name=="firebomb-pack" or name=="grenade-pack" or name=="ammo" or name=="heart" or name:match("^room[0-4]_[0-3]$")) return img end},
+ graphics=setmetatable({image={new=function(name) assert(name==400 or name=="overview" or name=="backdrop" or name=="rocket-pack" or name=="firebomb-pack" or name=="grenade-pack" or name=="ammo" or name=="heart" or name:match("^room[0-4]_[0-3]$")) return img end},
  imagetable={new=atlas}},{__index=function() return noop end})}
-"""+(Path(__file__).parent/"encounters.lua").read_text()+(Path(__file__).parent/"runner.lua").read_text()+'\n'.join(line for line in app.splitlines() if not line.startswith('import '))+"""
+"""+(Path(__file__).resolve().parents[1]/"source/score.lua").read_text()+(Path(__file__).parent/"encounters.lua").read_text()+(Path(__file__).parent/"runner.lua").read_text()+'\n'.join(line for line in app.splitlines() if not line.startswith('import '))+"""
 assert(player.x==167 and player.y==43)
+for _,dir in ipairs({-1,1}) do
+    for _,height in ipairs({15,30,45}) do
+        local a={x=0,y=100,vy=0,ground=true,wait=200,face=dir,hp=15}
+        local target={x=60*dir,y=100-height,tick=1,ants={a},immune=32}
+        for frame=1,38 do
+            Encounter.step(target,function(_,xx,yy)
+                return yy>=100 or xx*dir>=20 and yy>=100-height
+            end)
+        end
+        if height<=30 then assert(a.y==100-height and a.x*dir>=40)
+        else assert(a.y==100 and a.x*dir<20) end
+    end
+end
+print("Lab ant pursuit over 15 and 30 pixel ledges and tall wall protection passed")
 local function frames(n,k)
     keys=k
     for i=1,n do pd.update() end
@@ -196,10 +226,11 @@ go(25,{})
 go(23,{r=true})
 assert(player.near==3)
 go(1,{d=true})
-assert(saved.id==3)
+assert(saved.id==3 and saved.hatch6 and saved.hatch49phase==2 and saved.lift37==2)
 local ammo,grenades=player.ammo,player.grenades
 if reload then play(true) end
 assert(player.ammo==ammo and player.grenades==grenades and grenades>0)
+assert(hatchState[49].phase==2 and player.lifts[1].at==2)
 go(53,{r=true})
 go(45,{})
 go(360,{r=true})
@@ -225,9 +256,24 @@ saved.x=-20
 play(true)
 assert(x==START.x and y==START.y)
 print("Damage, immunity, checkpoint retry and malformed save passed")
-player=nil
-reset()
-jump(1)
+pd.gameWillPause()
+assert(menuImage and not frontRight)
+local prior=saved
+actions["Aim right"]("Toward")
+crank=270
+frames(1,{})
+assert(player.angle==0 and grip() and saved==prior)
+actions["Aim right"]("Away")
+crank=90
+frames(1,{})
+assert(player.angle==0 and not grip() and saved==prior)
+crank=nil
+actions.Mode("Inspect")
+assert(not player)
+actions.Mode("Start")
+assert(player.x==START.x and saved==prior)
+actions.Mode("Inspect")
+print("Pause map, both persisted crank grips, mode changes and save isolation passed")
 for i=1,10 do
     assert(index==i)
     keys={b=true}
@@ -240,6 +286,7 @@ for j=0,3 do
         x,y=600*i+590,450*j+440
         keys={}
         pd.update()
+        pd.gameWillPause()
         local count=0
         for _ in pairs(chunks) do count=count+1 end
         assert(count<=4)

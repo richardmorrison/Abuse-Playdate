@@ -1,10 +1,21 @@
 import "level"
+import "melee"
+import "score"
 import "traps"
 import "hazards"
 import "encounters"
 import "runner"
 local pd,g=playdate,playdate.graphics
 pd.display.setRefreshRate(30)
+local backdrop=assert(g.image.new("backdrop"))
+local overview=assert(g.image.new("overview"))
+local pauseImage=assert(g.image.new(400,240,g.kColorBlack))
+local function grip()
+    local ok,data=pcall(pd.datastore.read,"labControls")
+    return ok and type(data)=="table" and data.frontRight==true
+end
+local frontRight=grip()
+local settingsFailed=false
 local guns=assert(g.imagetable.new("gun2"))
 local rocks=assert(g.imagetable.new("bold"))
 local switches=assert(g.imagetable.new("switches"))
@@ -32,24 +43,81 @@ end
 local function play(resume)
     reset()
     clock,pending=0,false
+    Score.select(1)
     player=Runner.new(doorState,hatchState,resume,state)
     x,y=player.x,player.y
 end
 play(true)
 local menu=pd.getSystemMenu()
-menu:addMenuItem("Play / inspect",function()
-    if player then
+local mode
+mode=menu:addOptionsMenuItem("Mode",{"Play","Inspect","Start"},"Play",function(value)
+    if value=="Inspect" then
         player=nil
+        pending=false
+        Score.select(nil)
         reset()
         jump(1)
-    else play(true) end
+    else
+        play(value~="Start")
+        mode:setValue("Play")
+    end
 end)
 menu:addMenuItem("Retry / reset",function() if player then play(true) else reset() end end)
-menu:addMenuItem("From start",function() play(false) end)
+menu:addOptionsMenuItem("Aim right",{"Away","Toward"},frontRight and "Toward" or "Away",function(value)
+    frontRight=value=="Toward"
+    local ok=pcall(pd.datastore.write,{frontRight=frontRight},"labControls")
+    settingsFailed=not ok or grip()~=frontRight
+end)
+
+local function mapPoint(px,py)
+    return 9+math.floor(px*180/3000),37+math.floor(py/15)
+end
+
+function pd.gameWillPause()
+    g.pushContext(pauseImage)
+    g.setDrawOffset(0,0)
+    g.clear(g.kColorBlack)
+    g.setImageDrawMode(g.kDrawModeCopy)
+    overview:draw(9,37)
+    g.setLineWidth(1)
+    g.setColor(g.kColorWhite)
+    g.drawRect(7,35,184,124)
+    for _,r in ipairs(restarts) do
+        local sx,sy=mapPoint(r.x,r.y)
+        g.setColor(g.kColorBlack)
+        g.fillRect(sx-4,sy-4,9,9)
+        g.setColor(g.kColorWhite)
+        g.drawRect(sx-3,sy-3,7,7)
+    end
+    local ex,ey=mapPoint(NEXT_LEVEL.x,NEXT_LEVEL.y)
+    g.setColor(g.kColorBlack)
+    g.fillRect(ex-5,ey-5,11,11)
+    g.setColor(g.kColorWhite)
+    g.drawLine(ex-3,ey-3,ex+3,ey+3)
+    g.drawLine(ex-3,ey+3,ex+3,ey-3)
+    local px,py=mapPoint(x,y)
+    g.setColor(g.kColorBlack)
+    g.fillRect(px-4,py-4,9,9)
+    g.setColor(g.kColorWhite)
+    g.fillRect(px-2,py-2,5,5)
+    g.drawRect(9,169,7,7)
+    g.fillRect(9,192,6,6)
+    g.setImageDrawMode(g.kDrawModeFillWhite)
+    g.drawText("LEVEL 01",9,8)
+    g.drawText("Save station",23,163)
+    g.drawText("X  Exit",130,163)
+    g.drawText(player and "You" or "Cursor",23,186)
+    g.drawText(x.." / "..y,84,186)
+    g.drawText(player and ("HP "..player.hp.."   "..Runner.weapon(player)) or "Inspection",9,211)
+    g.popContext()
+    pd.setMenuImage(pauseImage)
+end
 
 local function clamp(v,max) return math.max(0,math.min(v,max)) end
 local function held(k) return pd.buttonIsPressed(k) and 1 or 0 end
 local function drawTerrain(cx,cy)
+    -- Foreground draw offset is already -cx,-cy. Cancel it for parallax.
+    backdrop:draw(cx-(cx*scroll.xm)//scroll.xd,cy-(cy*scroll.ym)//scroll.yd)
     local left,right=cx//600,(cx+399)//600
     local top,bottom=cy//450,(cy+239)//450
     for key in pairs(chunks) do
@@ -76,15 +144,18 @@ end
 function pd.update()
     local retry=player and player.hp==0 and pd.buttonJustPressed(pd.kButtonB)
     if retry then play(true) end
+    Score.update()
     clock=clock+1
     local dx=held(pd.kButtonRight)-held(pd.kButtonLeft)
     if player then
         local angle
-        if not pd.isCrankDocked() then angle=(90-pd.getCrankPosition())%360
+        if not pd.isCrankDocked() then angle=(90+(frontRight and 1 or -1)*pd.getCrankPosition())%360
         elseif player.grenades+player.missiles+player.firebombs==0 and held(pd.kButtonUp)==1 then angle=(dx==0 and player.face or dx)==1 and 45 or 135 end
         if player.grenades+player.missiles+player.firebombs>0 and pd.buttonJustPressed(pd.kButtonUp) then Runner.swap(player) end
         local action=pd.buttonJustPressed(pd.kButtonDown)
+        local finished=player.done
         Runner.step(player,dx,not retry and pd.buttonJustPressed(pd.kButtonB),action,held(pd.kButtonA)==1,angle)
+        if player.done and not finished then Score.select("victory") end
         x,y=player.x,player.y
         pending=pending or action
     else
@@ -164,6 +235,6 @@ function pd.update()
             or player.near and ("Down  /  Save at station "..player.near)
             or Runner.hint(player)
     end
-    g.drawText(hint,12,219)
+    g.drawText(settingsFailed and "Grip setting not saved" or hint,12,219)
     g.setImageDrawMode(g.kDrawModeCopy)
 end

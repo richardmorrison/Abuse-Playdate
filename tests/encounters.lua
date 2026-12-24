@@ -85,6 +85,27 @@ local function clear(p,a,solid)
     return true
 end
 
+-- Limit jumps to one or two tiles, with headroom and a landing beyond the lip.
+local function climb(p,a,solid)
+    if not a.ground or a.dive or a.climbing then return end
+    local front=a.x+6*a.face
+    for rise=1,30 do
+        if not solid(p,front,a.y-rise-1) then
+            if rise<4 then return end
+            local speed=rise<=15 and 7 or 9
+            local apex=a.y-speed*(speed-1)//2
+            if not solid(p,front+6*a.face,a.y-rise) then return end
+            for x=a.x,front+6*a.face,a.face*3 do
+                for y=apex-22,apex,4 do
+                    if solid(p,x,y) then return end
+                end
+            end
+            a.climbing,a.vy=true,-speed
+            return
+        end
+    end
+end
+
 local function update(p,a,solid)
     local dx,dy=p.x-a.x,p.y-a.y
     if math.abs(dx)>300 or math.abs(dy)>195 then return end
@@ -126,7 +147,10 @@ local function update(p,a,solid)
     end
     for i=1,speed do
         local nx=a.x+a.face
-        if solid(p,nx+a.face*5,a.y-15) then break end
+        if solid(p,nx+a.face*5,a.y-15) or solid(p,nx+a.face*5,a.y-4) then
+            climb(p,a,solid)
+            break
+        end
         if solid(p,nx,a.y-1) then
             if not a.ground or solid(p,nx,a.y-4) then break end
             a.y=a.y-3
@@ -144,8 +168,13 @@ local function update(p,a,solid)
         end
         a.y=a.y+step
     end
-    if a.frame==56 and (p.x-a.x)*a.face>=-5 and math.abs(p.x-a.x)<31 and math.abs(p.y-a.y)<21
-        and clear(p,a,solid) then Runner.damage(p,4) end
+    if a.climbing then
+        if a.ground then a.climbing=nil else a.frame=56 end
+    end
+    if a.frame==56 and p.immune==0 and math.abs(p.x-a.x)<=46 and math.abs(p.y-a.y)<=30
+        and clear(p,a,solid) and Melee.intersects(p,a,p.body) then
+        Runner.damage(p,antDive.damage)
+    end
 end
 
 function Encounter.step(p,solid)

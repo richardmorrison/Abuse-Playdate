@@ -94,6 +94,51 @@ local function readSave()
     end
 end
 
+-- Save only scalar state. Source nodes and their links are rebuilt on load.
+local function liftPosition(n,at,progress)
+    if not progress or progress<=1 then return n[at].y end
+    local dest=n[3-at].y
+    return dest+math.floor((n[at].y-dest)*(n.steps+1-progress)/n.steps)
+end
+
+local function machinery(p,data,restore)
+    local function field(key,value,lo,hi)
+        if not restore then data[key]=value return value end
+        local v=data[key]
+        if lo then
+            if type(v)=="number" and v%1==0 and v>=lo and v<=hi then return v end
+        elseif type(v)=="boolean" then return v end
+        return value
+    end
+    local function circuit(states,prefix)
+        for id,item in pairs(states) do
+            local n=item.node
+            local key=prefix..id
+            item.active=field(key,item.active)
+            item.remaining=field(key.."time",item.remaining,0,n.delay or n.pulse or 0)
+            item.phase=field(key.."phase",item.phase,0,n.toggle and 4 or 3)
+            if n.first then
+                item.frame=field(key.."frame",item.frame,n.first,n.first+(n.frames or 7)-1)
+            end
+        end
+    end
+    circuit(p.doors,"door")
+    circuit(p.hatches,"hatch")
+    circuit(p.state.controls,"control")
+    p.floorOn=field("floorOn",p.floorOn)
+    p.floorGate.active=field("floorGate",p.floorGate.active)
+    p.floorGate.remaining=field("floorTime",p.floorGate.remaining,0,floorDelay)
+    for _,lift in ipairs(p.lifts) do
+        local n=lift.node
+        local key="lift"..n.id
+        lift.at=field(key,lift.at,1,2)
+        lift.progress=field(key.."progress",lift.progress,-1,n.steps)
+        lift.disabled=field(key.."off",lift.disabled)
+        for i=1,2 do lift.sensors[i]=field(key.."sensor"..i,lift.sensors[i]) end
+        lift.y=liftPosition(n,lift.at,lift.progress)
+    end
+end
+
 function Runner.new(doors,hatches,resume,state)
     local p={hp=100,immune=0,ammo=0,grenades=0,missiles=0,firebombs=0,owned={},rounds={},items={},state=state,x=START.x,y=START.y,face=1,vy=0,tick=0,doors=doors,hatches=hatches,
         life={},portalFrames={},floorGate={remaining=0,active=false},falling={},shots={},bursts={},cool=0,angle=0,body=11}
@@ -117,6 +162,7 @@ function Runner.new(doors,hatches,resume,state)
         for i=8,9 do
             if saved["switch"..i]==true then doors[i].active,doors[i].phase=true,2 end
         end
+        machinery(p,saved,true)
         if type(saved.ammo)=="number" and saved.ammo%1==0 and saved.ammo>=0 and saved.ammo<=999 then
             p.ammo=saved.ammo
         end
@@ -363,8 +409,7 @@ local function platformStep(p,lift)
     lift.progress=lift.progress+1
     if lift.progress<=1 then return end
     local dest=n[3-lift.at].y
-    local dy=n[lift.at].y-dest
-    local nextY=dest+math.floor(dy*(n.steps+1-lift.progress)/n.steps)
+    local nextY=liftPosition(n,lift.at,lift.progress)
     local prev=lift.y
     lift.y=nextY
     if riding then
@@ -493,6 +538,7 @@ function Runner.step(p,dx,jump,action,fire,angle)
     end
     if action and p.near and not p.saving and #p.falling==0 then
         p.saving={version=1,id=p.near,x=p.x,y=p.y}
+        machinery(p,p.saving,false)
         p.saving.ammo=p.ammo
         p.saving.equipped=p.equipped
         for key in pairs(p.owned) do p.saving[key]=p[key] end

@@ -2,10 +2,12 @@
 import struct
 import tempfile
 import subprocess
+from zipfile import ZipFile, ZIP_DEFLATED
 from pathlib import Path
 from shutil import copyfile
 from PIL import Image, ImageFilter, ImageDraw
 from campaign import ROOT, DATA, spe
+from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
 
 
@@ -64,6 +66,24 @@ def build(out):
     width,height = struct.unpack_from('<II',raw)
     assert (width,height)==(100,120)
     scene = Image.new('L',(width*30,height*15))
+    opacity = Image.new('L',scene.size)
+    xm,xd,ym,yd=struct.unpack_from('<IIII',entries['bg_scroll_rate'],1)
+    if not xd or not yd:
+        raise ValueError('Invalid background scroll rate')
+    bw=400+(scene.width-400)*xm//xd
+    bh=240+(scene.height-240)*ym//yd
+    back=Image.new('L',(bw,bh))
+    bg=entries['bgmap']
+    columns,lines=struct.unpack_from('<II',bg)
+    background={int(n.split()[0]):gray(b) for path in sorted((DATA/'art/back').glob('*.spe'))
+                for n,t,b in spe(path.relative_to(DATA).with_suffix('').as_posix())
+                if t==6 and n.split()[0].isdigit()}
+    for row in range((bh+29)//30):
+        for col in range((bw+59)//60):
+            assert row<lines and col<columns
+            number=struct.unpack_from('<H',bg,8+2*(row*columns+col))[0]
+            back.paste(background[number],(60*col,30*row))
+    back.convert('1').save(out/'backdrop.png')
     shapes, cells = {}, []
     rows = []
     for y in range(height):
@@ -81,21 +101,34 @@ def build(out):
                                    for j in range(15)]
             ids.append(list(shapes).index(outline)+1)
             mask = Image.frombytes("L",(30,15),tile[4:454]).point(lambda v:255 if v else 0)
+            opacity.paste(mask,(30*x,15*y))
             scene.paste(gray(tile),(30*x,15*y),mask)
             row += '#' if tile[457] else '.'
         rows.append(row)
         cells.append(ids)
+    # Two pixels per column would disappear under the system menu at the edges.
+    overview=Image.new('1',(180,120))
+    for y,row in enumerate(rows):
+        for x,tile in enumerate(row):
+            if tile=='.':
+                overview.paste(255,(x*180//width,y,(x+1)*180//width,y+1))
+    overview.save(out/'overview.png')
     # Keep the texture of the original masonry and highlight collision edges.
     scene = scene.point(lambda v:min(255,v*1.55)).convert('1')
     for y,row in enumerate(rows):
         for x,cell in enumerate(row):
             if cell=='#' and y and rows[y-1][x]=='.' and list(shapes.values())[cells[y][x]-1][2]==(1<<30)-1:
                 scene.paste(255,(30*x,15*y,30*x+30,15*y+1))
+                opacity.paste(255,(30*x,15*y,30*x+30,15*y+1))
+    scene=scene.convert('RGBA')
+    scene.putalpha(opacity)
     for y in range(4):
         for x in range(5):
             scene.crop((600*x,450*y,600*x+600,450*y+450)).save(out/f'room{x}_{y}.png')
 
     with (out/'level.lua').open('w') as f:
+        f.write(contact_data())
+        f.write('scroll={xm=%d,xd=%d,ym=%d,yd=%d}\n'%(xm,xd,ym,yd))
         for name,items in [('inputs',controls),('actors',actors),
                            ('upperDoors',trap_circuit(entries,0,0,True)),
                            ('upperHatches',trap_circuit(entries,0,0))]:
@@ -237,7 +270,7 @@ def build(out):
             frame.paste(gray(data).point(lambda p:255 if p>65 else 0),(ox,oy),mask)
             sheet.paste(frame,(i*w,0))
         sheet.save(out/f'{Path(file).name}-table-{w}-{h}.png')
-    for name in ('rocket-pack.png','firebomb-pack.png','missiles-table-20-20.png','guns-table-64-48.png','grenade-pack.png','grenades-table-16-16.png','heart.png','ammo.png','actors-table-64-48.png','effects-table-64-56.png','traps.lua','hazards.lua','switches-table-15-13.png','doors-table-26-62.png','trapdoors-table-52-18.png'):
+    for name in ('melee.lua','score.lua','rocket-pack.png','firebomb-pack.png','missiles-table-20-20.png','guns-table-64-48.png','grenade-pack.png','grenades-table-16-16.png','heart.png','ammo.png','actors-table-64-48.png','effects-table-64-56.png','traps.lua','hazards.lua','switches-table-15-13.png','doors-table-26-62.png','trapdoors-table-52-18.png'):
         copyfile(ROOT/'source'/name,out/name)
     (out/'weapons').mkdir(exist_ok=True)
     for cue in ('auto','hostile','swap','scatter','rail'):
@@ -245,10 +278,19 @@ def build(out):
     copyfile(ROOT/"tests/encounters.lua",out/"encounters.lua")
     copyfile(ROOT/"tests/runner.lua",out/"runner.lua")
     copyfile(ROOT/'tests/level01.lua',out/'main.lua')
-    (out/'pdxinfo').write_text('name=Abuse Level 01 Lab\nauthor=Local prototype\nbundleID=local.abuse.level01lab\nversion=0.45\nbuildNumber=45\n')
+    (out/'pdxinfo').write_text('name=Abuse Level 01 Lab\nauthor=Local prototype\nbundleID=local.abuse.level01lab\nversion=0.46\nbuildNumber=46\n')
 
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as folder:
         build(Path(folder))
-        subprocess.run(['pdc',folder,str(ROOT/'Level01.pdx')],check=True)
+        bundle=ROOT/'Level01.pdx'
+        subprocess.run(['pdc',folder,str(bundle)],check=True)
+        # Stable sideload names. Only pdxinfo carries the build version.
+        archive=ROOT/'lab-build'/'Abuse-v0.43-Synth.pdx.zip'
+        archive.parent.mkdir(exist_ok=True)
+        with ZipFile(archive,'w',compression=ZIP_DEFLATED) as packed:
+            for item in sorted(bundle.rglob('*')):
+                if item.is_file() and not item.name.startswith('.'):
+                    packed.write(item,item.relative_to(ROOT))
+        print(archive)

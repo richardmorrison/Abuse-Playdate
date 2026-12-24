@@ -55,6 +55,7 @@ end},getReduceFlashing=function() return quietMode or false end,graphics=g,displ
 """)
 lua.execute((source/'score.lua').read_text())
 lua.execute((source/'map.lua').read_text())
+lua.execute((source/'melee.lua').read_text())
 lua.execute((source/'traps.lua').read_text())
 lua.execute('''
 local doors=Traps.new(doorCircuit)
@@ -116,7 +117,7 @@ assert(not c[6].active and c[154].remaining==0 and Traps.blocks(c[49],1275,185))
 print("One-use switch, four trapdoors, ordered delays, frame collision and reset passed")
 ''')
 lua.execute((source/'effects.lua').read_text())
-lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "traps"','').replace('import "effects"','').replace('import "score"','')+"""
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "melee"','').replace('import "traps"','').replace('import "effects"','').replace('import "score"','')+"""
 assert(loadProgress()==1)
 saved={version=1,unlocked=25}
 assert(loadProgress()==1)
@@ -153,7 +154,7 @@ print("Effects and reduced flashing passed")
 
 lua.globals().quietMode=False
 # Relaunch with the previous run's persisted data.
-lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "traps"','').replace('import "effects"','').replace('import "score"','')+"""
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "melee"','').replace('import "traps"','').replace('import "effects"','').replace('import "score"','')+"""
 ;(function()
 assert(state=="intro" and selection==24 and intro.age==-60)
 keys={}
@@ -1320,7 +1321,7 @@ keys={}
 crank=nil
 playdate.getCrankPosition=function() return (-(crank or 0))%360 end
 """)
-lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "traps"','').replace('import "effects"','').replace('import "score"','')+"""
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "melee"','').replace('import "traps"','').replace('import "effects"','').replace('import "score"','')+"""
 assert(frontRight and unlocked==1)
 local advance=playdate.update
 """+(source.parent/"tests/route.lua").read_text())
@@ -1366,7 +1367,7 @@ audioAssets={["music/intro.pda"]=true,["music/abuse01.pda"]=true,
 audioLog={}
 keys={}
 """)
-lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "traps"','').replace('import "effects"','').replace('import "score"','')+"""
+lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "melee"','').replace('import "traps"','').replace('import "effects"','').replace('import "score"','')+"""
 pd.update()
 assert(audioLog["sfx/logo09"]==1)
 for i=1,60 do pd.update() end

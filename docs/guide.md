@@ -91,7 +91,7 @@ At the title screen the same panel shows sector selection help.
 
 ## Level 01 Lab
 
-Build the separate inspection app from the repository root using the same
+Build the separate Level 01 Lab from the repository root using the same
 Python environment as the campaign tests and the Playdate SDK on PATH.
 
 ```sh
@@ -99,7 +99,10 @@ python3 tests/hazards.py
 python3 tools/level01.py
 ```
 
-Open `Level01.pdx` in the simulator or sideload its zipped folder.
+Open `Level01.pdx` in the simulator or sideload
+`lab-build/Abuse-v0.43-Synth.pdx.zip`. Keep this filename across releases.
+The version in the filename is fixed. Inside, `Level01.pdx/pdxinfo` tracks
+the actual version (currently 0.46). Keep the campaign archive separate.
 The Lab launches in play mode at 30 Hz with 15 Hz machinery. Its
 `local.abuse.level01lab` bundle ID and `level01` save are separate from
 the campaign. The Lab replaces the earlier inspection app.
@@ -112,7 +115,7 @@ the campaign. The Lab replaces the earlier inspection app.
 | B | Jump or retry after death |
 | Down | Use a nearby console, switch, platform, portal or exit |
 | Up | Cycle loaded weapons. Aim diagonally up with the crank docked and only AUTO available. |
-| Menu | Toggle play and inspection, retry the latest save or start from the beginning. |
+| Menu | View the map, choose Mode (Play, Inspect or Start), retry or set Aim right (Away or Toward). The grip setting persists. |
 
 ### Route through Level 01
 
@@ -137,16 +140,18 @@ the campaign. The Lab replaces the earlier inspection app.
 
 The top right shows map coordinates. A save restores position, full health,
 ammo, collected supplies, breakable wall state, paired switches and recorded
-enemy damage. Active shots, moving platforms and timers reset. Starting
+enemy damage. Saves also retain door and hatch phases, control timers,
+floor triggers and lift progress. Active shots and live enemy positions reset. Starting
 over preserves the saved position until you save again. Returning from
 inspection resumes the last save.
 
 ### Inspection mode
 
-Select **Play / inspect** in the system menu. The D-pad moves freely,
+Select **Mode → Inspect** in the system menu. The D-pad moves freely,
 A cycles through ten stops, B operates switches and **Retry / reset**
 resets triggers. The cursor takes no damage. R1–R3 follow the original
-station numbers. The Lab uses campaign weapon effects without music.
+station numbers. Play mode uses the campaign synth score and victory cue.
+Inspection silences the score.
 The campaign remains at v0.43.
 
 ## Sector guide

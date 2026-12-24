@@ -1,4 +1,5 @@
 import "map"
+import "melee"
 import "traps"
 import "effects"
 import "score"
@@ -1238,29 +1239,12 @@ local function bodyFrame()
     return idleFrames[1+math.floor(elapsed/2)%6]
 end
 
--- level.cpp tests the attack edges against the current player outline.
--- Work in player-relative coordinates without allocating transformed tables.
 local function contactHit(a)
     if p.immune>0 or a.flying or antFrame(a)~=56 then return false end
     local dx,dy=a.x-p.x,a.y-p.y
     if math.abs(dx)>46 or math.abs(dy)>30 then return false end
     if not clearRay(a.x,a.y-14,p.x,p.y-14) then return false end
-    local hit,body=antDive.hit,playerBounds[bodyFrame()]
-    for i=1,#hit-2,2 do
-        local x,y=dx+a.face*hit[i],dy+hit[i+1]
-        local ux,uy=a.face*(hit[i+2]-hit[i]),hit[i+3]-hit[i+1]
-        for j=1,#body-2,2 do
-            local vx,vy=p.face*(body[j+2]-body[j]),body[j+3]-body[j+1]
-            local det=ux*vy-uy*vx
-            if det~=0 then
-                local rx,ry=p.face*body[j]-x,body[j+1]-y
-                local t=(rx*vy-ry*vx)/det
-                local u=(rx*uy-ry*ux)/det
-                if t>=0 and t<=1 and u>=0 and u<=1 then return true end
-            end
-        end
-    end
-    return false
+    return Melee.intersects(p,a,bodyFrame())
 end
 
 local function torsoOrigin()
