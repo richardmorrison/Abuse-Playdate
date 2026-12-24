@@ -339,7 +339,15 @@ local previewRooms={
      platforms={{left=206,right=296,y=146},{left=330,right=456,y=146}},
      springs={{left=152,right=179,y=180,speed=11}},
      pushers={{left=60,right=127,top=174,bottom=180,speed=2}},
-     hazards={{left=274,right=317,top=176,bottom=181,damage=12}}}
+     hazards={{left=274,right=317,top=176,bottom=181,damage=12}}},
+    {name="Return Belt",width=485,roof="",strips={},ladders={},platforms={},
+     springs={{left=228,right=255,y=180,speed=12}},
+     pushers={{left=72,right=182,top=174,bottom=180,speed=-2}},
+     hazards={{left=270,right=296,top=174,bottom=182,damage=12}}},
+    {name="Signal Loft",width=540,roof="",strips={},springs={},pushers={},
+     ladders={{x=240,radius=7,top=145,bottom=180},{x=402,radius=7,top=145,bottom=180}},
+     platforms={{left=249,right=355,y=145},{left=411,right=539,y=145}},
+     hazards={{left=114,right=137,top=174,bottom=182,damage=12}},exitHeight=145}
 }
 local function restartPreview()
     levelPreview.endFrames=0
@@ -1568,7 +1576,7 @@ local function update()
         end
         a.walkSince=not a.flying and not a.jumping and not a.pouncing and a.x~=oldX and (a.walkSince or tick) or nil
     end
-    if state=="play" and not boss and p.x>=exitX and (not nodes or #nodes==0) and #enemies==0 and (not station or p.y<=upper and station.enabled) then
+    if state=="play" and not boss and p.x>=exitX and (not room or not room.exitHeight or (p.ground and p.y==room.exitHeight)) and (not nodes or #nodes==0) and #enemies==0 and (not station or p.y<=upper and station.enabled) then
         if levelPreview and not levelPreview.testBay and (levelPreview.stage or 0)<#previewRooms then
             levelPreview.stage=(levelPreview.stage or 0)+1
             levelPreview.gear,levelPreview.entryHealth=inventory(),p.hp
@@ -1794,7 +1802,7 @@ function pd.gameWillPause()
             for _,x in ipairs(room.strips) do g.fillRect(X(x)-3,Y(180)-4,7,4) end
         end
         local target=X(boss and 320 or exitX)
-        local base=Y((boss or station) and 165 or 180)
+        local base=Y(room and room.exitHeight or (boss or station) and 165 or 180)
         g.fillRect(target,base-14,2,14)
         g.drawRect(target,base-14,8,6)
         local px,py=X(p.x),Y(p.y)-4
@@ -1993,8 +2001,10 @@ function pd.update()
         end
         for _,belt in ipairs(room.pushers) do
             for x=belt.left,belt.right-4,8 do
-                g.drawLine(x,174,x+4,177)
-                g.drawLine(x+4,177,x,180)
+                local tip=belt.speed>0 and x+4 or x
+                local tail=belt.speed>0 and x or x+4
+                g.drawLine(tail,174,tip,177)
+                g.drawLine(tip,177,tail,180)
             end
         end
     else foreground:draw(0,0) end
@@ -2090,7 +2100,7 @@ function pd.update()
         end
     end
     if nodes then drawGrid() end
-    if boss then drawBoss() else label("EXIT",exitX-10,124) end
+    if boss then drawBoss() else label("EXIT",exitX-10,room and room.exitHeight and room.exitHeight-24 or 124) end
     g.setDrawOffset(0,0)
     g.setColor(g.kColorBlack)
     g.fillRect(0,0,400,27)
@@ -2141,7 +2151,8 @@ function pd.update()
             elseif p.x<=725 then hint="Down at the ladder to descend"
             else hint="Exit ahead    Return to start" end
         elseif levelPreview and levelPreview.stage then
-            hint=room.name.."    >>"
+            if room.exitHeight and p.y>room.exitHeight and p.x>355 then hint="Climb the ladder to the exit"
+            else hint=room.name.."    >>" end
         elseif levelPreview and p.x<28 then hint="Down  Enter movement test" end
         if p.packNotice and tick<p.packNotice then hint=p.message end
         label(station and stationHint() or hint,12,215)

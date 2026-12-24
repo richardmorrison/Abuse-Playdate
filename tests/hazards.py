@@ -644,7 +644,32 @@ if reload then
         end
         assert(firstDeck and secondDeck,name.." missed upper landing")
     end
-    print("Lockdown to Pump Gallery and Transfer Hall passed")
+    assert(captured(pd.update,"room").name=="Return Belt" and selectedMusic==2)
+    local entryHP=actor().hp
+    local resisted,launched=false,false
+    for frame=1,250 do
+        local old=actor().x
+        frames(1,{r=true})
+        if captured(pd.update,"room").name~="Return Belt" then break end
+        resisted=resisted or (actor().x-old==2)
+        launched=launched or actor().vy==-12
+    end
+    assert(resisted and launched and actor().hp==entryHP)
+    assert(captured(pd.update,"room").name=="Signal Loft" and selectedMusic==2)
+    for frame=1,200 do
+        local p=actor()
+        frames(1,{r=true,b=p.ground and p.x>=86 and p.x<96})
+        if actor().x>=512 then break end
+    end
+    assert(actor().hp==entryHP and captured(pd.update,"state")=="play")
+    for frame=1,50 do
+        if actor().x<=405 then break end
+        frames(1,{l=true})
+    end
+    frames(20,{u=true})
+    assert(actor().ladder and actor().y==145)
+    frames(40,{r=true})
+    print("Return Belt crossing and Signal Loft upper exit passed")
     assert(captured(pd.update,"state")=="SECTOR CLEAR" and selectedMusic=="victory")
     assert(messages["Demo complete"] and messages["Returning to start screen"])
     crank=nil
