@@ -183,13 +183,27 @@ assert(pd.update==titleUpdate and atTitle and selectedMusic=="intro")
 -- over the gap, then walk under the second deck to the shared exit.
 bayFrames(1,{d=true})
 runner=upvalue(pd.update,"p")
-local reachedDeck=false
-for frame=1,220 do
+-- Linger on the actual striped floor, retry, then clear it with one jump.
+for frame=1,160 do
     bayFrames(1,{r=true})
+    if runner.x>=372 then break end
+end
+assert(runner.hp==91)
+bayFrames(380,{})
+assert(runner.hp==0 and upvalue(pd.update,"state")=="SIGNAL LOST")
+bayFrames(1,{b=true})
+runner=upvalue(pd.update,"p")
+assert(runner.hp==100 and runner.x==36 and selectedMusic==2)
+local reachedDeck,jumped=false,false
+for frame=1,220 do
+    local jump=not jumped and runner.ground and runner.x>=338
+    jumped=jumped or jump
+    bayFrames(1,{r=true,b=jump})
     if runner.x>=534 and runner.ground and runner.y==148 then reachedDeck=true end
     if runner.x>=616 then break end
 end
-assert(reachedDeck and runner.x<627)
+assert(jumped and runner.hp==100 and reachedDeck and runner.x<627)
+print("Striped floor defeat, B retry and damage-free jump passed")
 bayFrames(18,{})
 assert(runner.ground and runner.y==180)
 local underDeck=false

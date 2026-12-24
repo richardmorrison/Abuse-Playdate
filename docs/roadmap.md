@@ -226,3 +226,5 @@ The estimate above has not been recalibrated yet.
 - Consider difficulty modes, new rush attacks and additional HUD indicators.
 - Consider a separate bonus mode for Relay Hall, the Vault and custom fights.
 - Consider the 27 Frabs maps after the original campaign.
+
+The hardware movement room has a controller-input regression for lingering on the striped floor until defeat, pressing B to retry with full health, and clearing the strip with one running jump.
