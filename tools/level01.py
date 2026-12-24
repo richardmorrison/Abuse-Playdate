@@ -11,7 +11,7 @@ from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
 
 
-VERSION="0.68"
+VERSION="0.69"
 
 
 def hazards(entries):

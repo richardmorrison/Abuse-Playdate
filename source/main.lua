@@ -422,6 +422,11 @@ local function solid(x,y)
     return not row or row:sub(i,i)~="."
 end
 local function blocked(x,y)
+    if room and room.platforms then
+        for _,deck in ipairs(room.platforms) do
+            if x+6>=deck.left and x-6<=deck.right and y-1>=deck.y and y-28<deck.y+4 then return true end
+        end
+    end
     for dx=-6,6,12 do
         if solid(x+dx,y-1) or solid(x+dx,y-14) or solid(x+dx,y-28) then return true end
     end
@@ -1342,8 +1347,8 @@ local function climbLadder(direction,jump,dx)
                 and p.y>=candidate.top and p.y<=candidate.bottom
             if inside and ((direction<0 and p.y>candidate.top)
                 or (direction>0 and p.y<candidate.bottom)) then
-                -- At the lip, line up with the rails before descending.
-                if direction>0 and p.y<=candidate.top+2 then
+                -- Centre on the rails so a side exit reaches the adjacent deck.
+                if direction<0 or p.y<=candidate.top+2 then
                     while p.x~=candidate.x do
                         local step=p.x<candidate.x and 1 or -1
                         if blocked(p.x+step,p.y) then break end

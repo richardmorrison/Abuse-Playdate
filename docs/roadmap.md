@@ -53,7 +53,7 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Level 01 Lab v0.68
+### Level 01 Lab v0.69
 
 The [route test](../tests/hazards.py) moves from the original start through
 all three save stations to the original exit, both continuously and with
@@ -228,3 +228,5 @@ The estimate above has not been recalibrated yet.
 - Consider the 27 Frabs maps after the original campaign.
 
 The hardware movement room has a controller-input regression for lingering on the striped floor until defeat, pressing B to retry with full health, and clearing the strip with one running jump.
+
+The movement-test room passed a player hardware check. Automated routes now verify both upper landings in Pump Gallery and Transfer Hall without health loss.

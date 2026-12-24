@@ -621,13 +621,28 @@ if reload then
         local hp=actor().hp
         actions["Restart sector"]()
         assert(captured(pd.update,"room").name==name and actor().hp==hp)
+        local pump=name=="Pump Gallery"
+        local deckY=pump and 142 or 146
+        local gapStart=pump and 225 or 296
+        local gapEnd=pump and 255 or 330
+        if pump then
+            frames(12,{r=true})
+            frames(20,{u=true})
+            assert(actor().ladder and actor().y==deckY)
+        end
+        local firstDeck,secondDeck=false,false
         for frame=1,250 do
             local p=actor()
-            local jump=p.ground and ((name=="Pump Gallery" and p.x>=118 and p.x<145)
-                or (name=="Transfer Hall" and p.x>=249 and p.x<267))
+            if p.ground and p.y==deckY then
+                if p.x<=gapStart then firstDeck=true end
+                if p.x>=gapEnd then secondDeck=true end
+            end
+            local jump=p.ground and p.y==deckY and p.x>=gapStart-8 and p.x<=gapStart
             frames(1,{r=true,b=jump})
+            assert(actor().hp==hp,name.." upper route lost health")
             if captured(pd.update,"state")~="play" or captured(pd.update,"room").name~=name then break end
         end
+        assert(firstDeck and secondDeck,name.." missed upper landing")
     end
     print("Lockdown to Pump Gallery and Transfer Hall passed")
     assert(captured(pd.update,"state")=="SECTOR CLEAR" and selectedMusic=="victory")
