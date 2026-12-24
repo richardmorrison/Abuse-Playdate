@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.31 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.32 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -12,10 +12,29 @@ the separate 27 Frabs maps are outside this build.
 | Sector | Objective |
 | --- | --- |
 | 01 · Service lift | Explore two floors of the original first level, restore power and open the security gate. |
-| 02 · Relay Hall | Cross three raised decks while fighting ground enemies and diving flyers. |
+| 02 · Relay Hall | Cross three raised decks while fighting ground enemies and rocket-firing flyers. |
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Flyer combat in v0.32
+
+Flyers now accelerate toward you and try to hover 50–70 pixels overhead.
+They lead your movement and fire two straight rockets. Change direction
+after launch or jump across their path. A closed gate blocks their aim
+and stops rockets already in flight.
+
+The [original flyer logic](original/data/lisp/flyer.lsp) supplies the flight
+limits, turn and damage poses, burst delays and 20 HP (four AUTO hits).
+The converter extracts all 12 flight frames, six turns, five smoke frames,
+one flinch and [32 rocket angles](original/data/lisp/ant.lsp#L88).
+Destroyed flyers explode in midair. Reduce Flashing limits this to one
+dimmed blast.
+
+The slices still use hand-placed airborne starts and predictable movement
+without random drift. Rockets use the original medium speed and direct
+hits use the prototype damage model. The full splash damage rules and
+linked wake-up animation remain open.
 
 ## Entrance force fields in v0.31
 
@@ -301,7 +320,7 @@ the weapon name shrinks until the next shot is ready.
 | --- | --- |
 | AUTO | Keep firing as you move through corridors. |
 | RAIL | Line up several enemies and pierce them with one shot. |
-| SCATTER | Catch a diving flyer or hit a nearby target with several of five pellets. |
+| SCATTER | Catch a turning flyer or hit a nearby target with several of five pellets. |
 
 All three weapons have distinct aiming poses. Dynamic lights follow the player,
 projectiles and explosions. Enable Reduce Flashing before entering a sector
@@ -337,7 +356,7 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.31 route passed scripted tests with both crank grips.
+   hardware test. The v0.32 route passed scripted tests with both crank grips.
    v0.21 hardware feedback was positive on gameplay and music. Check the
    new weapon mix on the console speaker and headphones.
 

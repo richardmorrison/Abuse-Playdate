@@ -26,7 +26,7 @@ local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
  table.insert(fades,alpha)
 end,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={smoke=5,guns=48,actors=87,debris=12,flies=10,warden=5,effects=23,lights=4}
+local sizes={smoke=5,guns=48,actors=87,debris=12,flies=24,rockets=32,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -331,15 +331,15 @@ local function firingLane()
         pd.update()
         if a.aim then break end
     end
-    assert(a.aim and #antShots==0)
+    assert(a.aim and #hostileShots==0)
     return a
 end
 for _,evade in ipairs({false,true}) do
     local a=firingLane()
-    for i=1,13 do pd.update() assert(#antShots==0) end
+    for i=1,13 do pd.update() assert(#hostileShots==0) end
     for i=58,64 do assert(seen.actors[i]) end
     pd.update()
-    assert(#antShots==1 and antShots[1].dx==-1 and antShots[1].dy==0)
+    assert(#hostileShots==1 and hostileShots[1].dx==-1 and hostileShots[1].dy==0)
     enemies={}
     for i=1,32 do
         keys.b=evade and i==13
@@ -347,30 +347,30 @@ for _,evade in ipairs({false,true}) do
     end
     assert(p.hp==(evade and 5 or 4))
     reset()
-    assert(#antShots==0)
+    assert(#hostileShots==0)
 end
 local a=firingLane()
 shots={{x=a.x+5,y=165,dx=-4,dy=0}}
 pd.update()
 assert(a.dodging and a.hp==2 and not a.aim)
 for i=1,18 do pd.update() end
-assert(a.ground and not a.dodging and #antShots==0)
+assert(a.ground and not a.dodging and #hostileShots==0)
 sector=1
 reset()
 p.x=gate-70
 local guard={x=gate+70,y=180,hp=3,face=-1}
 enemies={guard}
-for i=1,36 do pd.update() assert(not guard.aim and #antShots==0) end
+for i=1,36 do pd.update() assert(not guard.aim and #hostileShots==0) end
 assert(p.hp==5)
 sector=3
 reset()
 p.x=170
 local guard2={x=320,y=180,hp=3,face=-1}
 enemies={guard2}
-for i=1,24 do pd.update() assert(not guard2.aim and #antShots==0) end
-antShots={{x=244,y=165,dx=-1,dy=0,age=0}}
+for i=1,24 do pd.update() assert(not guard2.aim and #hostileShots==0) end
+hostileShots={{x=244,y=165,dx=-1,dy=0,age=0}}
 for i=1,4 do pd.update() end
-assert(#antShots==0 and #nodes==3 and p.hp==5)
+assert(#hostileShots==0 and #nodes==3 and p.hp==5)
 print("Ranged warning, hits, jump evasion, dodge, gate and node collision passed")
 sector=10
 reset()
@@ -388,7 +388,7 @@ assert(crawler.rising and crawler.hp==2)
 for i=1,8 do pd.update() end
 assert(crawler.roof and crawler.y==121)
 for i=1,44 do pd.update() end
-assert(#antShots==1 and antShots[1].dy>0 and crawler.x<240)
+assert(#hostileShots==1 and hostileShots[1].dy>0 and crawler.x<240)
 for id=72,85 do assert(seen.actors[id],"missing roof pose "..id) end
 p.x=crawler.x
 pd.update()
@@ -713,6 +713,68 @@ for _,quiet in ipairs({false,true}) do
 end
 quietMode=false
 print("Level 01 field chain timing, pushback, release, pause map and reset passed")
+sector=2
+reset()
+keys={}
+p.x=120
+local fly={x=245,y=120,face=-1,hp=4,flying=true,flash=0}
+enemies={fly}
+flyerFire(fly,0)
+assert(#hostileShots==1 and hostileShots[1].dx<0 and hostileShots[1].dy>0)
+for i=1,3 do flyerFire(fly,0) end
+assert(#hostileShots==1)
+flyerFire(fly,0)
+assert(#hostileShots==2)
+for i=1,20 do flyerFire(fly,0) end
+assert(#hostileShots==2)
+flyerFire(fly,0)
+assert(#hostileShots==3)
+local rocket=hostileShots[1]
+local x,y=rocket.x,rocket.y
+stepHostileShots()
+assert(math.abs((rocket.x-x)^2+(rocket.y-y)^2-7.5^2)<0.001)
+for i=1,20 do stepHostileShots() end
+assert(p.hp==4 and #hostileShots==0)
+sector=3
+reset()
+p.x=185
+fly.x=275
+fly.wait=0
+flyerFire(fly,0)
+assert(#hostileShots==0)
+hostileShots={{x=245,y=160,dx=-1,dy=0,age=0,rocket=17}}
+stepHostileShots()
+assert(#hostileShots==0 and p.hp==5)
+for i=1,40 do
+    tick=i*2
+    updateFlyer(fly,p.x-fly.x,0)
+    assert(not blocked(fly.x,fly.y) and fly.x>=247 and #hostileShots==0)
+end
+print("Flyer burst delays, rocket speed, direct hit, gate cover and bounce passed")
+
+sector=2
+reset()
+seen.flies={}
+fly={x=240,y=120,face=-1,hp=4,flying=true,flash=0,wait=100}
+enemies={fly}
+p.x=115
+for i=1,24 do pd.update() end
+for i=1,12 do assert(seen.flies[i]) end
+p.x=240
+for i=1,14 do pd.update() end
+for i=13,18 do assert(seen.flies[i]) end
+shots={{x=fly.x-4,y=fly.y-8,dx=4,dy=0,age=1}}
+pd.update()
+assert(fly.hp==3 and seen.flies[24])
+for i=1,18 do pd.update() end
+for i=19,23 do assert(seen.flies[i]) end
+assert(not blocked(fly.x,fly.y))
+shots={{x=fly.x-4,y=fly.y-8,dx=4,dy=0,rail=true}}
+pd.update()
+assert(#enemies==0)
+reset()
+assert(#hostileShots==0)
+print("All flyer flight, turn, flinch and smoke frames, defeat and reset passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.

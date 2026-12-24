@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.31
+# Abuse for Playdate · v0.32
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -87,7 +87,9 @@ At the title screen the same panel shows sector selection help.
    to the lift and press Up. Clear all eleven ants across both floors and reach
    the upper exit on the right.
 2. **Relay Hall.** You start with RAIL equipped. Jump onto the three raised
-   decks and watch for four diving flyers among ten ground enemies. Clear the
+   decks and watch for four rocket-firing flyers among ten ground enemies.
+   Dodge the first rocket and watch for the second. A damaged flyer rises
+   and trails smoke. Aim above the nearby ants to finish it. Clear the
    hall and reach the right exit.
 3. **Security Grid.** Target the overhead square immediately left of each
    barrier. One hit disables the gate. With the crank docked, stand on the
@@ -238,6 +240,7 @@ the corridor’s background density so the targets stay visible.
 | 0.29 | Original player flinches and solid cover for contact and shots. |
 | 0.30 | Knockback, normal death, muzzle alignment, approach jumps and linked ammo drops. |
 | 0.31 | Linked entrance force fields with original delay timing and release range. |
+| 0.32 | Hovering flyers, paired rockets, turns, hit smoke and airborne explosions. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)
@@ -254,7 +257,7 @@ when reporting issues.
 [effects.lua](../source/effects.lua) draws ordered dither patterns behind actors.
 Lights follow the player, muzzle, projectiles and explosions. The power switch
 lights up when activated. These are local overlays with no shadow casting.
-Ants collapse, flyers fall and burst, and the Warden triggers a sequence of
+Ants collapse, flyers explode in midair, and the Warden triggers a sequence of
 explosions. These effects do not inflict extra damage or delay sector completion.
 
 With Reduce Flashing enabled before starting a sector, muzzle and projectile

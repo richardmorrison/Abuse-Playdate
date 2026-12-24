@@ -4,6 +4,7 @@ import "score"
 local pd,g=playdate,playdate.graphics
 pd.display.setRefreshRate(30)
 local scenes={assert(g.image.new("sector")),assert(g.image.new("relay")),assert(g.image.new("grid")),assert(g.image.new("vault"))}
+local rockets=assert(g.imagetable.new("rockets"))
 local flies=assert(g.imagetable.new("flies"))
 local warden=assert(g.imagetable.new("warden"))
 local boss,station,nodes,health
@@ -141,14 +142,14 @@ for number=0,21 do
     if pd.file.exists("music/"..name..".pda") then previous=name end
     levelTracks[number]=previous
 end
-local p,enemies,shots,tick,state,antShots
--- ant.lsp gives ANT_ROOF 20 HP. cop.cpp deals 5 per AUTO hit.
-local antHealth=20//5
+local p,enemies,shots,tick,state,hostileShots
+-- ANT_ROOF and FLYER both start at 20 HP. cop.cpp deals 5 per AUTO hit.
+local enemyHealth=20//5
 local function reset()
     Effects.reset()
     p={x=110,y=180,vy=0,hp=5,face=1,immune=0,cool=0,ground=true}
     enemies={}
-    antShots={}
+    hostileShots={}
     shots,tick,state={},0,"play"
     boss,nodes=nil,nil
     station=sector==1 and {door=0,collected={},packs={},packY={},ammo=0,notice=0} or nil
@@ -182,7 +183,7 @@ local function reset()
                 if math.abs(x-nx)<24 then x=nx+25 end
             end
             local flying=room.wave:sub(i,i)=="F"
-            enemies[i]={x=x,y=flying and 123 or 180,hp=flying and 2 or antHealth,
+            enemies[i]={x=x,y=flying and 123 or 180,hp=enemyHealth,
                 flying=flying,face=-1}
         end
         return
@@ -190,7 +191,7 @@ local function reset()
     if sector==3 then
         nodes={235,485,735}
         for _,x in ipairs({198,380,435,625,694,805}) do
-            enemies[#enemies+1]={x=x,y=180,hp=antHealth,face=-1}
+            enemies[#enemies+1]={x=x,y=180,hp=enemyHealth,face=-1}
         end
         return
     end
@@ -205,19 +206,19 @@ local function reset()
         local y=180
         if sector==1 and x>1620 then y=165 end
         if sector==2 and (x==570 or x==1100 or x==1580) then y=150 end
-        enemies[#enemies+1]={x=x,y=y,hp=antHealth,face=-1}
+        enemies[#enemies+1]={x=x,y=y,hp=enemyHealth,face=-1}
     end
     if station then
         for _,spawn in ipairs(serviceAmbush) do
-            enemies[#enemies+1]={x=spawn.x,y=spawn.y,hp=antHealth,face=-1,trigger=spawn}
+            enemies[#enemies+1]={x=spawn.x,y=spawn.y,hp=enemyHealth,face=-1,trigger=spawn}
         end
         for _,x in ipairs({1630,1810}) do
-            enemies[#enemies+1]={x=x,y=lower,hp=antHealth,face=-1}
+            enemies[#enemies+1]={x=x,y=lower,hp=enemyHealth,face=-1}
         end
     end
     if sector==2 then
         for _,x in ipairs({450,980,1470,1780}) do
-            enemies[#enemies+1]={x=x,y=83,hp=2,face=-1,flying=true}
+            enemies[#enemies+1]={x=x,y=83,hp=enemyHealth,face=-1,flying=true}
         end
     end
 end
@@ -568,7 +569,7 @@ local function antAim(a,d,vx)
         local dx,dy=tx-x,ty-y
         local length=math.sqrt(dx*dx+dy*dy)
         if d*a.face>22 and dx*a.face>0 and clearRay(a.x,y,x,y) and clearRay(x,y,tx,ty) then
-            antShots[#antShots+1]={x=x,y=y,lastX=x,lastY=y,dx=dx/length,dy=dy/length,age=0}
+            hostileShots[#hostileShots+1]={x=x,y=y,lastX=x,lastY=y,dx=dx/length,dy=dy/length,age=0}
             fireSound("hostile")
         end
         return true
@@ -582,25 +583,81 @@ local function antAim(a,d,vx)
     end
 end
 
-local function stepAntShots()
-    for i=#antShots,1,-1 do
-        local b=antShots[i]
+-- flyer.lsp advances at 15 Hz. Velocities are pixels per original tick.
+local function flyerFrame(a)
+    if tick<(a.flinchUntil or 0) then return 24 end
+    if a.turn and tick-a.turn<12 then return 13+math.floor((tick-a.turn)/2) end
+    return 1+math.floor(tick/2)%12
+end
+
+local function flyerFire(a,vx)
+    if a.wait and a.wait>0 then a.wait=a.wait-1 return end
+    if math.abs(p.x-a.x)>=150 or (p.x-a.x)*a.face<0 then return end
+    local x,y=a.x+a.face*10,a.y
+    local tx,ty=p.x+vx*8,p.y-15+p.vy*4
+    if not clearRay(a.x,y,x,y) or not clearRay(x,y,tx,ty) then return end
+    local dx,dy=tx-x,ty-y
+    local length=math.sqrt(dx*dx+dy*dy)
+    if length<1 then return end
+    local angle=math.floor(math.deg(math.atan(-dy,dx)))
+    local frame=1+math.floor((angle+2)%360*32/360)
+    hostileShots[#hostileShots+1]={x=x,y=y,lastX=x,lastY=y,dx=dx/length,dy=dy/length,age=0,rocket=frame}
+    -- The optional zap2 override belongs to AUTO and ant shots only.
+    weaponSounds.hostile:play(1)
+    a.wait=a.second and 20 or 3
+    a.second=not a.second
+end
+
+local function updateFlyer(a,d,vx)
+    if tick%2~=0 then return end
+    local face=d==0 and a.face or (d>0 and 1 or -1)
+    if a.face~=face then a.face,a.turn=face,tick end
+    a.flightX=math.max(-10,math.min(10,(a.flightX or 0)+(d==0 and 0 or face)))
+    local height=p.y-a.y
+    local vy=a.flightY or 0
+    if height>70 then vy=vy>5 and vy-1 or vy+1
+    elseif height<50 then vy=vy< -5 and vy+1 or vy-1 end
+    a.flightY=vy
+    -- Check each pixel, including the kick from a nonfatal hit.
+    local step=a.flightX<0 and -1 or 1
+    for i=1,math.abs(a.flightX) do
+        if blocked(a.x+step,a.y) then a.flightX=-step*math.floor(math.abs(a.flightX)/2) break end
+        a.x=a.x+step
+    end
+    step=vy<0 and -1 or 1
+    for i=1,math.abs(vy) do
+        if blocked(a.x,a.y+step) then a.flightY=-step*math.floor(math.abs(vy)/2) break end
+        a.y=a.y+step
+    end
+    if a.smoke and a.smoke>0 then
+        a.smoke=a.smoke-1
+        if a.smoke%2==0 then Effects.smoke(a.x,a.y-6) end
+    end
+    flyerFire(a,vx)
+end
+
+local function stepHostileShots()
+    for i=#hostileShots,1,-1 do
+        local b=hostileShots[i]
         b.lastX,b.lastY=b.x,b.y
         b.age=b.age+1
         local hit=false
-        for j=1,3 do
-            b.x,b.y=b.x+b.dx*2,b.y+b.dy*2
+        -- Medium STRAIT_ROCKET speed is 15 pixels per original tick.
+        local speed=b.rocket and 1.875 or 2
+        for j=1,b.rocket and 4 or 3 do
+            b.x,b.y=b.x+b.dx*speed,b.y+b.dy*speed
             if solid(b.x,b.y) then
                 Effects.impact(b.x,b.y)
                 hit=true
                 break
             elseif math.abs(p.x-b.x)<7 and b.y<p.y and b.y>p.y-28 then
+                if b.rocket then Effects.impact(b.x,b.y) end
                 damage(b.dx<0 and -1 or 1)
                 hit=true
                 break
             end
         end
-        if hit or b.age>=60 then table.remove(antShots,i) end
+        if hit or b.age>=60 then table.remove(hostileShots,i) end
     end
 end
 
@@ -920,8 +977,12 @@ local function update()
                 local a=enemies[j]
                 if not a.trigger and math.abs(b.x-a.x)<17 and b.y<a.y and b.y>=a.y-28
                     and clearRay(b.x,b.y,a.x,b.y) then
-                    a.hp=a.hp-(b.rail and antHealth or 1)
-                    a.flash=3
+                    a.hp=a.hp-(b.rail and enemyHealth or 1)
+                    if a.flying then
+                        a.flinchUntil=tick+6
+                        a.smoke=30
+                        a.flightY=math.max(-19,(a.flightY or 0)-14)
+                    else a.flash=3 end
                     if a.hp<=0 then
                         Effects.defeat(a,b.dx)
                         table.remove(enemies,j)
@@ -935,28 +996,19 @@ local function update()
         b.muzzleX,b.muzzleY=nil,nil
         if b.hit then table.remove(shots,i) end
     end
-    stepAntShots()
+    stepHostileShots()
     if p.hp==0 then return end
     local vx=p.x-oldX
     for _,a in ipairs(enemies) do
         local d=p.x-a.x
-        if not a.aim and not a.dodging and not a.leaping and not a.crouch and not a.pouncing then a.face=d>0 and 1 or -1 end
+        if not a.flying and not a.aim and not a.dodging and not a.leaping and not a.crouch and not a.pouncing then a.face=d>0 and 1 or -1 end
         a.flash=math.max(0,(a.flash or 0)-1)
         local oldX=a.x
         if a.rising or a.roof then crawl(a,d,vx)
         elseif a.trigger or a.release or a.landedAt then dropAnt(a)
         elseif a.aim or a.dodging or a.leaping or a.crouch or a.pouncing or a.jumping or (math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70)) then
             if a.flying then
-                -- Approach above the decks, then dive into the firing lane.
-                if a.y<=144 then a.climbing=false end
-                local target=(a.climbing or math.abs(d)>115) and (room and 123 or 85) or p.y-6
-                local dy=math.max(-3,math.min(3,target-a.y))
-                if not blocked(a.x,a.y+dy) then a.y=a.y+dy end
-                if math.abs(d)>9 then
-                    local before=a.x
-                    move(a,a.face*3)
-                    if before==a.x then a.climbing=true end
-                end
+                updateFlyer(a,d,vx)
             else
                 pursueAnt(a,d,vx)
             end
@@ -1019,7 +1071,7 @@ local function drawBoss()
     end
     for _,b in ipairs(boss.bolts) do
         g.drawRect(b.x-6,b.y-6,13,13)
-        g.fillRect(b.x-3,b.y-3,7,7)
+            g.fillRect(b.x-3,b.y-3,7,7)
     end
 end
 
@@ -1308,19 +1360,23 @@ function pd.update()
     for _,a in ipairs(enemies) do
         if a.flash==0 and math.abs(a.x-camera-200)<235 then
             if a.flying then
-                flies:getImage(1+math.floor(tick/2)%10):draw(a.x-24,a.y-39,
+                flies:getImage(flyerFrame(a)):draw(a.x-24,a.y-39,
                     a.face==-1 and g.kImageFlippedX or g.kImageUnflipped)
             else
                 actor(antFrame(a),a)
             end
         end
     end
-    for _,b in ipairs(antShots) do
-        g.setColor(g.kColorBlack)
-        g.fillRect(b.x-3,b.y-3,7,7)
-        g.setColor(g.kColorWhite)
-        g.drawLine(b.lastX,b.lastY,b.x,b.y)
-        g.drawRect(b.x-2,b.y-2,5,5)
+    for _,b in ipairs(hostileShots) do
+        if b.rocket then
+            rockets:getImage(b.rocket):draw(b.x-9,b.y-9)
+        else
+            g.setColor(g.kColorBlack)
+            g.fillRect(b.x-3,b.y-3,7,7)
+            g.setColor(g.kColorWhite)
+            g.drawLine(b.lastX,b.lastY,b.x,b.y)
+            g.drawRect(b.x-2,b.y-2,5,5)
+        end
     end
     if p.parts then
         drawDefeat()

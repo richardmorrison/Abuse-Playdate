@@ -168,6 +168,10 @@ for i=1,1800 do
   keys.r=dist>115 or i%100>65
  end
  keys.b=p.ground and ((p.x>434 and p.x<480) or (p.x>974 and p.x<1020) or (p.x>1484 and p.x<1530))
+ -- Evade incoming rockets without giving up the deck jumps.
+ for _,shot in ipairs(hostileShots) do
+  if shot.rocket and p.ground and math.abs(shot.x-p.x)<78 and shot.dx*(p.x-shot.x)>0 then keys.b=true end
+ end
  advance()
  if state~='play' then break end
 end

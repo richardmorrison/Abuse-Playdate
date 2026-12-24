@@ -130,11 +130,21 @@ hall.convert('1').save(out/'relay.png')
 with (out/'map.lua').open('a') as f:
  f.write('grid = {\n'+''.join('  "'+r+'",\n' for r in grid)+'}\n')
  f.write('relay = {\n'+''.join('  "'+r+'",\n' for r in relay)+'}\n')
-flies=Image.new('RGBA',(48*5,40*2))
-for i,(_,_,b) in enumerate(list(spe('art/flyer'))[:10]):
- im,cx=bitmap(b,True)
- flies.paste(im,(i%5*48+(48-im.width)//2,i//5*40+39-im.height))
+flyer_art={n:b for n,t,b in spe('art/flyer')}
+flyer_frames=[f'{name}{i+1:04}.pcx' for name,size in [('ffly',12),('ftrn',6),('smoke',5)] for i in range(size)]
+flies=Image.new('RGBA',(48*6,40*4))
+for i,key in enumerate(flyer_frames+['flinch']):
+ im,cx=bitmap(flyer_art[key],True)
+ flies.paste(im,(i%6*48+(48-im.width)//2,i//6*40+39-im.height))
 flies.save(out/'flies-table-48-40.png')
+
+rockets=Image.new('RGBA',(18*8,18*4))
+missiles={n:b for n,t,b in spe('art/missle')}
+for i in range(32):
+ im,_=bitmap(missiles[f'b32r{i+1:04}.pcx'],True)
+ assert max(im.size)<=18
+ rockets.paste(im,(i%8*18+(18-im.width)//2,i//8*18+(18-im.height)//2))
+rockets.save(out/'rockets-table-18-18.png')
 
 # Locked arena, with one floor and a fixed camera.
 arena=Image.new('L',(420,240))
