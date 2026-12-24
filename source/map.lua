@@ -125,3 +125,11 @@ serviceAmmo = {
   {x=1531,y=296},
 }
 ammoTrigger = {sx=1518,sy=341,rx=50,ry=50}
+serviceCircuit = {
+  {id=172,source=175,x=195,y=156},
+  {id=173,source=174,x=225,y=156},
+  {id=174,source=177,delay=6},
+  {id=175,source=174,delay=6},
+  {id=176,source=177,x=255,y=156},
+  {id=177,sx=347,sy=152,rx=50,ry=50,offX=1000,offY=1000},
+}

@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.30 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.31 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,19 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Entrance force fields in v0.31
+
+Walk right from the Service Lift start and turn back just before the first
+ambush. Three short fields switch on behind you. They push you back without
+taking health. Shots pass through. The pause map shows active fields.
+
+The converter follows the original Level 01 links from three FORCE_FIELD
+objects through two GATE_DELAY objects to sensor 177. It reads the six-tick
+delays from the saved Lisp variables. The game runs this circuit at 15 Hz
+using the [sensor](original/src/sensor.cpp), [gate](original/data/lisp/gates.lsp)
+and [pushback](original/data/lisp/doors.lsp#L79) rules. Reduce Flashing
+keeps the field pattern still.
 
 ## Combat and interactions in v0.30
 
@@ -324,7 +337,7 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.30 route passed scripted tests with both crank grips.
+   hardware test. The v0.31 route passed scripted tests with both crank grips.
    v0.21 hardware feedback was positive on gameplay and music. Check the
    new weapon mix on the console speaker and headphones.
 

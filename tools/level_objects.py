@@ -53,3 +53,71 @@ def hanging_ants(entries, left, top, width, height):
         sx, sy = sensor['x']-left, sensor['y']-top
         if 0 <= sx < width and 0 <= sy < height:
             yield x, y, sx, sy, sensor['xvel'], sensor['yvel']
+
+
+def local_values(raw, count):
+    """Read each object's ordered Lisp fields as in level.cpp load_vars."""
+    values = {}
+    offset = 0
+    for index in range(1, count + 1):
+        if offset + 2 > len(raw):
+            raise ValueError("Truncated lvars count")
+        size, = struct.unpack_from('<H', raw, offset)
+        offset += 2
+        row = []
+        for _ in range(size):
+            if offset + 5 > len(raw) or raw[offset] != 2:
+                raise ValueError("Expected an RC_32 local variable")
+            row.append(struct.unpack_from('<i', raw, offset + 1)[0])
+            offset += 5
+        values[index] = row
+    if offset != len(raw):
+        raise ValueError("Unexpected trailing lvars data")
+    return values
+
+
+def field_circuit(entries, left, top, width, height):
+    """Follow in-crop FORCE_FIELD inputs through delay gates to sensors."""
+    objects = object_table(entries)
+    values = local_values(entries['lvars'], len(objects))
+    nodes = {}
+    visiting = set()
+
+    def visit(index):
+        if index in nodes:
+            return
+        if index in visiting:
+            raise ValueError("Cycle in force field circuit")
+        visiting.add(index)
+        obj = objects[index]
+        kind = obj['type']
+        x, y = obj['x'] - left, obj['y'] - top
+        if kind == 'SENSOR':
+            def column(key):
+                raw = entries[key]
+                code = ('<B', '<H', '<i')[raw[0]]
+                return struct.unpack_from(code, raw, 1 + (index-1)*struct.calcsize(code))[0]
+            if column('hp') or values[index] != [0]:
+                raise ValueError("Expected a reversible proximity sensor")
+            node = dict(sx=x, sy=y, rx=obj['xvel'], ry=obj['yvel'],
+                        offX=column('xacel'), offY=column('yacel'))
+        else:
+            source, = obj['links']
+            visit(source)
+            if kind == 'GATE_DELAY':
+                delay, = values[index]
+                if delay <= 0:
+                    raise ValueError("Invalid delay")
+                node = dict(source=source, delay=delay)
+            elif kind == 'FORCE_FIELD':
+                node = dict(source=source, x=x, y=y)
+            else:
+                raise ValueError(f"Unsupported force field input {kind}")
+        visiting.remove(index)
+        nodes[index] = node
+
+    for index, obj in objects.items():
+        if (obj['type']=='FORCE_FIELD' and left <= obj['x'] < left+width
+                and top <= obj['y'] < top+height):
+            visit(index)
+    return sorted(nodes.items())

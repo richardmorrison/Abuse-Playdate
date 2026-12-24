@@ -152,6 +152,13 @@ local function reset()
     shots,tick,state={},0,"play"
     boss,nodes=nil,nil
     station=sector==1 and {door=0,collected={},packs={},packY={},ammo=0,notice=0} or nil
+    if station then
+        station.circuit={}
+        station.quiet=pd.getReduceFlashing()
+        for _,node in ipairs(serviceCircuit) do
+            station.circuit[node.id]={active=false,remaining=0}
+        end
+    end
     room=rooms[sector-3]
     health=station or (room and #room.hearts>0 and {collected={},notice=0} or nil)
     if health then health.items=station and serviceHearts or room.hearts end
@@ -376,6 +383,53 @@ local function triggered(t)
     return math.abs(p.x-t.sx)<t.rx and math.abs(p.y-t.sy)<t.ry
 end
 
+-- gates.lsp checks the input when idle and toggles after the countdown.
+-- Preserve the 15 Hz object order, including sensor hysteresis on the way out.
+local function fieldStep(s)
+    for _,node in ipairs(serviceCircuit) do
+        local item=s.circuit[node.id]
+        if node.sx then
+            if item.active then
+                if math.abs(p.x-node.sx)>node.offX or math.abs(p.y-node.sy)>node.offY then
+                    item.active=false
+                end
+            else
+                item.active=triggered(node)
+            end
+        elseif node.delay then
+            if item.remaining>0 then
+                item.remaining=item.remaining-1
+                if item.remaining==0 then item.active=not item.active end
+            elseif s.circuit[node.source].active~=item.active then
+                item.remaining=node.delay
+            end
+        else
+            item.active=s.circuit[node.source].active
+            if item.active and not item.bottom then
+                local y=node.y
+                while y<node.y+200 and not solid(node.x,y+1) do y=y+1 end
+                item.bottom=y
+            end
+        end
+    end
+end
+
+local function pushFields(s)
+    -- doors.lsp ff_push applies to the player only. Projectiles pass through.
+    for _,node in ipairs(serviceCircuit) do
+        local item=s.circuit[node.id]
+        if node.x and item.active and p.y>=node.y and p.y<=item.bottom+20
+            and math.abs(p.x-node.x)<35 then
+            local step=p.x>node.x and 1 or -1
+            local distance=35-math.abs(p.x-node.x)
+            for i=1,distance do
+                if blocked(p.x+step,p.y) then break end
+                p.x=p.x+step
+            end
+        end
+    end
+end
+
 local function supplyDrop(s)
     -- Sensor 153 stays active across this passage. Original weapon_icon_ai
     -- descends 10 pixels per 15 Hz tick, then waits for contact on the floor.
@@ -403,6 +457,7 @@ end
 
 local function stationUpdate()
     local s=station
+    if tick%2==0 then fieldStep(s) end
     s.notice=math.max(0,s.notice-1)
     if s.enabled then s.door=math.min(105,s.door+5) end
     if landing() then
@@ -762,6 +817,7 @@ local function update()
         if boss then p.x=math.min(p.x,215) end
         if pd.buttonJustPressed(pd.kButtonB) and p.ground then p.vy=-10 cue(playerVoice,310) end
         vertical(p)
+        if station then pushFields(station) end
     end
     p.walkSince=not riding and p.ground and oldX~=p.x and (wasWalking or tick) or nil
     if riding or p.walkSince or not p.ground then
@@ -967,8 +1023,29 @@ local function drawBoss()
     end
 end
 
-local function drawStation()
+local function drawFields(s,camera)
+    local phase=s.quiet and 0 or math.floor(tick/4)
+    for _,node in ipairs(serviceCircuit) do
+        local item=s.circuit[node.id]
+        if node.x and item.active and node.x+4>=camera and node.x-4<camera+400 then
+            local x,y=node.x,node.y
+            g.fillRect(x-4,y-2,9,3)
+            g.fillRect(x-4,item.bottom-1,9,2)
+            local last=x
+            while y<item.bottom do
+                local bottom=math.min(y+4,item.bottom)
+                local nextX=x+((y+phase+node.id)%5)-2
+                g.drawLine(last,y,nextX,bottom)
+                g.drawLine(last+1,y,nextX+1,bottom)
+                y,last=bottom,nextX
+            end
+        end
+    end
+end
+
+local function drawStation(camera)
     local s=station
+    drawFields(s,camera)
     for y=upper,lower-10,10 do g.drawRect(shaft-8,y,16,2) end
     g.fillRect(shaft-15,s.dest and p.y or upper,30,3)
     if s.door<105 then
@@ -1052,6 +1129,11 @@ function pd.gameWillPause()
         if station then
             g.drawRect(X(shaft)-2,Y(upper),5,Y(lower)-Y(upper))
             if not station.enabled then g.drawRect(X(switch)-3,Y(lower)-9,7,7) end
+            for _,node in ipairs(serviceCircuit) do
+                if node.x and station.circuit[node.id].active then
+                    g.fillRect(X(node.x)-1,Y(node.y),2,math.max(2,Y(upper)-Y(node.y)))
+                end
+            end
             for i,pack in ipairs(serviceAmmo) do
                 if not station.packs[i] then g.drawRect(X(pack.x)-2,Y(station.packY[i] or pack.y)-2,5,5) end
             end
@@ -1263,7 +1345,7 @@ function pd.update()
         end
     end
     if not p.parts then g.drawRect(p.x+p.ax*40-3,p.y-22+p.ay*40,6,6) end
-    if station then drawStation() end
+    if station then drawStation(camera) end
     if room then
         for _,x in ipairs(room.strips) do
             g.fillRect(x-13,178,27,3)

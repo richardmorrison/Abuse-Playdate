@@ -53,14 +53,19 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Gameplay status at v0.30
+### Gameplay status at v0.31
+
+The entrance force fields now use the Level 01 delay chain. Check their
+contrast and pushback on hardware. The shaft trapdoor (object 49) depends
+on delay gates 154 and 161 and a one-use switch (object 6) 570 pixels above
+the crop. Keep the existing lift until its original trigger is accessible.
 
 | System | Implemented in the slices | Remaining before full Level 01 |
 | --- | --- | --- |
 | Damage and death | Two flinches, short directional push, normal death frames, immediate retry | Compare source-specific hit strength and vertical impulses, difficulty scaling and other death variants. Check recovery and ledge collisions on hardware. |
 | Weapons and supplies | Four AUTO hits per ground ant, loaded and empty timing, linked supply drop, barrel collision for all three weapons | Check the original Level 01 loadout and ammo economy. Keep RAIL and SCATTER labelled as adaptations. |
 | Enemy movement and attacks | Clear-lane approach leaps, pounces, dodges, ledge pursuit, roof movement and firing | Compare attack timing, flyer behaviour and missing enemy types against Level 01 encounters. |
-| Objects and hazards | Linked drop sensor, grounded power switch, lift, gates and spike reactions | Restore source switch chains, trap doors and hazard timing in small test scenes. Verify reset and backtracking. |
+| Objects and hazards | Linked entrance fields, drop sensor, grounded power switch, lift, gates and spike reactions | Restore source switch chains, trap doors and hazard timing in small test scenes. Verify reset and backtracking. |
 
 On hardware, try a hit next to a closed gate, a retry during the death
 animation and a walk from the lower lift landing to POWER. Confirm the four

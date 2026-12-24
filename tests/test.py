@@ -671,6 +671,48 @@ keys={a=true}
 pd.update()
 assert(state=="SIGNAL LOST" and #shots==0 and p.parts)
 print("Grounded power switch, opening gate, spike jump, recoil and fatal hit passed")
+sector=1
+keys={}
+for _,quiet in ipairs({false,true}) do
+    quietMode=quiet
+    reset()
+    enemies={}
+    local c=station.circuit
+    assert(#serviceCircuit==6 and station.quiet==quiet)
+    p.x=297
+    fieldStep(station)
+    assert(not c[177].active)
+    p.x=298
+    for i=1,15 do
+        fieldStep(station)
+        assert(c[177].active and c[176].active==(i>=2))
+        assert(c[173].active==(i>=9) and c[172].active==(i>=15))
+    end
+    assert(c[172].bottom==179)
+    pd.gameWillPause()
+    keys={l=true}
+    for i=1,14 do pd.update() end
+    assert(p.x==290 and p.hp==5)
+    -- A field repels players but does not intercept bullets.
+    shots={{x=272,y=165,dx=-4,dy=0,rail=true}}
+    keys={}
+    for i=1,3 do update() end
+    assert(#shots==1 and shots[1].x==176)
+    keys={}
+    p.x,p.y=269,150
+    pushFields(station)
+    assert(p.x==269)
+    p.x,p.y=1347,180
+    fieldStep(station)
+    assert(c[177].active)
+    p.x=1348
+    for i=1,15 do fieldStep(station) end
+    assert(not c[176].active and not c[173].active and not c[172].active)
+    reset()
+    assert(not station.circuit[177].active and station.circuit[175].remaining==0)
+end
+quietMode=false
+print("Level 01 field chain timing, pushback, release, pause map and reset passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.
@@ -829,3 +871,24 @@ for name, limit in [('auto',6),('rail',15),('scatter',18),('hostile',60),('swap'
         values=struct.unpack(f'<{n}h',wav.readframes(n))
         assert values[0]==values[-1]==0 and 8000<max(map(abs,values))<30000
 print("Weapon sample format, timing and peak levels passed")
+
+# Compare the generated circuit with the source links and typed Lisp values.
+import sys
+sys.path.insert(0, str(source.parent/'tools'))
+from campaign import service_crop, spe
+from level_objects import field_circuit, local_values
+
+entries = {name:data for name,_,data in spe('levels/level01')}
+left,top,width,height = service_crop
+circuit = field_circuit(entries, left*30, top*15, width*30, height*15)
+generated = lua.globals().serviceCircuit
+assert len(circuit) == len(generated)
+for i,(index,values) in enumerate(circuit,1):
+    assert dict(generated[i].items()) == dict(id=index, **values)
+for invalid in (b'', bytes([1,0,2]), bytes([1,0,1,0,0,0,0]), bytes([0,0,1])):
+    try:
+        local_values(invalid, 1)
+    except ValueError:
+        continue
+    raise AssertionError("Accepted a malformed local variable record")
+print("Original force field links, delay data and malformed records passed")

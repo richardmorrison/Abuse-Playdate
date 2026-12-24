@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.30
+# Abuse for Playdate · v0.31
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -76,7 +76,9 @@ At the title screen the same panel shows sector selection help.
 
 ## Sector guide
 
-1. **Service lift.** Four ants drop behind you near the start. Turn and fire
+1. **Service lift.** Three fields activate behind you as you leave the
+   entrance. They repel you without damage and let shots through.
+   Four ants drop behind you near the start. Turn and fire
    RAIL as they land. At the locked gate, step left to **LIFT** and press Down.
    Walk right along the lower passage to trigger four falling AUTO packs,
    each worth 20 rounds. Small squares on the map follow the packs.
@@ -235,6 +237,7 @@ the corridor’s background density so the targets stay visible.
 | 0.28 | Ten corridor hearts, map inventory and campaign estimate. |
 | 0.29 | Original player flinches and solid cover for contact and shots. |
 | 0.30 | Knockback, normal death, muzzle alignment, approach jumps and linked ammo drops. |
+| 0.31 | Linked entrance force fields with original delay timing and release range. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

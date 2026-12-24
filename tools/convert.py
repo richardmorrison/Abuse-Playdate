@@ -289,3 +289,12 @@ for row,key in enumerate(('4dhn','4dan','4dbn')):
   assert max(image.size)<=24
   parts.paste(image,(24*i+12-image.width//2,24*row+23-image.height))
 parts.save(out/'debris-table-24-24.png')
+
+# Preserve the original object order for delay gates that read one another.
+from level_objects import field_circuit
+with (out/'map.lua').open('a') as f:
+ f.write('serviceCircuit = {\n')
+ for index,node in field_circuit(entries,left*30,top*15,cols*30,rows*15):
+  data=','.join(f'{key}={value}' for key,value in node.items())
+  f.write(f'  {{id={index},{data}}},\n')
+ f.write('}\n')
