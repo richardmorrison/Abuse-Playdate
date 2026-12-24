@@ -347,7 +347,10 @@ local previewRooms={
     {name="Signal Loft",width=540,roof="",strips={},springs={},pushers={},
      ladders={{x=240,radius=7,top=145,bottom=180},{x=402,radius=7,top=145,bottom=180}},
      platforms={{left=249,right=355,y=145},{left=411,right=539,y=145}},
-     hazards={{left=114,right=137,top=174,bottom=182,damage=12}},exitHeight=145}
+     hazards={{left=114,right=137,top=174,bottom=182,damage=12}},exitHeight=145},
+    {name="Breaker Room",width=500,roof="",strips={},springs={},pushers={},hazards={},
+     ladders={{x=90,radius=7,top=127,bottom=180}},
+     platforms={{left=99,right=202,y=127}},gates={266}}
 }
 local function restartPreview()
     levelPreview.endFrames=0
@@ -366,6 +369,10 @@ local function restartPreview()
     elseif levelPreview.stage then
         room=previewRooms[levelPreview.stage]
         enemies,nodes,health,ambushX,backdrop={},nil,nil,nil,nil
+        if room.gates then
+            nodes={}
+            for i,x in ipairs(room.gates) do nodes[i]=x end
+        end
         p.x,p.y,p.hp=30,180,levelPreview.entryHealth
         p.frame,p.ax,p.ay=13,1,0
         exitX=room.width-28
@@ -2151,7 +2158,8 @@ function pd.update()
             elseif p.x<=725 then hint="Down at the ladder to descend"
             else hint="Exit ahead    Return to start" end
         elseif levelPreview and levelPreview.stage then
-            if room.exitHeight and p.y>room.exitHeight and p.x>355 then hint="Climb the ladder to the exit"
+            if room.gates and nodes and #nodes>0 then hint="Climb to the deck and shoot the switch"
+            elseif room.exitHeight and p.y>room.exitHeight and p.x>355 then hint="Climb the ladder to the exit"
             else hint=room.name.."    >>" end
         elseif levelPreview and p.x<28 then hint="Down  Enter movement test" end
         if p.packNotice and tick<p.packNotice then hint=p.message end

@@ -669,7 +669,21 @@ if reload then
     frames(20,{u=true})
     assert(actor().ladder and actor().y==145)
     frames(40,{r=true})
-    print("Return Belt crossing and Signal Loft upper exit passed")
+    assert(captured(pd.update,"room").name=="Breaker Room" and selectedMusic==2)
+    actions["Restart sector"]()
+    local hp=actor().hp
+    local gate=captured(pd.update,"nodes")
+    assert(#gate==1)
+    crank=nil
+    frames(15,{r=true})
+    frames(28,{u=true})
+    assert(actor().ladder and actor().y==127)
+    frames(20,{r=true})
+    assert(actor().ground and actor().y==127)
+    frames(90,{a=true})
+    assert(#gate==0 and actor().hp==hp)
+    frames(90,{r=true})
+    print("Signal Loft to Breaker Room, docked switch shot and final exit passed")
     assert(captured(pd.update,"state")=="SECTOR CLEAR" and selectedMusic=="victory")
     assert(messages["Demo complete"] and messages["Returning to start screen"])
     crank=nil
