@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.24
+# Abuse for Playdate · v0.25
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -62,7 +62,7 @@ the weapon name and leaves shots already in flight unchanged.
 Press **Menu** during play. The left panel shows a schematic of the current
 sector, updated each time you pause. The triangle is your position and the
 flag marks the exit or the Warden. In Service Lift, the shaft connects both
-floors, a plus marks the health kit and a square marks the power switch.
+floors, pluses mark remaining hearts and a square marks the power switch.
 Vertical bars mark active gates and short raised blocks mark spikes.
 The objective line shows remaining threats, power status or boss health.
 At the title screen the same panel shows sector selection help.
@@ -71,8 +71,8 @@ At the title screen the same panel shows sector selection help.
 
 1. **Service lift.** Four ants drop behind you near the start. Turn and fire
    RAIL as they land. At the locked gate, step left to **LIFT** and press Down.
-   Head right along the lower passage. A health kit restores up to two points
-   and stays available if you have full health. Press Down at **POWER**, return
+   Head right along the lower passage. Each of the six hearts restores one point
+   and remains available at full health. Press Down at **POWER**, return
    to the lift and press Up. Clear all eleven ants across both floors and reach
    the upper exit on the right.
 2. **Relay Hall.** You start with RAIL equipped. Jump onto the three raised
@@ -181,8 +181,8 @@ the logo. The original intro music, logo sound and ambience are absent from
 the supplied game data.
 
 The first sector uses zero-based columns 14–80 and rows 85–114 from
-`level01.spe`. The lift occupies column 56. The shaft and lower passage
-come from the original map. The lift, gate, switch, health kit and seven enemy
+`level01.spe`. The lift occupies column 56. The shaft, six hearts and lower passage
+come from the original map. The lift, gate, switch and seven enemy
 placements were added for this adaptation. The other four enemies and their
 linked sensor use the original level coordinates. The Warden uses five poses from
 `art/boss.spe` with a new attack pattern.
@@ -219,6 +219,7 @@ the corridor’s background density so the targets stay visible.
 | 0.22 | Distinct weapon, enemy fire and swap sounds with the existing synth score. |
 | 0.23 | First map-driven ceiling ambush with the original linked sensor and landing poses. |
 | 0.24 | Low ceiling pursuit, downward shots and drops at edges and barriers. |
+| 0.25 | Six original Service Lift hearts and pause map markers. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

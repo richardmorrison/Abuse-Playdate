@@ -402,6 +402,22 @@ assert(roofAt(391) and not roofAt(388))
 pd.update()
 assert(edge.release and not edge.roof)
 print("Original ceiling tiles, pursuit, firing, drop and landing passed")
+sector=1
+assert(#serviceHearts==6)
+for i,h in ipairs(serviceHearts) do
+    reset()
+    p.x,p.y=h.x,h.y>300 and lower or upper
+    stationUpdate()
+    assert(p.hp==5 and not station.collected[i])
+    p.hp=3
+    stationUpdate()
+    assert(p.hp==4 and station.collected[i])
+    stationUpdate()
+    assert(p.hp==4)
+    reset()
+    assert(not station.collected[i])
+end
+print("Six hearts, full health, single collection and restart passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.

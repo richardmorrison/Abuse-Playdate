@@ -6,6 +6,9 @@ essential to play, correctness or hardware performance.
 
 ## Current work
 
+- v0.25 restores six original Service Lift hearts. Check their visibility on
+  both decks and confirm that collected hearts disappear from the pause map.
+
 - v0.21 hardware feedback confirmed the synth score and identified the weapon
   tones as too similar to beeps. Check v0.22 on the built-in speaker for
   clarity during sustained fire, including the incoming shot cue.

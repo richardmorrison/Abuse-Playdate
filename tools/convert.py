@@ -269,3 +269,15 @@ with (out/'map.lua').open('a') as f:
  for x,y,sx,sy,rx,ry in hanging_ants(entries,left*30,top*15,cols*30,rows*15):
   f.write(f'  {{x={x},y={y},sx={sx},sy={sy},rx={rx},ry={ry}}},\n')
  f.write('}\n')
+
+# HEALTH uses the single heart frame from art/ball.spe (powerup.lsp).
+from level_objects import object_table
+heart,cx=bitmap(next(b for n,t,b in spe('art/ball') if n=='heart'),True)
+heart.save(out/'heart.png')
+with (out/'map.lua').open('a') as f:
+ f.write(f'heartAnchor = {{x={cx},y={heart.height-1}}}\nserviceHearts = {{\n')
+ for obj in object_table(entries).values():
+  x,y=obj['x']-left*30,obj['y']-top*15
+  if obj['type']=='HEALTH' and 0<=x<cols*30 and 0<=y<rows*15:
+   f.write(f'  {{x={x},y={y}}},\n')
+ f.write('}\n')

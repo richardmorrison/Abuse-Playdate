@@ -82,7 +82,7 @@ for i=1,40 do advance() end
 assert(p.y==lower and not station.dest)
 keys={r=true,a=true}
 for i=1,160 do advance() end
-assert(math.abs(p.x-switch)<23 and station.med)
+assert(math.abs(p.x-switch)<23 and not station.collected[1] and not station.collected[2])
 keys={d=true}
 advance()
 assert(station.enabled)
@@ -91,7 +91,7 @@ damage()
 assert(p.hp==4)
 keys={l=true}
 for i=1,160 do advance() end
-assert(not station.med and p.hp==5 and station.door==105 and not solid(gate,160))
+assert(station.collected[1] and not station.collected[2] and p.hp==5 and station.door==105 and not solid(gate,160))
 keys={u=true}
 advance()
 keys={}
@@ -272,6 +272,6 @@ keys={r=true}
 advance()
 keys={a=true}
 advance()
-assert(sector==1 and weapon==1 and #enemies==11 and station.med and not station.enabled)
+assert(sector==1 and weapon==1 and #enemies==11 and not next(station.collected) and not station.enabled)
 assert(loadProgress()==24)
 print("24 SECTOR TEST PASSED")

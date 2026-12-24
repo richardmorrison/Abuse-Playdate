@@ -49,7 +49,8 @@ local function unlock(n)
     saveFailed=not ok or loadProgress()~=unlocked
 end
 local shaft,upper,lower=1275,180,375
-local gate,switch,kit=1320,1910,1540
+local gate,switch=1320,1910
+local heart=assert(g.image.new("heart"))
 local guns=assert(g.imagetable.new("guns"))
 local weapons={
     {name="AUTO",automatic=true,cooldown=6,sound="auto",angles={0}},
@@ -139,7 +140,7 @@ local function reset()
     antShots={}
     shots,tick,state={},0,"play"
     boss,nodes=nil,nil
-    station=sector==1 and {door=0,med=true,notice=0} or nil
+    station=sector==1 and {door=0,collected={},notice=0} or nil
     room=rooms[sector-3]
     local level=room and tonumber(room.art:match("^room(%d+)$")) or
         (sector==1 and 1 or sector==3 and 4 or nil)
@@ -334,13 +335,19 @@ local function stationUpdate()
         end
         return true
     end
-    if p.y==lower then
-        if math.abs(p.x-kit)<17 and s.med and p.hp<5 then
-            p.hp=math.min(5,p.hp+2)
-            s.med=false
-            s.notice=45
-            cue(worldVoice,740,"health01")
+    -- The source HEALTH object survives contact at full health.
+    if p.hp<5 then
+        for i,h in ipairs(serviceHearts) do
+            if not s.collected[i] and math.abs(p.x-h.x)<15 and p.y>=h.y-11 and p.y<=h.y+40 then
+                p.hp=p.hp+1
+                s.collected[i]=true
+                s.notice=45
+                cue(worldVoice,740,"health01")
+                break
+            end
         end
+    end
+    if p.y==lower then
         if math.abs(p.x-switch)<23 and not s.enabled and pd.buttonJustPressed(pd.kButtonDown) then
             s.enabled=true
             cue(worldVoice,940,"switch01")
@@ -829,10 +836,8 @@ local function drawStation()
     end
     label("LIFT",shaft-18,upper-55)
     label("LIFT",shaft+20,lower-45)
-    if s.med then
-        g.drawRect(kit-10,lower-22,21,21)
-        g.fillRect(kit-6,lower-13,13,4)
-        g.fillRect(kit-2,lower-18,4,14)
+    for i,h in ipairs(serviceHearts) do
+        if not s.collected[i] then heart:draw(h.x-heartAnchor.x,h.y-heartAnchor.y) end
     end
     g.drawRect(switch-10,lower-32,20,32)
     g.fillRect(switch-7,lower-(s.enabled and 13 or 28),14,9)
@@ -903,9 +908,11 @@ function pd.gameWillPause()
         if station then
             g.drawRect(X(shaft)-2,Y(upper),5,Y(lower)-Y(upper))
             if not station.enabled then g.drawRect(X(switch)-3,Y(lower)-9,7,7) end
-            if station.med then
-                g.fillRect(X(kit)-3,Y(lower)-6,7,2)
-                g.fillRect(X(kit),Y(lower)-9,2,7)
+            for i,h in ipairs(serviceHearts) do
+                if not station.collected[i] then
+                    g.fillRect(X(h.x)-3,Y(h.y)-1,7,2)
+                    g.fillRect(X(h.x)-1,Y(h.y)-3,2,7)
+                end
             end
         end
         if nodes then
