@@ -1350,6 +1350,18 @@ local function update()
             if jump and p.ground then p.vy=-10 cue(playerVoice,310) end
             vertical(p,room and room.springs)
         end
+        if room and room.pushers then
+            for _,zone in ipairs(room.pushers) do
+                if p.x>=zone.left and p.x<=zone.right and p.y>=zone.top and p.y<=zone.bottom then
+                    local step=zone.speed<0 and -1 or 1
+                    for pixel=1,math.abs(zone.speed) do
+                        if blocked(p.x+step,p.y) then break end
+                        p.x=p.x+step
+                    end
+                    break
+                end
+            end
+        end
         if station then pushFields(station) end
     end
     p.walkSince=not riding and p.ground and oldX~=p.x and (wasWalking or tick) or nil

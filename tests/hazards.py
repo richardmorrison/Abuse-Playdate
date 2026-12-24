@@ -450,6 +450,23 @@ if reload then
     assert(jumper.ground and jumper.y==floorY and jumper.x>testRoom.springs[1].right)
     testRoom.springs=nil
     actions["Restart sector"]()
+    local rider=actor()
+    local startX=rider.x
+    local zone={left=startX,right=startX+4,top=rider.y-2,bottom=rider.y,speed=3}
+    testRoom.pushers={zone}
+    frames(3,{})
+    assert(rider.x==startX+6)
+    zone.left,zone.right,zone.speed=startX-10,startX+10,-3
+    frames(1,{})
+    assert(rider.x==startX+3)
+    local gate=captured(pd.update,"nodes")[1]
+    rider.x=gate-10
+    zone.left,zone.right,zone.speed=gate-20,gate+20,12
+    frames(2,{})
+    assert(rider.x==gate-7)
+    testRoom.pushers=nil
+    actions["Restart sector"]()
+    print("Horizontal pushers stop at the closed gate and release outside the zone")
     print("Spring launch, ceiling clearance, repeated landing and ordinary floor passed")
     print("Ladder grab, hold, top rung, descent and jump passed")
     for i=1,weaponCount do
