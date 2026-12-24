@@ -1,5 +1,13 @@
 # Abuse for Playdate
 
+**Free demo · v0.72 · Level 01 and bonus test rooms**
+
+Play the complete first level with crank aiming, station saves and a synth score. After the Level 01 exit, the current build continues into the Lockdown excerpt and six Playdate test rooms. Press Right at the title to try those rooms directly, or Down for the movement test. The planned itch.io release is free with payments disabled. Player feedback will guide whether development continues beyond the demo.
+
+[Demo controls and build guide](docs/guide.md) · [itch.io page draft](docs/itch-demo.md)
+
+## Earlier campaign prototype
+
 **v0.43 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.

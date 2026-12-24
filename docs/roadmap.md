@@ -4,6 +4,10 @@ The priority is to preserve the original game. Change controls and presentation
 where the handheld needs it. Keep new features at the end unless they are
 essential to play, correctness or hardware performance.
 
+## First public demo
+
+Freeze content at the full first level and existing bonus rooms. Check the release candidate on hardware from a fresh start through the final exit, gather first-time player feedback, capture screenshots and review the packaged credits and notices. Publish the approved ZIP for free with payments disabled. Revisit the full campaign after players have had a chance to try the demo.
+
 ## Remaining work estimate · baseline v0.28
 
 The 24-sector prototype can be played through. **1 of 22 original layouts**

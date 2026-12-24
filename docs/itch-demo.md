@@ -16,7 +16,9 @@ This independent adaptation brings Abuse to Playdate in black and white, with a 
 
 ## What you can play
 
-Play Level 01 from the starting room to the exit, then enter the Level 02 preview. Lockdown leads to six original Playdate rooms: Pump Gallery, Transfer Hall, Return Belt, Signal Loft, Breaker Room and Overhead Conveyor. The demo is free.
+Play the full first level of Abuse on Playdate, from the opening corridor to the exit. Want a little more? The exit leads into Lockdown, a short Level 02 excerpt, followed by six bonus rooms built for Playdate. You can also try the bonus route directly with Right on the title screen, or press Down for the movement test.
+
+The demo is free. If you’d like to play the rest of the campaign on Playdate, leave a comment after your run.
 
 ## Getting started
 
@@ -44,13 +46,14 @@ Crack dot Com created Abuse. Richard Morrison maintains this independent Playdat
 
 ## Feedback
 
-Did you reach the exit? Tell us which room you remember and how you held the crank. If you’d play another level, we’d love to hear that too. For a bug report, include the build number, the nearest checkpoint, and whether you played on hardware or in the simulator.
+Did you reach the exit? Tell us which room you remember and how you held the crank. For a bug report, include the build number, the nearest checkpoint, and whether you played on hardware or in the simulator.
 
 ---
 
 ## Maintainer notes — omit from the public page
 
-- Target publication after Level 02. The scope paragraph currently describes v0.72. Once the full second level passes a hardware playthrough, replace it with “Play the first two levels of Abuse on Playdate. Progress carries from the first exit into Level 02.” Verify the final ending and controls against the uploaded build.
-- Suggested listing settings are a downloadable game, free download, and the Playdate, action, and shooter tags. Use the versioned Synth ZIP as the download.
-- Suggested images are the launcher card for the cover, a combat room, the pause map, and a screenshot from the released Level 02. Capture screenshots from the release candidate.
+- Release scope is the complete first level and the existing bonus rooms. Check the ending and controls against the final hardware build.
+- Set Pricing to **No payments**. This disables purchases and tips. See the [itch.io pricing guide](https://itch.io/docs/creators/pricing).
+- Select downloadable game and the Playdate, action, and shooter tags. Upload the tested versioned Synth ZIP.
+- Use the launcher card as the cover. Capture a Level 01 encounter, a save station and the pause map from the release candidate. Caption any bonus-room screenshot accordingly.
 - Review the release ZIP against the project credits and upstream notices, including the audio exceptions. Confirm the source links are publicly accessible before publishing. The new implementation’s license is still open in CREDITS.md.
