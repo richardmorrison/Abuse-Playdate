@@ -214,6 +214,7 @@ assert(drop)
 local item=player.items[drop.id]
 item.active,item.y=true,drop.y+3
 frames(1,{d=true})
+assert(saved.id==1 and player.notice=="Station 1 secured")
 frames(7,{})
 assert(saved.id==1 and player.notice=="Station 1 secured")
 record_checkpoint(saved)

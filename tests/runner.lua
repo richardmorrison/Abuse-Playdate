@@ -600,44 +600,39 @@ function Runner.step(p,dx,jump,action,fire,angle)
     for i,r in ipairs(restarts) do
         if p.ground and math.abs(p.x-r.x)<23 and math.abs(p.y-r.y)<34 then p.near=i end
     end
-    if action and p.near and not p.saving and #p.falling==0 then
-        p.saving={version=1,id=p.near,x=p.x,y=p.y}
-        machinery(p,p.saving,false)
-        p.saving.ammo=p.ammo
-        p.saving.equipped=p.equipped
-        for key in pairs(p.owned) do p.saving[key]=p[key] end
+    if action and p.near and p.tick>=(p.stationFlashUntil or 0) and #p.falling==0 then
+        local snapshot={version=1,id=p.near,x=p.x,y=p.y}
+        machinery(p,snapshot,false)
+        snapshot.ammo=p.ammo
+        snapshot.equipped=p.equipped
+        for key in pairs(p.owned) do snapshot[key]=p[key] end
         for _,group in ipairs(p.spawns) do
             for i=1,group.total do
                 local hp=group[i]
-                if hp then p.saving["ant"..group.n.id.."_"..i]=hp end
+                if hp then snapshot["ant"..group.n.id.."_"..i]=hp end
             end
         end
         for _,n in ipairs(supplies) do
             local item=p.items[n.id]
             if item.taken then
-                p.saving["item"..n.id]=true
+                snapshot["item"..n.id]=true
             elseif n.linked and item.active then
-                p.saving["dropY"..n.id]=item.y
+                snapshot["dropY"..n.id]=item.y
             end
         end
-        for id,a in pairs(p.state.objects) do p.saving["actor"..id]=a.hp end
-        for id,hp in pairs(p.life) do p.saving["wall"..id]=hp end
-        for i=8,9 do p.saving["switch"..i]=p.doors[i].active end
-        p.countdown=6
-    end
-    if p.saving then
-        p.countdown=p.countdown-1
-        if p.countdown==0 then
-            local ok,written=pcall(pd.datastore.write,p.saving,"level01")
-            local data=ok and written~=false and readSave()
-            local verified=data~=nil and data~=false
-            for key,value in pairs(p.saving) do
-                if not verified or data[key]~=value then verified=false break end
-            end
-            p.notice=verified
-                and "Station "..data.id.." secured" or "Save failed"
-            p.untilTick,p.saving=p.tick+60,nil
+        for id,a in pairs(p.state.objects) do snapshot["actor"..id]=a.hp end
+        for id,hp in pairs(p.life) do snapshot["wall"..id]=hp end
+        for i=8,9 do snapshot["switch"..i]=p.doors[i].active end
+        local ok,written=pcall(pd.datastore.write,snapshot,"level01")
+        local data=ok and written~=false and readSave()
+        local verified=data~=nil and data~=false
+        for key,value in pairs(snapshot) do
+            if not verified or data[key]~=value then verified=false break end
         end
+        p.notice=verified
+            and "Station "..data.id.." secured" or "Save failed"
+        p.untilTick=p.tick+60
+        p.stationFlashUntil,p.stationFlashId=p.tick+6,p.near
     end
     for i=#p.bursts,1,-1 do
         local e=p.bursts[i]
@@ -706,7 +701,7 @@ function Runner.draw(p)
         platformArt:getImage(frame):draw(lift.x-16,lift.y-15)
     end
     for i,r in ipairs(restarts) do
-        local frame=p.saving and p.saving.id==i and 3 or 1+(p.tick//6)%2
+        local frame=p.stationFlashId==i and p.tick<p.stationFlashUntil and 3 or 1+(p.tick//6)%2
         consoles:getImage(frame):draw(r.x-53,r.y-67)
     end
     for _,w in ipairs(panelsData) do

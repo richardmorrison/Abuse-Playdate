@@ -53,7 +53,7 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Level 01 Lab v0.49
+### Level 01 Lab v0.50
 
 The [route test](../tests/hazards.py) moves from the original start through
 all three save stations to the original exit, both continuously and with
@@ -78,6 +78,9 @@ Lift riders now check clearance throughout each move. Damage below one HP
 leaves the player vulnerable. Both route tests revisit Station 3 after the exit.
 
 Automated startup tests reopen each of the three station saves in a fresh Lua runtime.
+
+Station activation writes and verifies the snapshot on the button press.
+The console animation continues after the write.
 
 The following checks remain before campaign integration.
 
