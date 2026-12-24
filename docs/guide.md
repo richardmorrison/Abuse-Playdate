@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.26
+# Abuse for Playdate · v0.27
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -31,7 +31,7 @@ See the [local audio guide](audio.md) for optional music and sound effects.
 | A or B during the opening | Skip the story and return to sector selection. |
 | Up on the title screen | Replay the opening story. |
 | Left / Right | Run and change facing direction. |
-| A | Hold to fire. AUTO fires five times per second at 30 fps. RAIL pierces enemies. SCATTER fires five short-range pellets. |
+| A | Hold to fire. AUTO fires five times per second, or three with an empty counter in Service Lift. RAIL pierces enemies. SCATTER fires five short-range pellets. |
 | B on the title screen | Switch which crank direction aims right. Saved separately in `controls`. |
 | B in game | Jump. After a sector, press B to advance. After death, retry the current sector. After victory, return to sector select. |
 | Crank | Aim independently of movement. Aim right with the crank away from you (90° default) or toward you (270° optional). Up and down stay fixed. |
@@ -73,7 +73,9 @@ At the title screen the same panel shows sector selection help.
 
 1. **Service lift.** Four ants drop behind you near the start. Turn and fire
    RAIL as they land. At the locked gate, step left to **LIFT** and press Down.
-   Head right along the lower passage. Each of the six hearts restores one point
+   Head right along the lower passage. Jump for four AUTO packs above the
+   walkway, each worth 20 rounds. Small squares on the map mark the packs.
+   Each of the six hearts restores one point
    and remains available at full health. Press Down at **POWER**, return
    to the lift and press Up. Clear all eleven ants across both floors and reach
    the upper exit on the right.
@@ -223,6 +225,7 @@ the corridor’s background density so the targets stay visible.
 | 0.24 | Low ceiling pursuit, downward shots and drops at edges and barriers. |
 | 0.25 | Six original Service Lift hearts and pause map markers. |
 | 0.26 | Saved weapon sound preference and title screen preview. |
+| 0.27 | Service Lift ammo pickups and slower empty AUTO fire. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

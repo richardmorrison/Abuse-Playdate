@@ -6,6 +6,8 @@ essential to play, correctness or hardware performance.
 
 ## Current work
 
+- v0.27 restores Service Lift AUTO ammunition. Check the opening fight with an empty counter and the visibility of packs above the lower deck.
+
 - v0.26 adds weapon sound selection. Check the AUTO preview volume against the title music.
 
 - v0.25 restores six original Service Lift hearts. Check their visibility on

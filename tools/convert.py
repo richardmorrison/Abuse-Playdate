@@ -281,3 +281,14 @@ with (out/'map.lua').open('a') as f:
   if obj['type']=='HEALTH' and 0<=x<cols*30 and 0<=y<rows*15:
    f.write(f'  {{x={x},y={y}}},\n')
  f.write('}\n')
+
+# MBULLET_ICON20 in weapons.lsp uses the large bullet frame.
+ammo,cx=bitmap(next(b for n,t,b in spe('art/chars/ammo') if n=='bullets_large'),True)
+ammo.save(out/'ammo.png')
+with (out/'map.lua').open('a') as f:
+ f.write(f'ammoAnchor = {{x={cx},y={ammo.height-1}}}\nserviceAmmo = {{\n')
+ for obj in object_table(entries).values():
+  x,y=obj['x']-left*30,obj['y']-top*15
+  if obj['type']=='MBULLET_ICON20' and 0<=x<cols*30 and 0<=y<rows*15:
+   f.write(f'  {{x={x},y={y}}},\n')
+ f.write('}\n')

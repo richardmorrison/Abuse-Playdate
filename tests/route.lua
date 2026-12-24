@@ -80,8 +80,10 @@ advance()
 keys={}
 for i=1,40 do advance() end
 assert(p.y==lower and not station.dest)
+swap() -- Use RAIL until the first ammo pickup.
 keys={r=true,a=true}
 for i=1,160 do advance() end
+swap() swap()
 assert(math.abs(p.x-switch)<23 and not station.collected[1] and not station.collected[2])
 keys={d=true}
 advance()
@@ -90,7 +92,12 @@ damage()
 damage()
 assert(p.hp==4)
 keys={l=true}
-for i=1,160 do advance() end
+-- Jump for the suspended packs on the return trip.
+for i=1,160 do
+ keys.b=i==20 or i==42 or i==64 or i==87
+ advance()
+end
+assert(station.ammo>0)
 assert(station.collected[1] and not station.collected[2] and p.hp==5 and station.door==105 and not solid(gate,160))
 keys={u=true}
 advance()

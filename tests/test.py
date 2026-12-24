@@ -202,6 +202,7 @@ reset()
 enemies={}
 crank=90
 keys={a=true}
+station.ammo=20
 local start=p.x+17
 for i,distance in ipairs({9,18,28.5,39,51.5,64,79,94,112,130,151.5,173}) do
     update()
@@ -418,6 +419,35 @@ for i,h in ipairs(serviceHearts) do
     assert(not station.collected[i])
 end
 print("Six hearts, full health, single collection and restart passed")
+assert(#serviceAmmo==4)
+weapon=1
+reset()
+enemies={}
+for i,pack in ipairs(serviceAmmo) do
+    p.x,p.y,p.ground,p.vy=pack.x,lower,true,0
+    keys={}
+    update()
+    assert(not station.packs[i])
+    keys={b=true}
+    update()
+    keys={}
+    for frame=1,22 do update() end
+    assert(station.packs[i] and station.ammo==i*20, "pack "..i.." y "..p.y)
+end
+station.ammo=1
+keys={a=true}
+update()
+assert(p.cool==6 and station.ammo==0)
+for i=1,6 do update() end
+assert(p.cool==10 and station.ammo==0)
+weapon=2
+station.ammo=20
+p.cool=0
+update()
+assert(station.ammo==20 and p.cool==15)
+reset()
+assert(station.ammo==0 and not next(station.packs))
+print("Four ammo jumps, AUTO cadence, RAIL and reset passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.

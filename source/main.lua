@@ -57,6 +57,7 @@ local function unlock(n)
 end
 local shaft,upper,lower=1275,180,375
 local gate,switch=1320,1910
+local ammoIcon=assert(g.image.new("ammo"))
 local heart=assert(g.image.new("heart"))
 local guns=assert(g.imagetable.new("guns"))
 local weapons={
@@ -147,7 +148,7 @@ local function reset()
     antShots={}
     shots,tick,state={},0,"play"
     boss,nodes=nil,nil
-    station=sector==1 and {door=0,collected={},notice=0} or nil
+    station=sector==1 and {door=0,collected={},packs={},ammo=0,notice=0} or nil
     room=rooms[sector-3]
     local level=room and tonumber(room.art:match("^room(%d+)$")) or
         (sector==1 and 1 or sector==3 and 4 or nil)
@@ -349,10 +350,19 @@ local function stationUpdate()
             if not s.collected[i] and math.abs(p.x-h.x)<15 and p.y>=h.y-11 and p.y<=h.y+40 then
                 p.hp=p.hp+1
                 s.collected[i]=true
+                s.message="Health restored"
                 s.notice=45
                 cue(worldVoice,740,"health01")
                 break
             end
+        end
+    end
+    for i,pack in ipairs(serviceAmmo) do
+        if not s.packs[i] and math.abs(p.x-pack.x)<15 and p.y>=pack.y-10 and p.y<=pack.y+40 then
+            s.packs[i]=true
+            s.ammo=s.ammo+20
+            s.message="AUTO +20"
+            s.notice=45
         end
     end
     if p.y==lower then
@@ -690,7 +700,12 @@ local function update()
                 age=gun.automatic and 0 or nil,dx=4*math.cos(theta),dy=-4*math.sin(theta),
                 rail=gun.pierces,remaining=gun.range}
         end
-        p.cool,p.reload=gun.cooldown,gun.cooldown
+        local delay=gun.cooldown
+        if station and gun.automatic then
+            -- cop.cpp laser_ufun uses 3 or 5 ticks at 15 Hz.
+            if station.ammo>0 then station.ammo=station.ammo-1 else delay=10 end
+        end
+        p.cool,p.reload=delay,delay
         fireSound(gun.sound)
     end
     if boss then
@@ -847,6 +862,9 @@ local function drawStation()
     for i,h in ipairs(serviceHearts) do
         if not s.collected[i] then heart:draw(h.x-heartAnchor.x,h.y-heartAnchor.y) end
     end
+    for i,pack in ipairs(serviceAmmo) do
+        if not s.packs[i] then ammoIcon:draw(pack.x-ammoAnchor.x,pack.y-ammoAnchor.y) end
+    end
     g.drawRect(switch-10,lower-32,20,32)
     g.fillRect(switch-7,lower-(s.enabled and 13 or 28),14,9)
     label(s.enabled and "ON" or "POWER",switch-30,lower-55)
@@ -856,7 +874,7 @@ local function stationHint()
     local s=station
     if s.dest then return "Service lift" end
     if landing() then return p.y==upper and "Down  /  Descend" or "Up  /  Return to corridor" end
-    if s.notice>0 then return "Health restored" end
+    if s.notice>0 then return s.message end
     if p.y>upper+80 then
         if s.enabled then return "<<  Return to the lift" end
         if math.abs(p.x-switch)<23 then return "Down  /  Restore power" end
@@ -916,6 +934,9 @@ function pd.gameWillPause()
         if station then
             g.drawRect(X(shaft)-2,Y(upper),5,Y(lower)-Y(upper))
             if not station.enabled then g.drawRect(X(switch)-3,Y(lower)-9,7,7) end
+            for i,pack in ipairs(serviceAmmo) do
+                if not station.packs[i] then g.drawRect(X(pack.x)-2,Y(pack.y)-2,5,5) end
+            end
             for i,h in ipairs(serviceHearts) do
                 if not station.collected[i] then
                     g.fillRect(X(h.x)-3,Y(h.y)-1,7,2)
@@ -1128,7 +1149,8 @@ function pd.update()
     g.setColor(g.kColorBlack)
     g.fillRect(0,0,400,27)
     g.fillRect(0,210,400,30)
-    label(string.format("%02d",sector).."  /  "..weapons[weapon].name,9,4)
+    local count=station and weapons[weapon].automatic and (" "..station.ammo) or ""
+    label(string.format("%02d",sector).."  /  "..weapons[weapon].name..count,9,4)
     label(boss and "WARDEN" or "HOSTILES  "..#enemies,278,4)
     g.setColor(g.kColorWhite)
     if p.cool>0 then
