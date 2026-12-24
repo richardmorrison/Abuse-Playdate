@@ -26,7 +26,7 @@ local image={draw=noop,drawFaded=function(self,x,y,alpha,pattern)
  table.insert(fades,alpha)
 end,getSize=function() return 368,storyHeight end,getImage=function(self,id) assert(id>=1 and id<=46) return self end}
 seen={}
-local sizes={smoke=5,guns=48,actors=71,flies=10,warden=5,effects=23,lights=4}
+local sizes={smoke=5,guns=48,actors=85,flies=10,warden=5,effects=23,lights=4}
 local function atlas(name)
  seen[name]={}
  return {getImage=function(self,id)
@@ -370,6 +370,38 @@ antShots={{x=244,y=165,dx=-1,dy=0,age=0}}
 for i=1,4 do pd.update() end
 assert(#antShots==0 and #nodes==3 and p.hp==5)
 print("Ranged warning, hits, jump evasion, dodge, gate and node collision passed")
+sector=10
+reset()
+assert(room.art=="room08" and not roofAt(200))
+sector=11
+reset()
+assert(room.art=="room09" and roofAt(240) and not roofAt(330))
+local crawler={x=240,y=180,hp=3,face=-1,ground=true}
+enemies={crawler}
+keys={}
+crank=nil
+shots={{x=235,y=165,dx=4,dy=0}}
+pd.update()
+assert(crawler.rising and crawler.hp==2)
+for i=1,8 do pd.update() end
+assert(crawler.roof and crawler.y==121)
+for i=1,44 do pd.update() end
+assert(#antShots==1 and antShots[1].dy>0 and crawler.x<240)
+for id=72,85 do assert(seen.actors[id],"missing roof pose "..id) end
+p.x=crawler.x
+pd.update()
+assert(crawler.release and not crawler.roof)
+for i=1,25 do pd.update() end
+assert(crawler.ground and crawler.y==180)
+sector=12
+reset()
+p.x=300
+local edge={x=391,y=121,hp=2,face=-1,roof=0,ready=60}
+enemies={edge}
+assert(roofAt(391) and not roofAt(388))
+pd.update()
+assert(edge.release and not edge.roof)
+print("Original ceiling tiles, pursuit, firing, drop and landing passed")
 """)
 
 # At the farthest camera position each layer must still fill the viewport.

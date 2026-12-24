@@ -84,17 +84,18 @@ def corridor(name,level_name,left,top,cols,rows):
 service_crop=(14,85,67,30)
 walls=corridor('sector','level01',*service_crop)
 grid=corridor('grid','level04',26,14,29,16)
-sheet=Image.new('RGBA',(64*8,48*9))
+sheet=Image.new('RGBA',(64*8,48*11))
 torso_offsets={}
 for name,base,count,start,first in [('cop','4wlk',10,0,1),('cop','stopped',1,10,1),('cop','jump_up',1,11,1),
                               ('coptop','4gma',24,12,1),('ant','awlk',10,36,1),
                               ('cop','jump_down',1,46,1),('cop','4jmp',3,47,3),('cop','stopped',5,50,2),
                               ('ant','dive',1,55,1),('ant','acff',1,56,1),
                               ('ant','asht',4,57,2),('ant','wait',3,61,1),
-                              ('ant','ant',1,64,1),('ant','affc',2,65,1),('ant','acff',4,67,1)]:
+                              ('ant','ant',1,64,1),('ant','affc',2,65,1),('ant','acff',4,67,1),
+                              ('ant','ajmp.pcx',1,71,1),('ant','awkc',10,72,1),('ant','cfire',3,82,1)]:
  archive={n:b for n,t,b in spe('art/'+name)}
  for i in range(count):
-  key=base if base.startswith('jump_') or base in ('dive','ant') else f'{base}{i+first:04}.pcx'
+  key=base if base.startswith('jump_') or base in ('dive','ant','ajmp.pcx') else f'{base}{i+first:04}.pcx'
   im,cx=bitmap(archive[key],True)
   # cop.cpp aligns the torso with the unoutlined lower sprite.
   if name=='cop': torso_offsets[start+i+1]=29-(im.height-2)
@@ -230,7 +231,7 @@ with (out/'map.lua').open('a') as f:
   assert all(set(row)=={'.'} for row in rows[6:12]) and set(rows[12])=={'#'}
   def array(values):
    return '{'+','.join(map(str,values))+'}'
-  f.write(f'  {{art="{name}",name="{title}",width={length*30},wave="{pattern}",gates={array(gates)},strips={array(strips)}}},\n')
+  f.write(f'  {{art="{name}",name="{title}",width={length*30},roof="{rows[5]}",wave="{pattern}",gates={array(gates)},strips={array(strips)}}},\n')
  f.write('}\n')
 from opening import build_opening
 build_opening(out,DATA,spe)

@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.23
+# Abuse for Playdate · v0.24
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -218,6 +218,7 @@ the corridor’s background density so the targets stay visible.
 | 0.21 | Aimed ant fire, seven warning poses, projectile collision and a defensive leap. |
 | 0.22 | Distinct weapon, enemy fire and swap sounds with the existing synth score. |
 | 0.23 | First map-driven ceiling ambush with the original linked sensor and landing poses. |
+| 0.24 | Low ceiling pursuit, downward shots and drops at edges and barriers. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

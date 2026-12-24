@@ -415,7 +415,7 @@ end
 local function antAim(a,d,vx)
     local x,y=a.x+a.face*15,a.y-15
     if a.aim then
-        if tick-a.aim<14 then return true end
+        if tick-a.aim<(a.roof and 6 or 14) then return true end
         a.aim=nil
         a.ready=tick+60
         local tx,ty=p.x+vx*16,p.y-15+p.vy*4
@@ -458,8 +458,38 @@ local function stepAntShots()
     end
 end
 
+-- The underside of row six is y=90. The original ant anchor sits 31 px below it.
+local function roofAt(x)
+    if not room or x<7 or x>=room.width-7 then return false end
+    local col=1+math.floor(x/30)
+    return room.roof:sub(col,col)=="#" and not solid(x,105) and not blocked(x,121)
+end
+
+local function crawl(a,d,vx)
+    if a.rising then
+        a.y=math.max(121,a.y-8)
+        if a.y==121 then a.rising=nil a.roof=tick end
+    elseif math.abs(d)<10 or a.flash==2 or tick-a.roof>=90 then
+        a.roof,a.aim,a.release=nil,nil,tick
+    elseif a.aim then
+        antAim(a,d,vx)
+    elseif math.abs(d)<120 and tick>=a.ready and clearRay(a.x,a.y-15,p.x,p.y-15) then
+        a.aim=tick
+    else
+        local x=a.x+a.face*3
+        if roofAt(x) then a.x=x
+        else a.roof,a.release=nil,tick end
+    end
+end
+
 local function dodge(a,d)
     if a.flash~=2 or a.dodged or not a.ground or a.crouch or math.abs(d)<110 then return false end
+    if roofAt(a.x) then
+        a.dodged,a.rising,a.aim=true,true,nil
+        a.ground=false
+        a.ready=tick+18
+        return true
+    end
     for x=a.x,a.x+64*a.face,4*a.face do
         if not solid(x,a.y) or blocked(x,a.y-28) or blocked(x,a.y) then return false end
     end
@@ -472,6 +502,7 @@ end
 local function pursueAnt(a,d,vx)
     a.vy=a.vy or 0
     if a.dodging or dodge(a,d) then
+        if a.rising then return end
         move(a,a.face*4)
         vertical(a)
         if a.ground then a.dodging=false a.nextPounce=tick+30 end
@@ -550,6 +581,11 @@ local function dropAnt(a)
 end
 
 local function antFrame(a)
+    if a.rising then return 72 end
+    if a.roof then
+        if a.aim then return 83+math.floor((tick-a.aim)/2) end
+        return 73+math.floor((tick-a.roof)/2)%10
+    end
     if a.trigger then return 65 end
     if a.release then return tick-a.release<2 and 66 or 67 end
     if a.landedAt then return 68+math.floor((tick-a.landedAt)/2) end
@@ -723,7 +759,8 @@ local function update()
         if not a.aim and not a.dodging and not a.crouch and not a.pouncing then a.face=d>0 and 1 or -1 end
         a.flash=math.max(0,(a.flash or 0)-1)
         local oldX=a.x
-        if a.trigger or a.release or a.landedAt then dropAnt(a)
+        if a.rising or a.roof then crawl(a,d,vx)
+        elseif a.trigger or a.release or a.landedAt then dropAnt(a)
         elseif a.aim or a.dodging or a.crouch or a.pouncing or a.jumping or (math.abs(d)<255 and (not station or math.abs(a.y-p.y)<70)) then
             if a.flying then
                 -- Approach above the decks, then dive into the firing lane.

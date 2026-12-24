@@ -19,8 +19,8 @@ essential to play, correctness or hardware performance.
 - Compare the new synth score and [optional local streams](audio.md).
   Check tempo, instrument balance, transitions and loops on device. The [supplied data](../original/data/README.md) omits
   `music/intro.hmi`, `sfx/logo09.wav` and `sfx/ambcave1.wav`.
-- Verify the restored Service Lift sensor ambush on hardware. Map ceiling
-  movement and attack selection against the original ant AI.
+- Verify the restored Service Lift sensor ambush on hardware. Check ceiling
+  pursuit in Cold Storage with both docked and crank controls.
 - Check the scripted route after each change. Retain the current map sections
   until the core gameplay runs well.
 
