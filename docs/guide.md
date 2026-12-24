@@ -1,4 +1,4 @@
-# Abuse for Playdate · v0.37
+# Abuse for Playdate · v0.38
 
 [Project overview](../README.md) · [Controls](#controls) · [Sector guide](#sector-guide) · [Development](#development)
 
@@ -31,7 +31,7 @@ See the [local audio guide](audio.md) for optional music and sound effects.
 | A or B during the opening | Skip the story and return to sector selection. |
 | Up on the title screen | Replay the opening story. |
 | Left / Right | Run and change facing direction. |
-| A | Hold to fire. AUTO fires five times per second, or three with an empty counter in Service Lift. RAIL pierces enemies. SCATTER fires five short-range pellets. |
+| A | Hold to fire. AUTO fires five times per second, or three with an empty counter. RAIL pierces enemies. SCATTER fires five short-range pellets. |
 | B on the title screen | Switch which crank direction aims right. Saved separately in `controls`. |
 | B in game | Jump. After a sector, press B to advance. After death, retry the current sector. After victory, return to sector select. |
 | Crank | Aim independently of movement. Aim right with the crank away from you (90° default) or toward you (270° optional). Up and down stay fixed. |
@@ -51,12 +51,18 @@ in the Playdate datastore under `campaign` when you clear a sector. Press B
 to advance. The title screen defaults to that highest unlock, even after
 quitting. Replaying sector 01 starts from the beginning without erasing
 progress. Each restart restores health, enemies, switches and pickups.
+Each clear saves the selected weapon and ammo for the next sector.
+Restarting restores that entry inventory. Replaying updates only the next
+sector’s kit. Older saves without a kit start with RAIL outside Service Lift
+and retain unlimited AUTO until a counted reserve carries over.
 Mid-sector state is not saved. A save failure leaves the unlock available
 in memory for the current session.
 
 Weapons cycle from AUTO to RAIL to SCATTER. Relay Hall adds GREN, RKT
-and FIRE in that order. Empty slots are skipped. Spending the last round
-of a limited weapon switches back to AUTO. The five SCATTER
+and FIRE in that order. Empty slots are skipped. First pickups equip automatically.
+Release A and press again if you were firing during pickup. Refills keep
+your selection. Empty launchers switch to RKT, then GREN, then AUTO,
+depending on supplies. FIRE never takes over on an empty launcher. The five SCATTER
 pellets fan out over 32 degrees and travel up to 160 pixels. Each stops
 at its first hit. Switching weapons preserves the cooldown shown under
 the weapon name and leaves shots already in flight unchanged.
@@ -88,14 +94,13 @@ At the title screen the same panel shows sector selection help.
    and remains available at full health. Stand at **POWER** and press Down, return
    to the lift and press Up. Clear all eleven ants across both floors and reach
    the upper exit on the right.
-2. **Relay Hall.** You start with RAIL equipped. Walk over the pack before
-   the first raised deck. Swap twice to select GREN. With the crank docked,
+2. **Relay Hall.** Walk over the pack before
+   the first raised deck. This equips GREN. With the crank docked,
    hold Up and press A to lob a grenade. On the floor after the first
    deck, collect two guided rockets. After the second, collect a firebomb.
    Incoming shots can destroy a player rocket. Allow room for the enemy
    blast when firing into a volley. Aim FIRE upward to extend its reach
-   before the trail slows on the floor. Pickups leave the selected weapon
-   unchanged and return on restart.
+   before the trail slows on the floor. Pickups return on restart.
    Watch for four rocket-firing flyers among ten ground enemies.
    Dodge the first rocket and watch for the second. A damaged flyer rises
    and trails smoke. Aim above the nearby ants to finish it. Clear the
@@ -259,6 +264,7 @@ the corridor’s background density so the targets stay visible.
 | 0.35 | Relay Hall grenade pack, launcher, impact blasts and ammo counter. |
 | 0.36 | Relay Hall player rockets, firebomb trail and ammo-aware weapon cycling. |
 | 0.37 | Shootable player rockets, blast damage, firebomb gravity and ground braking. |
+| 0.38 | First pickup selection, empty weapon priority and saved sector inventories. |
 
 Collision uses rectangular tiles. The full campaign, original Lisp scripting,
 and original audio are not included. See [COPYING](../COPYING)

@@ -17,13 +17,33 @@ names[#names+1]="Vault"
 local last=#names
 local title=assert(g.image.new("title"))
 local room,foreground,backdrop,layer,exitX
+-- -1 distinguishes an unowned weapon from an empty one.
+local limited={"grenades","missiles","firebombs"}
+local function validGear(g)
+    if type(g)~="table" then return false end
+    for _,key in ipairs({"weapon","ammo","grenades","missiles","firebombs"}) do
+        local v=g[key]
+        if type(v)~="number" or v%1~=0 or v< -1 or v>999 then return false end
+    end
+    return g.weapon>=1 and g.weapon<=6 and (g.weapon<=3 or g[limited[g.weapon-3]]>0)
+end
 local function loadProgress()
     local ok,data=pcall(pd.datastore.read,"campaign")
     if ok and type(data)=="table" and data.version==1 then
         local n=data.unlocked
-        if type(n)=="number" and n>=1 and n<=last and n%1==0 then return n end
+        if type(n)=="number" and n>=1 and n<=last and n%1==0 then
+            local entries={}
+            if type(data.loadouts)=="table" then
+                for i=2,n do
+                    local key="s"..i
+                    local gear=data.loadouts[key]
+                    if validGear(gear) then entries[key]=gear end
+                end
+            end
+            return n,entries
+        end
     end
-    return 1
+    return 1,{}
 end
 -- Keep grip preferences independent of campaign unlocks.
 local function loadControls()
@@ -48,14 +68,21 @@ local function crankAngle(position)
     -- Reflect horizontally around the vertical axis. Up and down stay fixed.
     return (90+(frontRight and position or -position))%360
 end
-local unlocked=loadProgress()
+local unlocked,loadouts=loadProgress()
 local selection=unlocked
 local saveFailed=false
-local function unlock(n)
-    if n<=unlocked and not saveFailed then return end
+local function unlock(n,gear)
+    local key="s"..n
+    loadouts[key]=gear
     unlocked=math.max(n,unlocked)
-    local ok=pcall(pd.datastore.write,{version=1,unlocked=unlocked},"campaign")
-    saveFailed=not ok or loadProgress()~=unlocked
+    local ok=pcall(pd.datastore.write,{version=1,unlocked=unlocked,loadouts=loadouts},"campaign")
+    local highest,entries=loadProgress()
+    saveFailed=not ok or highest~=unlocked or not entries[key]
+    if not saveFailed then
+        for k,v in pairs(gear) do
+            if entries[key][k]~=v then saveFailed=true end
+        end
+    end
 end
 local shaft,upper,lower=1275,180,375
 local gate,switch=1320,1910
@@ -158,10 +185,22 @@ end
 local p,enemies,shots,tick,state,hostileShots
 -- ANT_ROOF and FLYER both start at 20 HP. cop.cpp deals 5 per AUTO hit.
 local enemyHealth=20//5
-local function reset()
+local function inventory()
+    local gear={weapon=weapon,ammo=(station or p).ammo or -1}
+    for _,key in ipairs(limited) do gear[key]=p.owned[key] and p[key] or -1 end
+    return gear
+end
+local function reset(gear)
     Effects.reset()
     if weapons[weapon].ammo then weapon=2 end
-    p={x=110,y=180,vy=0,grenades=0,missiles=0,firebombs=0,taken={},rounds={},hp=5,face=1,immune=0,cool=0,ground=true}
+    p={x=110,y=180,vy=0,grenades=0,missiles=0,firebombs=0,owned={},taken={},rounds={},hp=5,face=1,immune=0,cool=0,ground=true}
+    if gear then
+        weapon=gear.weapon
+        if gear.ammo>=0 then p.ammo=gear.ammo end
+        for _,key in ipairs(limited) do
+            if gear[key]>=0 then p.owned[key],p[key]=true,gear[key] end
+        end
+    end
     enemies={}
     hostileShots={}
     shots,tick,state={},0,"play"
@@ -254,6 +293,10 @@ local function reset()
         end
     end
 end
+local function startSector()
+    weapon=sector==1 and 1 or 2
+    reset(loadouts["s"..sector])
+end
 local intro
 -- game.cpp uses 32 x 25 ms fades and a 400 ms hold for the developer logo.
 local fadeFrames,holdFrames=24,12
@@ -280,9 +323,18 @@ local function showTitle()
 end
 showIntro(true)
 local menu=pd.getSystemMenu()
-menu:addMenuItem("Restart sector",function() if state~="title" and state~="intro" then reset() end end)
+menu:addMenuItem("Restart sector",function() if state~="title" and state~="intro" then startSector() end end)
 menu:addMenuItem("Sector select",showTitle)
+local function giveAmmo(id,count)
+    local key=weapons[id].ammo
+    p[key]=math.min(999,p[key]+count)
+    if p.owned[key] then return end
+    p.owned[key]=true
+    weapon=id
+    p.waitRelease=pd.buttonIsPressed(pd.kButtonA)
+end
 local function swap()
+    if p then p.waitRelease=nil end
     repeat
         weapon=weapon%#weapons+1
         local ammo=weapons[weapon].ammo
@@ -730,7 +782,26 @@ local function blastAmount(a,x,y,radius,power)
 end
 
 -- do_explo excludes the creator. Blast damage stops at solid cover.
+local function hitWarden(amount)
+    if not boss.open or boss.hp<=0 then return end
+    boss.hp=math.max(0,boss.hp-amount)
+    boss.flash=2
+    if boss.hp==0 then
+        Effects.vault()
+        shots,boss.bolts={},{}
+        state="MISSION CLEAR"
+        playMusic("victory",true)
+        cue(worldVoice,880)
+    end
+end
 local function explosiveDamage(b,radius,power)
+    if boss and boss.open and not b.hitBoss then
+        local dx,dy=math.max(263-b.x,0,b.x-375),math.max(101-b.y,0,b.y-165)
+        if dx*dx+dy*dy<=radius*radius then
+            b.hitBoss=true
+            hitWarden(math.ceil(power/5))
+        end
+    end
     for j=#enemies,1,-1 do
         local a=enemies[j]
         if not a.trigger and not a.sleeping then
@@ -759,6 +830,7 @@ local function sweepRound(b,x,y)
     local steps=math.max(1,math.ceil(math.max(math.abs(x-ox),math.abs(y-oy))/2))
     for i=1,steps do
         local nx,ny=ox+(x-ox)*i/steps,oy+(y-oy)*i/steps
+        if boss and nx>=263 and ny>=101 then b.x,b.y=nx,ny return true end
         if solid(nx,ny) then return true end
         b.x,b.y=nx,ny
         if b.kind~="firebombs" then
@@ -874,7 +946,7 @@ local function launchRound(gun,mx,my,angle,vx)
         p.rounds[#p.rounds+1]=b
     end
     p[gun.ammo]=p[gun.ammo]-1
-    if p[gun.ammo]==0 then weapon=1 end
+    if p[gun.ammo]==0 then weapon=p.missiles>0 and 5 or p.grenades>0 and 4 or 1 end
 end
 
 local function damageMissile(index,amount)
@@ -1201,9 +1273,9 @@ local function update()
         for _,pack in ipairs(supplies) do
             if not p.taken[pack.id] and math.abs(p.x-pack.x)<16 and math.abs(p.y-pack.y)<32 then
                 local gun=weapons[pack.id]
-                p[gun.ammo]=p[gun.ammo]+pack.count
+                giveAmmo(pack.id,pack.count)
                 p.taken[pack.id],p.packNotice=true,tick+45
-                p.message=gun.name.." +"..pack.count.."   /   Swap weapon"
+                p.message=gun.name.." +"..pack.count
                 local sound=sample("ammo01")
                 if sound then sound:play(1) end
             end
@@ -1218,7 +1290,8 @@ local function update()
     end
     p.frame=13+math.floor(angle/15+0.5)%24
     p.ax,p.ay=math.cos(math.rad(angle)),-math.sin(math.rad(angle))
-    if held(pd.kButtonA)==1 and p.cool<=0 then
+    if held(pd.kButtonA)==0 then p.waitRelease=nil end
+    if held(pd.kButtonA)==1 and not p.waitRelease and p.cool<=0 then
         local gun=weapons[weapon]
         local mx,my=muzzlePosition(gun)
         Effects.muzzle(mx,my)
@@ -1235,13 +1308,15 @@ local function update()
             fireSound(gun.sound)
         end
         local delay=gun.cooldown
-        if station and gun.automatic then
+        local reserve=station or p
+        if reserve.ammo and gun.automatic then
             -- cop.cpp laser_ufun uses 3 or 5 ticks at 15 Hz.
-            if station.ammo>0 then station.ammo=station.ammo-1 else delay=10 end
+            if reserve.ammo>0 then reserve.ammo=reserve.ammo-1 else delay=10 end
         end
         p.cool,p.reload=delay,delay
     end
     if #p.rounds>0 then stepRounds() end
+    if state=="MISSION CLEAR" then p.rounds={} return end
     if boss then
         attack()
         if state~="play" then return end
@@ -1282,18 +1357,8 @@ local function update()
             if boss and b.x>=263 and b.y>=101 then
                 b.hit=true
                 Effects.impact(b.x,b.y)
-                if boss.open then
-                    boss.hp=math.max(0,boss.hp-(b.rail and 4 or 1))
-                    boss.flash=2
-                    if boss.hp==0 then
-                        Effects.vault()
-                        shots,boss.bolts={},{}
-                        state="MISSION CLEAR"
-                        playMusic("victory",true)
-                        cue(worldVoice,880)
-                        return
-                    end
-                end
+                hitWarden(b.rail and 4 or 1)
+                if state=="MISSION CLEAR" then return end
                 break
             end
             for j=#enemies,1,-1 do
@@ -1335,7 +1400,7 @@ local function update()
     end
     if state=="play" and not boss and p.x>=exitX and (not nodes or #nodes==0) and #enemies==0 and (not station or p.y<=upper and station.enabled) then
         state="SECTOR CLEAR"
-        unlock(sector+1)
+        unlock(sector+1,inventory())
         cue(worldVoice,880)
     end
 end
@@ -1633,8 +1698,7 @@ local function titleFrame()
     label("A  Play",322,220)
     if pd.buttonJustPressed(pd.kButtonA) then
         sector=selection
-        weapon=sector==1 and 1 or 2
-        reset()
+        startSector()
     end
 end
 
@@ -1645,9 +1709,9 @@ function pd.update()
     Effects.step(solid)
     if state=="play" then update()
     elseif pd.buttonJustPressed(pd.kButtonB) then
-        if state=="SECTOR CLEAR" then sector=sector+1 weapon=2
+        if state=="SECTOR CLEAR" then sector=sector+1
         elseif state=="MISSION CLEAR" then showTitle() return end
-        reset()
+        startSector()
         p.frame,p.ax,p.ay=13,1,0
         for _,a in ipairs(enemies) do a.flash=0 end
     end
@@ -1755,7 +1819,8 @@ function pd.update()
     g.setColor(g.kColorBlack)
     g.fillRect(0,0,400,27)
     g.fillRect(0,210,400,30)
-    local count=station and weapons[weapon].automatic and (" "..station.ammo) or ""
+    local ammo=(station or p).ammo
+    local count=ammo and weapons[weapon].automatic and (" "..ammo) or ""
     if weapons[weapon].ammo then count=" "..p[weapons[weapon].ammo] end
     label(string.format("%02d",sector).."  /  "..weapons[weapon].name..count,9,4)
     label(boss and "WARDEN" or "HOSTILES  "..#enemies,278,4)

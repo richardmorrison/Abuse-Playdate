@@ -119,9 +119,10 @@ for i=1,200 do
 end
 print(state,p.x,p.y,#enemies,p.hp)
 assert(state=='SECTOR CLEAR')
+local carryAuto=station.ammo
 keys={b=true}
 advance()
-assert(sector==2 and weapon==2 and #enemies==14)
+assert(sector==2 and weapon==1 and p.ammo==carryAuto and #enemies==14)
 pd.gameWillPause()
 keys={r=true}
 for i=1,40 do advance() end
@@ -130,7 +131,8 @@ for i=1,400 do advance() end
 assert(state=="SIGNAL LOST")
 keys={b=true}
 advance()
-assert(sector==2 and p.hp==5 and #enemies==14)
+assert(sector==2 and p.hp==5 and #enemies==14 and p.ammo==carryAuto)
+swap()
 crank=90
 keys={u=true}
 advance()
@@ -173,6 +175,10 @@ for i=1,1800 do
   if shot.rocket and p.ground and math.abs(shot.x-p.x)<78 and shot.dx*(p.x-shot.x)>0 then keys.b=true end
  end
  advance()
+ if weapon~=2 then
+  for j=1,#weapons do swap() if weapon==2 then break end end
+  assert(weapon==2)
+ end
  if state~='play' then break end
 end
 print(state,p.x,p.y,#enemies,p.hp)
@@ -182,6 +188,7 @@ assert(state=='SECTOR CLEAR')
 keys={b=true}
 crank=nil
 advance()
+assert(p.grenades==10 and p.missiles==2 and p.firebombs==1)
 assert(sector==3 and #nodes==3 and #enemies==6)
 pd.gameWillPause()
 -- Fire from spawn using absolute crank aim, then retry the checkpoint.

@@ -92,6 +92,7 @@ print("Effects and reduced flashing passed")
 lua.globals().quietMode=False
 # Relaunch with the previous run's persisted data.
 lua.execute((source/'main.lua').read_text().replace('import "map"','').replace('import "effects"','').replace('import "score"','')+"""
+;(function()
 assert(state=="intro" and selection==24 and intro.age==-60)
 keys={}
 fades={}
@@ -130,6 +131,7 @@ print("Opening scroll, replay, skip, smoke and reduced flashing passed")
 keys={a=true}
 playdate.update()
 assert(boss.hp==60 and sector==24)
+assert(p.grenades==10 and p.missiles==2 and p.firebombs==1 and weapon==2)
 print("Resume after relaunch passed")
 for _,sound in ipairs({"auto","scatter","rail","hostile","swap"}) do
     assert(audioLog["weapons/"..sound]==1,"missing audio "..sound)
@@ -879,7 +881,8 @@ hostileShots={{x=234,y=160,dx=1,dy=0,age=0,rocket=1}}
 stepHostileShots()
 assert(p.hp==5 and #hostileShots==0)
 print("Rocket blast falloff, ant interception, flyer immunity and cover passed")
-do
+end)()
+;(function()
     sector,weapon=2,3
     reset()
     enemies={}
@@ -891,9 +894,8 @@ do
     p.x=supplyX
     pd.update()
     pd.update()
-    assert(p.taken[4] and p.grenades==10 and weapon==1)
+    assert(p.taken[4] and p.grenades==10 and weapon==4)
     pd.gameWillPause()
-    swap() swap() swap()
     assert(weapon==4)
     p.x=170
     keys={a=true,r=true}
@@ -951,8 +953,8 @@ do
     update()
     assert(#enemies==0 and #p.rounds==0 and p.hp==5)
     print("Grenade direct hit, blast falloff, shooter exclusion and gate cover passed")
-end
-do
+end)()
+;(function()
     sector,weapon=2,3
     reset()
     enemies={}
@@ -961,15 +963,11 @@ do
     p.x=730
     pd.update()
     pd.update()
-    assert(p.missiles==2 and p.grenades==0 and weapon==3)
-    swap()
-    assert(weapon==5)
+    assert(p.missiles==2 and p.grenades==0 and weapon==5)
     p.x=1270
     pd.update()
     pd.update()
-    assert(p.firebombs==1 and weapon==5)
-    swap()
-    assert(weapon==6)
+    assert(p.firebombs==1 and weapon==6)
     pd.gameWillPause()
     for id=5,6 do
         weapon=id
@@ -1114,7 +1112,63 @@ do
         assert(weapon==1 and #p.rounds==0 and #nodes==3 and enemies[1].hp==4 and p.hp==5)
     end
     print("Firebomb duration, multi-target trail, owner protection and both barrier checks passed")
-end
+end)()
+;(function()
+    sector=2
+    startSector()
+    enemies={}
+    p.x=1270
+    keys={a=true}
+    for i=1,15 do pd.update() end
+    assert(weapon==6 and p.firebombs==1 and #p.rounds==0)
+    keys={}
+    pd.update()
+    keys={a=true}
+    pd.update()
+    assert(weapon==1 and p.firebombs==0)
+    giveAmmo(6,1)
+    assert(weapon==1)
+    giveAmmo(4,1)
+    giveAmmo(5,1)
+    assert(weapon==5)
+    launchRound(weapons[5],127,160,0,0)
+    assert(weapon==4)
+    launchRound(weapons[4],127,160,0,0)
+    assert(weapon==1 and p.firebombs==1)
+    giveAmmo(4,1000)
+    assert(weapon==1 and p.grenades==999)
+    weapon=6
+    unlock(3,inventory())
+    assert(not saveFailed and unlocked==24)
+    sector=3
+    startSector()
+    p.firebombs=0
+    startSector()
+    assert(weapon==6 and p.firebombs==1 and p.owned.missiles and #p.rounds==0)
+    local old=saved
+    saved={version=1,unlocked=24,loadouts={s3=inventory(),s4=inventory()}}
+    saved.loadouts.s3.firebombs=0
+    local n,entries=loadProgress()
+    assert(n==24 and not entries.s3 and entries.s4.weapon==6)
+    saved={version=1,unlocked=24}
+    n,entries=loadProgress()
+    assert(n==24 and not next(entries))
+    saved=old
+    print("Held fire, refills, inventory checkpoints, malformed and legacy saves passed")
+    sector=24
+    startSector()
+    local blast={x=260,y=150}
+    boss.open=false
+    explosiveDamage(blast,60,40)
+    assert(boss.hp==60)
+    boss.open=true
+    for i=1,3 do explosiveDamage(blast,60,40) end
+    assert(boss.hp==52)
+    boss.hp=10
+    explosiveDamage({x=263,y=150},40,50)
+    assert(state=="MISSION CLEAR" and boss.hp==0)
+    print("Warden shield, single firebomb hit and explosive finish passed")
+end)()
 """)
 
 # At the farthest camera position each layer must still fill the viewport.

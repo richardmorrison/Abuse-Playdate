@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**v0.37 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
+**v0.38 · 24-sector prototype · Lua** · [Build and play](docs/guide.md) · [Roadmap](docs/roadmap.md)
 
 Run and jump with the D-pad and B while aiming independently with the crank.
 This project adapts parts of Crack dot Com’s *Abuse* for the Playdate’s 400 × 240
@@ -16,6 +16,22 @@ the separate 27 Frabs maps are outside this build.
 | 03 · Security Grid | Shoot three overhead power nodes to deactivate the barriers and clear six guards. |
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
+
+## Weapons and sector saves in v0.38
+
+Relay Hall now [equips a new weapon on pickup](original/data/lisp/weapons.lsp#L161).
+If you were holding A, release and press again to fire it. Refills keep
+your selection. When you run dry, the [original priority order](original/src/view.cpp#L71)
+favours rockets, then grenades, then AUTO. FIRE stays available for manual selection.
+
+Clear a sector to carry your weapon and ammunition forward. Retry or
+relaunch to restore the supplies you had on entry. Replaying a sector
+updates the next sector’s inventory and preserves later unlocks.
+Old saves keep their starting kits until you replay the preceding sector.
+
+For a hardware check, carry FIRE into Security Grid, spend it, then restart
+the sector. You should have one firebomb again. In the custom Vault fight,
+time explosives for an open shield. Each firebomb can hit the Warden once.
 
 ## Rocket interception and firebomb movement in v0.37
 
@@ -34,8 +50,7 @@ a flat stretch of Relay Hall.
 ## Player rockets and firebombs in v0.36
 
 In **Relay Hall**, walk along the floor after the first raised deck for two
-rockets and after the second for one firebomb. Swap past GREN to select RKT
-or FIRE. Empty slots are skipped. Using the last round returns you to AUTO.
+rockets and after the second for one firebomb. Empty slots are skipped when cycling weapons.
 
 RKT picks the [nearest target in range](original/src/cop.cpp#L385) at launch
 and flies straight without a clear lock. The [original guidance](original/data/lisp/weapons.lsp#L356)
@@ -49,9 +64,8 @@ existing weapon sounds unless [local samples](docs/audio.md) are installed.
 ## Grenade launcher in v0.35
 
 In Relay Hall, walk over the pack before the first raised deck. It gives
-ten grenades without changing the current weapon. Cycle past SCATTER to
-**GREN**. Aim above a group and press A. A grenade bursts on impact
-and leaves its owner unharmed. The last shot switches you back to AUTO.
+ten grenades and equips **GREN** on first pickup. Aim above a group and press A. A grenade bursts on impact
+and leaves its owner unharmed. Keep a few rounds for later sectors.
 
 The [launch speed and inherited movement](original/data/lisp/guns.lsp#L70),
 [six-tick reload](original/src/cop.cpp#L307), [eight spin frames and blast](original/data/lisp/weapons.lsp#L28)
@@ -435,7 +449,7 @@ and press **Down**.
 4. **Test the route.** [Gameplay tests](tests/test.py) exercise all 24
    sectors with scripted inputs. The v0.8 route also passed in Playdate
    Simulator with SDK 3.1.2. The v0.10 build played well in an initial
-   hardware test. The v0.37 route passed scripted tests with both crank grips.
+   hardware test. The v0.38 route passed scripted tests with both crank grips.
    v0.21 hardware feedback was positive on gameplay and music. Check the
    new weapon mix on the console speaker and headphones.
 
