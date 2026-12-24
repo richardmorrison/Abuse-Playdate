@@ -229,6 +229,18 @@ assert(player.near==2 and x==839 and y==842)
 frames(1,{d=true})
 frames(7,{})
 assert(saved.id==2 and saved.ammo==player.ammo)
+local write=pd.datastore.write
+pd.datastore.write=function() return false end
+frames(1,{d=true})
+frames(7,{})
+assert(player.notice=="Save failed")
+pd.datastore.write=function() end
+player.ammo=player.ammo+1
+frames(1,{d=true})
+frames(7,{})
+assert(player.notice=="Save failed")
+player.ammo=player.ammo-1
+pd.datastore.write=write
 if reload then play(true) end
 assert(x==839 and y==842 and doorState[8].active)
 local function go(n,k)

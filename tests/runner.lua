@@ -608,9 +608,13 @@ function Runner.step(p,dx,jump,action,fire,angle)
     if p.saving then
         p.countdown=p.countdown-1
         if p.countdown==0 then
-            local ok=pcall(pd.datastore.write,p.saving,"level01")
-            local data=ok and readSave()
-            p.notice=data and data.id==p.saving.id and data.x==p.saving.x and data.y==p.saving.y
+            local ok,written=pcall(pd.datastore.write,p.saving,"level01")
+            local data=ok and written~=false and readSave()
+            local verified=data~=nil and data~=false
+            for key,value in pairs(p.saving) do
+                if not verified or data[key]~=value then verified=false break end
+            end
+            p.notice=verified
                 and "Station "..data.id.." secured" or "Save failed"
             p.untilTick,p.saving=p.tick+60,nil
         end

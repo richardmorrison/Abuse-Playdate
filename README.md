@@ -23,7 +23,7 @@ The [Level 01 build](docs/guide.md#level-01-lab) starts at the original
 spawn on the complete 3,000 × 1,800 foreground. Shoot through the right
 wall for grenades, then head left to Station 1. **Down** saves at a console,
 operates switches, rides lifts and activates the exit. The Lab uses its
-own save. Sideloading this test build updates **Abuse** and replaces the
+own save. Station saves verify every stored field before confirming success. Sideloading this test build updates **Abuse** and replaces the
 24-sector campaign executable. Campaign progress uses a separate save key.
 The original launcher card, icons, animations and wrapping paper are back.
 Electric pads fade the player during transfer. Destroyed boulders release
