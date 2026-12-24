@@ -328,6 +328,7 @@ local function showTitle()
     state="title"
 end
 local function restartPreview()
+    levelPreview.endFrames=0
     weapon=levelPreview.gear.weapon
     reset(levelPreview.gear)
 end
@@ -1801,8 +1802,10 @@ function pd.update()
     if state=="title" then titleFrame() return end
     Effects.step(solid)
     if state=="play" then update()
+    elseif levelPreview and state=="SECTOR CLEAR" then
+        levelPreview.endFrames=(levelPreview.endFrames or 0)+1
+        if levelPreview.endFrames>=60 then levelPreview.leave(true) return end
     elseif pd.buttonJustPressed(pd.kButtonB) then
-        if levelPreview and state=="SECTOR CLEAR" then levelPreview.leave() return end
         if state=="SECTOR CLEAR" then sector=sector+1
         elseif state=="MISSION CLEAR" then showTitle() return end
         if levelPreview then restartPreview() else startSector() end
@@ -1963,8 +1966,8 @@ function pd.update()
             g.fillRect(45,76,310,94)
             g.setColor(g.kColorWhite)
             g.drawRect(45,76,310,94)
-            label("Lockdown preview complete",88,91)
-            label("B  Revisit Level 01 checkpoint",77,131)
+            label("Demo complete",140,91)
+            label("Returning to start screen",97,131)
         else label(state.."    B  "..action,12,215) end
         if saveFailed then label("Save failed",12,32) end
     end

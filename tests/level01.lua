@@ -48,19 +48,28 @@ local function jump(i)
     index=i
     x,y=stops[i][2],stops[i][3]
 end
+local atTitle=false
+local titleImage=assert(g.image.new("preview/title"))
 local function play(resume)
+    atTitle=false
     reset()
     clock,pending=0,false
     Score.select(1)
     player=Runner.new(doorState,hatchState,resume,state)
     x,y=player.x,player.y
 end
-play(true)
+local function showStart()
+    play(true)
+    atTitle=true
+    Score.select("intro")
+end
+showStart()
 local menu=pd.getSystemMenu()
 local function installMenu()
 local mode
 mode=menu:addOptionsMenuItem("Mode",{"Play","Inspect","Start"},"Play",function(value)
     if value=="Inspect" then
+        atTitle=false
         player=nil
         pending=false
         Score.select(nil)
@@ -167,11 +176,11 @@ end
 local function enterLockdown()
     local update,pause=pd.update,pd.gameWillPause
     menu:removeAllMenuItems()
-    local function leave()
+    local function leave(completed)
         menu:removeAllMenuItems()
         pd.update,pd.gameWillPause=update,pause
         installMenu()
-        play(true)
+        if completed==true then showStart() else play(true) end
     end
     local gear={weapon=1,ammo=player.ammo}
     for index,key in ipairs({"grenades","missiles","firebombs"}) do
@@ -199,6 +208,20 @@ local function completion()
 end
 
 function pd.update()
+    if atTitle then
+        Score.update()
+        g.setDrawOffset(0,0)
+        g.clear(g.kColorBlack)
+        titleImage:draw(0,0)
+        g.setColor(g.kColorBlack)
+        g.fillRect(0,202,400,38)
+        g.setImageDrawMode(g.kDrawModeFillWhite)
+        g.drawText(player.notice and "A  Resume checkpoint     B  New run" or "A  Start demo",15,211)
+        g.setImageDrawMode(g.kDrawModeCopy)
+        if pd.buttonJustPressed(pd.kButtonA) then play(true)
+        elseif player.notice and pd.buttonJustPressed(pd.kButtonB) then play(false) end
+        return
+    end
     local retry=player and (player.hp==0 or player.done) and pd.buttonJustPressed(pd.kButtonB)
     if retry then play(true) end
     Score.update()

@@ -123,6 +123,8 @@ Score.select=function(key) selectedMusic=key selectCue(key) end
 checkpoints={}
 lua.globals().record_checkpoint=lambda data: checkpoints.update({data.id:json.dumps(dict(data.items()))})
 lua.execute(runtime_source+"""
+assert(atTitle and selectedMusic=="intro")
+keys={a=true} pd.update() keys={}
 assert(player.x==167 and player.y==43 and selectedMusic==1)
 for _,dir in ipairs({-1,1}) do
     for _,height in ipairs({15,30,45}) do
@@ -453,10 +455,12 @@ if reload then
         if captured(pd.update,"state")~="play" then break end
     end
     assert(captured(pd.update,"state")=="SECTOR CLEAR" and selectedMusic=="victory")
-    assert(messages["Lockdown preview complete"] and messages["B  Revisit Level 01 checkpoint"])
+    assert(messages["Demo complete"] and messages["Returning to start screen"])
     crank=nil
-    frames(1,{b=true})
-    print("Level 01 to Lockdown, combat clear, victory cue and B return passed")
+    frames(61,{})
+    assert(atTitle and selectedMusic=="intro" and pd.update==originalUpdate)
+    frames(1,{a=true})
+    print("Demo clear, automatic title return and checkpoint resume passed")
 else
     actions["Level 01 checkpoint"]()
 end
@@ -538,6 +542,8 @@ for station,encoded in sorted(checkpoints.items()):
         fresh.execute(module_source)
     fresh.globals().saved=fresh.table_from(json.loads(encoded))
     fresh.execute(runtime_source+"""
+assert(atTitle)
+keys={a=true} pd.update() keys={}
 assert(player.notice=="Station "..saved.id.." restored")
 assert(player.x==saved.x and player.y==saved.y and player.ammo==saved.ammo)
 pd.update()

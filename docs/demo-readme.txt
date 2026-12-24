@@ -2,7 +2,7 @@ Abuse for Playdate
 Playable demo build
 
 Play Level 01 to its exit, then continue into Lockdown, a Level 02 preview.
-Press Down at a station to save. The next launch resumes that checkpoint.
+Press Down at a station to save. Press A on the start screen to resume that checkpoint.
 
 Left / Right   Move
 Crank          Aim
@@ -13,7 +13,7 @@ Up             Cycle loaded weapons
 Menu           View the map and controls
 
 The Aim right setting in Level 01 lets you choose your crank grip.
-After clearing Lockdown, B returns to the last Level 01 checkpoint.
+Clearing Lockdown ends the demo and returns to the start screen. Press A to resume a checkpoint or B to begin a new run when a save exists.
 
 Original game by Crack dot Com. Playdate adaptation maintained by Richard Morrison.
 Source port reference: https://github.com/antrad/Abuse_1996/tree/00c5284c233b37574ae4c86a418d3bc297b7ae8a

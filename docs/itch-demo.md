@@ -50,7 +50,7 @@ Did you reach the exit? Tell us which room you remember and how you held the cra
 
 ## Maintainer notes — omit from the public page
 
-- Target publication after Level 02. The scope paragraph currently describes v0.59. Once the full second level passes a hardware playthrough, replace it with “Play the first two levels of Abuse on Playdate. Progress carries from the first exit into Level 02.” Verify the final ending and controls against the uploaded build.
+- Target publication after Level 02. The scope paragraph currently describes v0.60. Once the full second level passes a hardware playthrough, replace it with “Play the first two levels of Abuse on Playdate. Progress carries from the first exit into Level 02.” Verify the final ending and controls against the uploaded build.
 - Suggested listing settings are a downloadable game, free download, and the Playdate, action, and shooter tags. Use the versioned Synth ZIP as the download.
 - Suggested images are the launcher card for the cover, a combat room, the pause map, and a screenshot from the released Level 02. Capture screenshots from the release candidate.
 - Review the release ZIP against the project credits and upstream notices, including the audio exceptions. Confirm the source links are publicly accessible before publishing. The new implementation’s license is still open in CREDITS.md.
