@@ -635,6 +635,11 @@ function Runner.step(p,dx,jump,action,fire,angle)
         for key,value in pairs(snapshot) do
             if not verified or data[key]~=value then verified=false break end
         end
+        if verified then
+            for key in pairs(data) do
+                if snapshot[key]==nil then verified=false break end
+            end
+        end
         p.notice=verified
             and "Station "..data.id.." secured" or "Save failed"
         p.untilTick=p.tick+60

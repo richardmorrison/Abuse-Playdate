@@ -300,7 +300,17 @@ frames(1,{d=true})
 frames(7,{})
 assert(player.notice=="Save failed")
 player.ammo=player.ammo-1
+-- A stale optional inventory field can survive a failed replacement even
+-- when every field present in the new save matches the old one.
+saved.equipped="missiles"
+assert(player.equipped==nil)
+frames(1,{d=true})
+frames(7,{})
+assert(player.notice=="Save failed")
 pd.datastore.write=write
+frames(1,{d=true})
+assert(saved.equipped==nil and player.notice=="Station 2 secured")
+frames(7,{})
 if reload then play(true) end
 assert(x==839 and y==842 and doorState[8].active)
 local function go(n,k)

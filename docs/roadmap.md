@@ -86,7 +86,7 @@ Climbing and dive contact now have independent damage checks. Boulder and
 fragment hits apply horizontal knockback with a six-pixel cap. Splash cover
 is checked at pixel intervals. Boulder contact uses the same cover check. Hardware tuning remains open.
 
-Hardware feedback confirms playable controls and readable door animation.
+Hardware testing confirms station checkpoints work on Playdate, alongside playable controls and readable door animation.
 The pause map now uses a larger outlined player marker.
 
 The following checks remain before campaign integration.
