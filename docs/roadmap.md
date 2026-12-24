@@ -114,7 +114,7 @@ The runtime accepts ladder bounds and the preview test exercises climbing,
 holding, descending and jumping with a synthetic ladder. Player movement also accepts spring surfaces with a per-surface launch speed.
 An isolated input test covers launch, ceiling clearance, repeat landings and stepping off.
 Horizontal pusher zones now move the player in either direction and stop against solid geometry. A synthetic room test checks release at the zone edge and collision against a closed gate. The shipped excerpt has no added ladder, spring or pusher placements. Check entry, release and collision at the end of movement in isolated
-test rooms. Then review hazards and actors (lava, tracking guns, ROB1
+test rooms. Rectangular contact hazards now have a visible surface and use the player damage cooldown. A test room covers entry, sustained contact and escape. Level 02 placements remain pending. Then review hazards and actors (lava, tracking guns, ROB1
 and JUGGER). The remaining types to assess are BLOCK, GATE_OR, INDICATOR,
 MARKER, POWER_FAST and STEP.
 

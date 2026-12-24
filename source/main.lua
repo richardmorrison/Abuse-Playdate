@@ -1371,6 +1371,14 @@ local function update()
         p.stillSince=tick
         p.landed=not wasGrounded
     end
+    if room and room.hazards then
+        for _,area in ipairs(room.hazards) do
+            if p.x+6>=area.left and p.x-6<=area.right and p.y>=area.top and p.y-28<=area.bottom then
+                damage(nil,nil,nil,area.damage)
+                if p.hp==0 then return end
+            end
+        end
+    end
     if room then
         for _,x in ipairs(room.strips) do
             if math.abs(p.x-x)<17 and p.y>171 then
@@ -1926,6 +1934,16 @@ function pd.update()
     end
     if not p.parts then g.drawRect(p.x+p.ax*40-3,p.y-22+p.ay*40,6,6) end
     if station then drawStation(camera) end
+    if room and room.hazards then
+        for _,area in ipairs(room.hazards) do
+            g.setColor(g.kColorBlack)
+            g.fillRect(area.left,area.top,area.right-area.left+1,area.bottom-area.top+1)
+            g.setColor(g.kColorWhite)
+            for x=area.left,area.right,6 do
+                g.drawLine(x,area.top,math.min(x+3,area.right),math.min(area.top+3,area.bottom))
+            end
+        end
+    end
     if room then
         for _,x in ipairs(room.strips) do
             g.fillRect(x-13,178,27,3)

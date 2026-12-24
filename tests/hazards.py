@@ -466,6 +466,23 @@ if reload then
     assert(rider.x==gate-7)
     testRoom.pushers=nil
     actions["Restart sector"]()
+    local walker=actor()
+    local left=walker.x+10
+    testRoom.hazards={{left=left,right=left+12,top=walker.y-4,bottom=walker.y,damage=8}}
+    frames(1,{})
+    assert(walker.hp==100)
+    frames(1,{r=true})
+    assert(walker.hp==94)
+    frames(31,{})
+    assert(walker.hp==94)
+    frames(1,{})
+    assert(walker.hp==88)
+    frames(8,{r=true})
+    frames(40,{})
+    assert(walker.hp==88 and walker.x-6>left+12)
+    testRoom.hazards=nil
+    actions["Restart sector"]()
+    print("Hazard entry, immunity interval, repeat damage and escape passed")
     print("Horizontal pushers stop at the closed gate and release outside the zone")
     print("Spring launch, ceiling clearance, repeated landing and ordinary floor passed")
     print("Ladder grab, hold, top rung, descent and jump passed")
