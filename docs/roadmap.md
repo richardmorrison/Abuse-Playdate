@@ -53,7 +53,20 @@ as complete only after the last check.
 existing slices. Then expand Level 01 first and verify its original route
 before expanding the other maps.
 
-### Gameplay status at v0.43
+### Level 01 Lab v0.44
+
+The separate inspection app loads the entire foreground in 20 sections.
+At most four section images are referenced by the camera at once.
+The 16 guns, five falling boulders and their triggers have scripted
+tests. Their collision currently uses static tiles and a point anchor.
+Verify scrolling, shot visibility and trigger order on hardware.
+
+Next, connect the player to the original start and verify the route to
+the first restart. Add hidden walls, moving platforms, teleporters and
+linked encounters along the route. Test boulder push, damage, destruction,
+shot cover, checkpoint recovery and the exit before counting Level 01 complete.
+
+### Campaign gameplay status at v0.43
 
 The original Level 01 object table contains eleven 20-round AUTO packs,
 one five-round AUTO pack, eight two-grenade packs, three ten-grenade packs,
@@ -100,7 +113,7 @@ the temporary platform collision and verify descent and backtracking.
 | Damage and death | 100 HP, Medium healing and damage, two flinches, angled ant shots, directional flyer rocket impulses, pose-specific ant dive damage, normal death frames, immediate retry | Check close pounces and jump clearance on device. Floor strips are prototype placements with provisional damage. Verify source hazards, other difficulty settings and death variants. Test survivability with the retained 32-frame protection window. Compare rocket displacement on the 30 Hz port with the original 15 Hz motion. Check recovery and ledge collisions on hardware. |
 | Weapons and supplies | Four AUTO hits per ground ant, loaded and empty timing, linked supply drop, barrel collision, grenades, player rockets and firebombs | Verify projectile behaviour on device. Check the original ammo economy. Keep RAIL and SCATTER labelled as adaptations. |
 | Enemy movement and attacks | Clear-lane approach leaps, pounces, dodges, ledge pursuit, roof movement, linked flyers, paired and single rockets, blast falloff | Check enemy types and damage values against Level 01 encounters. |
-| Objects and hazards | Linked entrance fields, drop sensor, grounded power switch, lift, gates and spike reactions | Check spray gun timing and boulder triggers. Integrate the five tested switch doors with the upper rooms and verify closing-door pushback. Verify reset and backtracking. |
+| Objects and hazards | Linked entrance fields, drop sensor, grounded power switch, lift, gates and spike reactions | Integrate tested gun and boulder triggers with player damage. Integrate the five tested switch doors with the upper rooms and verify closing-door pushback. Verify reset and backtracking. |
 
 On hardware, try a hit next to a closed gate, a retry during the death
 animation and a walk from the lower lift landing to POWER. Confirm the four

@@ -89,6 +89,32 @@ Vertical bars mark active gates and short raised blocks mark spikes.
 The objective line shows remaining threats, power status or boss health.
 At the title screen the same panel shows sector selection help.
 
+## Level 01 Lab
+
+Build the separate inspection app from the repository root using the same
+Python environment as the campaign tests and the Playdate SDK on PATH.
+
+```sh
+python3 tests/hazards.py
+python3 tools/level01.py
+```
+
+Open `Level01.pdx` in the simulator or sideload its zipped folder. The lab
+runs at 15 Hz and starts at the spray battery. D-pad moves the sensor
+target freely through walls. A cycles through ten stops. B operates switches.
+The menu offers Previous room and Reset triggers. R1–R3 mark the original
+restart objects. They do not save progress in this build.
+
+- At Gun switch, press B and move right to see the five downward guns.
+- At Boulders, move right along the row. The rocks should drop in turn.
+- At Paired switches, press B on one side, release, then press B on the other.
+- At Timed doors, move right to follow the opening sequence.
+- At Hatch switch, press B then tap A to watch the shaft after the delays.
+
+The cursor takes no damage. Projectile and rock collision uses a solid tile
+grid. The lab omits sound, moving terrain, enemies and checkpoint respawns.
+The campaign remains at v0.43.
+
 ## Sector guide
 
 1. **Service lift.** Three fields activate behind you as you leave the

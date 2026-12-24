@@ -17,6 +17,22 @@ the separate 27 Frabs maps are outside this build.
 | 04–23 · Intake to Antechamber | Fight through 20 new rooms, disable gates and jump over live spikes. |
 | 24 · The Vault | Dodge the Warden’s shots and attack when its shield drops. |
 
+## Level 01 Lab v0.44
+
+This separate Playdate build lets you explore all 100 × 120 original
+foreground tiles with a free cursor. Press **A** to cycle between ten
+locations, **B** to operate a nearby switch, and use the D-pad to move.
+At Boulders, move right to trigger the row. Use the system menu to reset
+triggers. The lab has its own bundle ID and never reads campaign saves.
+
+The [builder](tools/level01.py) imports the original positions, triggers
+and artwork for 16 spray guns and five boulders. It marks three restart
+positions and includes the switch doors and trapdoors. [Build and test
+the lab](docs/guide.md#level-01-lab) separately from the v0.43 campaign.
+
+This is a map and hazard preview. Player physics, combat, moving platforms,
+hidden walls, background layers and the playable exit still need integration.
+
 ## Level 01 switch doors in v0.43
 
 The Service Lift POWER panel uses four original switch frames. Press Down
