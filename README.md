@@ -1,8 +1,8 @@
 # Abuse for Playdate
 
-**Free demo · v0.78 · Level 01 and bonus test rooms**
+**Free demo · v0.79 · Level 01 and bonus test rooms**
 
-Level 01 draws its parallax scenery from the supplied Abuse texture export (`art/back/city.png` and `backgrnd.png`). The lift wall uses tile 28 from `art/fore/techno.png`, cropped at (93, 48) at its original 30 × 15 size. The build converts these images to one bit for Playdate.
+Level 01 uses reusable one-bit steel bays, shaft uprights and recessed corridor panels. The original tile map places the materials and the city layer supplies distant parallax. See the [approved Playdate background style](docs/background-art.md).
 
 The Crack dot Com logo opens the demo, followed by the scrolling story and credits. Press A or B to skip to the title, or Up at the title to replay the opening.
 

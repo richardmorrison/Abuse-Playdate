@@ -11,7 +11,7 @@ from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
 
 
-VERSION="0.78"
+VERSION="0.79"
 
 
 def shade_scenery(gray, gain):
@@ -108,11 +108,15 @@ def build(out):
             assert row<lines and col<columns
             number=struct.unpack_from('<H',bg,8+2*(row*columns+col))[0]
             back.paste(background[number],(60*col,30*row))
-    shade_scenery(back, 1.65).save(out/'backdrop.png')
-    # Tile 28 is opaque foreground masonry in the upper lift, even though
-    # it looks like a rear wall. Use the native 30 x 15 atlas crop.
-    wall = Image.open(ROOT/'art/level01-wall-28.png').convert('L')
-    assert wall.size == (30,15)
+    shade_scenery(back, 1.12).save(out/'backdrop.png')
+    # Material patches use the original tile masks. Their larger repeating
+    # artwork is registered to world cells before the room images are cut.
+    bay = Image.open(ROOT/'art/level01/service-bay.png').convert('1')
+    insets = Image.open(ROOT/'art/level01/corridor-insets.png').convert('1')
+    rail = Image.open(ROOT/'art/level01/upright.png').convert('1')
+    assert all(im.width % 30 == 0 and im.height % 15 == 0 for im in (bay, insets))
+    assert rail.size == (18,15)
+    painted_cells = []
     shapes, cells = {}, []
     rows = []
     for y in range(height):
@@ -132,7 +136,9 @@ def build(out):
             ids.append(list(shapes).index(outline)+1)
             mask = Image.frombytes("L",(30,15),tile[4:454]).point(lambda v:255 if v else 0)
             opacity.paste(mask,(30*x,15*y))
-            scene.paste(wall if tile_id == 28 else gray(tile),(30*x,15*y),mask)
+            scene.paste(gray(tile),(30*x,15*y),mask)
+            if tile_id in (10,11,28,230,231,232,233,234,235,236):
+                painted_cells.append((tile_id, x, y))
             row += '#' if tile[457] else '.'
         rows.append(row)
         cells.append(ids)
@@ -144,7 +150,18 @@ def build(out):
                 overview.paste(255,(x*180//width,y,(x+1)*180//width,y+1))
     overview.save(out/'overview.png')
     # Keep the texture of the original masonry and highlight collision edges.
-    scene = shade_scenery(scene, 2.4)
+    scene = shade_scenery(scene, 1.65)
+    for tile_id,x,y in painted_cells:
+        pos = (30*x,15*y)
+        if tile_id in (10,11):
+            panel = Image.new('1',(30,15))
+            panel.paste(rail,(3 if tile_id==10 else 9,0))
+        else:
+            sheet = bay if tile_id==28 else insets
+            u = ((x-5)*30) % sheet.width
+            v = ((y-36)*15) % sheet.height
+            panel = sheet.crop((u,v,u+30,v+15))
+        scene.paste(panel,pos)
     for y,row in enumerate(rows):
         for x,cell in enumerate(row):
             if cell=='#' and y and rows[y-1][x]=='.' and list(shapes.values())[cells[y][x]-1][2]==(1<<30)-1:
