@@ -11,7 +11,7 @@ from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
 
 
-VERSION="0.76"
+VERSION="0.77"
 
 
 def shade_scenery(gray, gain):
@@ -106,7 +106,7 @@ def build(out):
             back.paste(background[number],(60*col,30*row))
     shade_scenery(back, 1.65).save(out/'backdrop.png')
     # Tile 28 fills the shaft walls. Sample an original eight-by-eight-tile
-    # service panel in world coordinates so its pipe runs span cell boundaries.
+    # service panel in world coordinates so its staggered plates span cell boundaries.
     wall = Image.open(ROOT/'art/level01-service-wall.png')
     assert wall.mode == '1' and wall.size == (240,120)
     service_cells = []
