@@ -11,7 +11,7 @@ from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
 
 
-VERSION="0.77"
+VERSION="0.78"
 
 
 def shade_scenery(gray, gain):
@@ -96,20 +96,23 @@ def build(out):
     back=Image.new('L',(bw,bh))
     bg=entries['bgmap']
     columns,lines=struct.unpack_from('<II',bg)
-    background={int(n.split()[0]):gray(b) for path in sorted((DATA/'art/back').glob('*.spe'))
-                for n,t,b in spe(path.relative_to(DATA).with_suffix('').as_posix())
-                if t==6 and n.split()[0].isdigit()}
+    # The supplied atlas manifest places city IDs 40–70 in five columns
+    # with a one-pixel gutter. Tile zero is its own 60 x 30 image.
+    city = Image.open(ROOT/'art/city.png').convert('L')
+    background = {0: Image.open(ROOT/'art/backgrnd.png').convert('L')}
+    for index in range(31):
+        x, y = (index % 5)*61, (index // 5)*31
+        background[40+index] = city.crop((x,y,x+60,y+30))
     for row in range((bh+29)//30):
         for col in range((bw+59)//60):
             assert row<lines and col<columns
             number=struct.unpack_from('<H',bg,8+2*(row*columns+col))[0]
             back.paste(background[number],(60*col,30*row))
     shade_scenery(back, 1.65).save(out/'backdrop.png')
-    # Tile 28 fills the shaft walls. Sample an original eight-by-eight-tile
-    # service panel in world coordinates so its staggered plates span cell boundaries.
-    wall = Image.open(ROOT/'art/level01-service-wall.png')
-    assert wall.mode == '1' and wall.size == (240,120)
-    service_cells = []
+    # Tile 28 is opaque foreground masonry in the upper lift, even though
+    # it looks like a rear wall. Use the native 30 x 15 atlas crop.
+    wall = Image.open(ROOT/'art/level01-wall-28.png').convert('L')
+    assert wall.size == (30,15)
     shapes, cells = {}, []
     rows = []
     for y in range(height):
@@ -118,8 +121,6 @@ def build(out):
         for x,num in enumerate(struct.unpack_from('<100H',raw,8+y*200)):
             tile_id = num & 16383
             tile = tiles[tile_id]
-            if tile_id == 28:
-                service_cells.append((30*x,15*y))
             count = tile[457]
             outline = tile[458:458+2*count]
             if outline not in shapes:
@@ -131,7 +132,7 @@ def build(out):
             ids.append(list(shapes).index(outline)+1)
             mask = Image.frombytes("L",(30,15),tile[4:454]).point(lambda v:255 if v else 0)
             opacity.paste(mask,(30*x,15*y))
-            scene.paste(gray(tile),(30*x,15*y),mask)
+            scene.paste(wall if tile_id == 28 else gray(tile),(30*x,15*y),mask)
             row += '#' if tile[457] else '.'
         rows.append(row)
         cells.append(ids)
@@ -144,9 +145,6 @@ def build(out):
     overview.save(out/'overview.png')
     # Keep the texture of the original masonry and highlight collision edges.
     scene = shade_scenery(scene, 2.4)
-    for x,y in service_cells:
-        u,v = x % wall.width, y % wall.height
-        scene.paste(wall.crop((u,v,u+30,v+15)), (x,y))
     for y,row in enumerate(rows):
         for x,cell in enumerate(row):
             if cell=='#' and y and rows[y-1][x]=='.' and list(shapes.values())[cells[y][x]-1][2]==(1<<30)-1:

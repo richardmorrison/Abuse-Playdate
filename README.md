@@ -1,8 +1,8 @@
 # Abuse for Playdate
 
-**Free demo · v0.77 · Level 01 and bonus test rooms**
+**Free demo · v0.78 · Level 01 and bonus test rooms**
 
-Level 01 features an original one-bit service wall of small stamped metal plates with recessed catches and chipped bevels. The artwork spans eight tiles in each direction and appears around the first lift and wherever the same wall material recurs.
+Level 01 draws its parallax scenery from the supplied Abuse texture export (`art/back/city.png` and `backgrnd.png`). The lift wall uses tile 28 from `art/fore/techno.png`, cropped at (93, 48) at its original 30 × 15 size. The build converts these images to one bit for Playdate.
 
 The Crack dot Com logo opens the demo, followed by the scrolling story and credits. Press A or B to skip to the title, or Up at the title to replay the opening.
 
