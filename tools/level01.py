@@ -11,7 +11,30 @@ from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
 
 
-VERSION="0.73"
+VERSION="0.74"
+
+# Original foreground tile IDs visible around the first gate. Reuse their
+# treatment wherever the same masonry, pipes and trim appear in Level 01.
+GATE_TILES = {26, 28, 43, 44, 47, 57, 59, 60, 63, 64, 67, 68, 75, 105,
+              107, 110, 135, 137, 139, 212, 216, 223, 234, 235, 359, 373, 379}
+
+
+def ink_tile(image, *, distant):
+    """Ink the lit edges and break up broad highlights with a fixed pixel pattern."""
+    smooth = image.filter(ImageFilter.MedianFilter(3))
+    result = Image.new('1', image.size)
+    for y in range(image.height):
+        for x in range(image.width):
+            value = smooth.getpixel((x, y))
+            above = smooth.getpixel((x, max(0, y-1)))
+            left = smooth.getpixel((max(0, x-1), y))
+            relief = value - min(above, left)
+            if distant:
+                lit = (relief >= 14 and value >= 39) or (value >= 65 and (x+y)%4 == 0 and y%2 == 0)
+            else:
+                lit = (relief >= 9 and value >= 27) or (value >= 48 and (x+2*y)%4 == 0) or value >= 108
+            result.putpixel((x, y), 255 if lit else 0)
+    return result
 
 
 def hazards(entries):
@@ -81,19 +104,36 @@ def build(out):
     background={int(n.split()[0]):gray(b) for path in sorted((DATA/'art/back').glob('*.spe'))
                 for n,t,b in spe(path.relative_to(DATA).with_suffix('').as_posix())
                 if t==6 and n.split()[0].isdigit()}
+    ink_back = {}
     for row in range((bh+29)//30):
         for col in range((bw+59)//60):
             assert row<lines and col<columns
             number=struct.unpack_from('<H',bg,8+2*(row*columns+col))[0]
-            back.paste(background[number],(60*col,30*row))
+            if number not in ink_back:
+                ink_back[number] = ink_tile(background[number], distant=True)
+            back.paste(ink_back[number],(60*col,30*row))
     back.convert('1').save(out/'backdrop.png')
     shapes, cells = {}, []
+    # Tile 28 is a very dark recessed plate. Its narrow bevel disappears at
+    # the machinery threshold, so trace the lip and inset at native size.
+    plate = Image.new('1', (30, 15))
+    pen = ImageDraw.Draw(plate)
+    pen.line([(8, 2), (8, 8), (7, 9)], fill=1)
+    pen.line([(16, 2), (24, 2)], fill=1)
+    pen.line([(20, 13), (21, 12), (25, 12)], fill=1)
+    ink_fore = {28: plate}
+    ink_cells = []
     rows = []
     for y in range(height):
         row = ''
         ids = []
         for x,num in enumerate(struct.unpack_from('<100H',raw,8+y*200)):
             tile = tiles[num & 16383]
+            tile_id = num & 16383
+            if tile_id in GATE_TILES:
+                if tile_id not in ink_fore:
+                    ink_fore[tile_id] = ink_tile(gray(tile), distant=False)
+                ink_cells.append((tile_id, x, y))
             count = tile[457]
             outline = tile[458:458+2*count]
             if outline not in shapes:
@@ -118,6 +158,8 @@ def build(out):
     overview.save(out/'overview.png')
     # Keep the texture of the original masonry and highlight collision edges.
     scene = scene.point(lambda v:min(255,v*1.55)).convert('1')
+    for tile_id,x,y in ink_cells:
+        scene.paste(ink_fore[tile_id], (30*x,15*y))
     for y,row in enumerate(rows):
         for x,cell in enumerate(row):
             if cell=='#' and y and rows[y-1][x]=='.' and list(shapes.values())[cells[y][x]-1][2]==(1<<30)-1:
