@@ -1,5 +1,6 @@
-name=Abuse Sector 01
-author=Local prototype
+name=Abuse
+author=Richard Morrison
 bundleID=local.abuse.sector01
-version=0.4
-buildNumber=4
+version=0.43
+buildNumber=43
+imagePath=launcher

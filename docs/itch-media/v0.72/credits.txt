@@ -1,0 +1,17 @@
+Abuse for Playdate — free demo
+
+Original game: Abuse by Crack dot Com.
+Original game data credits also include Justin Cassidy and other contributors.
+Playdate adaptation maintained by Richard Morrison.
+Source reference: the Abuse 1996 SDL2 port credited to Antonio Radojkovic, building on earlier work by Daniel Potter and the Abuse port contributors. The complete upstream contributor list and notices accompany the game download.
+
+The Playdate demo uses a built-in synth score and generated weapon effects. Bobby Prince composed the original Abuse music and created its sound effects. Those original recordings and MIDI tracks are excluded from this release.
+
+Playdate project
+https://github.com/richardmorrison/Abuse-Playdate
+Exact upstream revision
+https://github.com/antrad/Abuse_1996/tree/00c5284c233b37574ae4c86a418d3bc297b7ae8a
+Upstream authors
+https://github.com/antrad/Abuse_1996/blob/00c5284c233b37574ae4c86a418d3bc297b7ae8a/AUTHORS
+Upstream notices
+https://github.com/antrad/Abuse_1996/blob/00c5284c233b37574ae4c86a418d3bc297b7ae8a/COPYING
