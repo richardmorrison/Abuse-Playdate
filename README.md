@@ -1,8 +1,8 @@
 # Abuse for Playdate
 
-**Free demo · v0.75 · Level 01 and bonus test rooms**
+**Free demo · v0.76 · Level 01 and bonus test rooms**
 
-Level 01 uses the original panel shading with a fixed one-bit pattern across the scenery. This hardware-test build replaces the experimental gate tile outlines from v0.74.
+Level 01 features an original one-bit service wall with an inspection hatch, pipework and a recessed vent. The artwork spans eight tiles in each direction and appears around the first lift and wherever the same wall material recurs.
 
 The Crack dot Com logo opens the demo, followed by the scrolling story and credits. Press A or B to skip to the title, or Up at the title to replay the opening.
 

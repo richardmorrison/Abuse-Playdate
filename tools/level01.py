@@ -11,7 +11,7 @@ from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
 
 
-VERSION="0.75"
+VERSION="0.76"
 
 
 def shade_scenery(gray, gain):
@@ -105,13 +105,21 @@ def build(out):
             number=struct.unpack_from('<H',bg,8+2*(row*columns+col))[0]
             back.paste(background[number],(60*col,30*row))
     shade_scenery(back, 1.65).save(out/'backdrop.png')
+    # Tile 28 fills the shaft walls. Sample an original eight-by-eight-tile
+    # service panel in world coordinates so its pipe runs span cell boundaries.
+    wall = Image.open(ROOT/'art/level01-service-wall.png')
+    assert wall.mode == '1' and wall.size == (240,120)
+    service_cells = []
     shapes, cells = {}, []
     rows = []
     for y in range(height):
         row = ''
         ids = []
         for x,num in enumerate(struct.unpack_from('<100H',raw,8+y*200)):
-            tile = tiles[num & 16383]
+            tile_id = num & 16383
+            tile = tiles[tile_id]
+            if tile_id == 28:
+                service_cells.append((30*x,15*y))
             count = tile[457]
             outline = tile[458:458+2*count]
             if outline not in shapes:
@@ -136,6 +144,9 @@ def build(out):
     overview.save(out/'overview.png')
     # Keep the texture of the original masonry and highlight collision edges.
     scene = shade_scenery(scene, 2.4)
+    for x,y in service_cells:
+        u,v = x % wall.width, y % wall.height
+        scene.paste(wall.crop((u,v,u+30,v+15)), (x,y))
     for y,row in enumerate(rows):
         for x,cell in enumerate(row):
             if cell=='#' and y and rows[y-1][x]=='.' and list(shapes.values())[cells[y][x]-1][2]==(1<<30)-1:
