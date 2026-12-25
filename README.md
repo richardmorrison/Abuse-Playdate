@@ -1,6 +1,8 @@
 # Abuse for Playdate
 
-**Free demo · v0.72 · Level 01 and bonus test rooms**
+**Free demo · v0.73 · Level 01 and bonus test rooms**
+
+The Crack dot Com logo opens the demo, followed by the scrolling story and credits. Press A or B to skip to the title, or Up at the title to replay the opening.
 
 Play the complete first level with crank aiming, station saves and a synth score. After the Level 01 exit, the current build continues into the Lockdown excerpt and six Playdate test rooms. Press Right at the title to try those rooms directly, or Down for the movement test. The planned itch.io release is free with payments disabled. Player feedback will guide whether development continues beyond the demo.
 

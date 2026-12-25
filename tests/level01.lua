@@ -48,9 +48,59 @@ local function jump(i)
     index=i
     x,y=stops[i][2],stops[i][3]
 end
+local intro
+-- game.cpp uses 32 x 25 ms fades and a 400 ms hold for the developer logo.
+local fadeFrames,holdFrames=24,12
+local logoFrames=2*fadeFrames+holdFrames
+local function showIntro()
+    intro={age=0,back=assert(g.image.new("preview/intro")),story=assert(g.image.new("preview/story")),
+        smoke=assert(g.imagetable.new("preview/smoke")),quiet=pd.getReduceFlashing()}
+    local _,height=intro.story:getSize()
+    intro.height=height
+    intro.logo=assert(g.image.new("preview/studio"))
+    intro.age=-logoFrames
+end
+
+local function introFrame()
+    -- Scroll one physical pixel per frame. The original smoke advances every 120 ms.
+    local y=240-intro.age
+    if y+intro.height+124<=0 or pd.buttonJustPressed(pd.kButtonA) or pd.buttonJustPressed(pd.kButtonB) then
+        intro=nil
+        return
+    end
+    g.setDrawOffset(0,0)
+    if intro.age<0 then
+        g.clear(g.kColorBlack)
+        local elapsed=logoFrames+intro.age
+        local alpha=math.min(1,0.125+0.875*elapsed/fadeFrames,(-intro.age-1)/fadeFrames)
+        if intro.quiet or alpha>=1 then
+            intro.logo:draw(40,79)
+        elseif alpha>0 then
+            intro.logo:drawFaded(40,79,alpha,g.image.kDitherTypeBayer8x8)
+        end
+        intro.age=intro.age+1
+        return
+    end
+    intro.back:draw(0,0)
+    local frame=intro.quiet and 1 or 1+math.floor(intro.age*5/18)%5
+    intro.smoke:getImage(frame):draw(38,17)
+    intro.story:draw(16,y)
+    local creditsY=y+intro.height+28
+    if creditsY<240 then
+        g.setImageDrawMode(g.kDrawModeFillWhite)
+        g.drawText("Original game   Crack dot Com",16,creditsY)
+        g.drawText("Original music and sound   Bobby Prince",16,creditsY+24)
+        g.drawText("SDL2 port   Antonio Radojkovic and team",16,creditsY+48)
+        g.drawText("Playdate adaptation   Richard Morrison",16,creditsY+72)
+        g.setImageDrawMode(g.kDrawModeCopy)
+    end
+    intro.age=intro.age+1
+end
+
 local atTitle=false
 local titleImage=assert(g.image.new("preview/title"))
 local function play(resume)
+    intro=nil
     atTitle=false
     reset()
     clock,pending=0,false
@@ -64,11 +114,13 @@ local function showStart()
     Score.select("intro")
 end
 showStart()
+showIntro()
 local menu=pd.getSystemMenu()
 local function installMenu()
 local mode
 mode=menu:addOptionsMenuItem("Mode",{"Play","Inspect","Start"},"Play",function(value)
     if value=="Inspect" then
+        intro=nil
         atTitle=false
         player=nil
         pending=false
@@ -210,17 +262,19 @@ end
 function pd.update()
     if atTitle then
         Score.update()
+        if intro then introFrame() return end
         g.setDrawOffset(0,0)
         g.clear(g.kColorBlack)
         titleImage:draw(0,0)
         g.setColor(g.kColorBlack)
         g.fillRect(0,168,400,72)
         g.setImageDrawMode(g.kDrawModeFillWhite)
-        g.drawText("Right  Level 02: Lockdown",15,170)
+        g.drawText("Right  Lockdown       Up  Intro",15,170)
         g.drawText("Down  Movement test",15,192)
         g.drawText(player.notice and "A  Resume checkpoint     B  New run" or "A  Start demo",15,214)
         g.setImageDrawMode(g.kDrawModeCopy)
         if pd.buttonJustPressed(pd.kButtonA) then play(true)
+        elseif pd.buttonJustPressed(pd.kButtonUp) then showIntro()
         elseif pd.buttonJustPressed(pd.kButtonRight) then enterLockdown(false)
         elseif pd.buttonJustPressed(pd.kButtonDown) then enterLockdown(true)
         elseif player.notice and pd.buttonJustPressed(pd.kButtonB) then play(false) end
