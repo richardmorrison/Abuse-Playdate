@@ -8,7 +8,7 @@ Crack dot Com created Abuse. The upstream notices also credit Justin Cassidy
 and other data contributors. See the [original authors](original/AUTHORS),
 [licensing notes](COPYING), [GPL](original/COPYING.GPL) and
 [WTFPL](original/COPYING.WTFPL) for the original materials and exceptions.
-The v0.72 Synth sideload contains the Playdate synth score and five generated weapon effects. Its docs folder includes byte-for-byte copies of the upstream AUTHORS and three COPYING files. See the [page credits](docs/itch-media/v0.72/credits.txt).
+The v0.84 Synth sideload contains the Playdate synth score and five generated weapon effects. Its docs folder includes byte-for-byte copies of the upstream AUTHORS and three COPYING files. See the [page credits](docs/itch-media/v0.84/credits.txt).
 
 The upstream notices describe the reference material. A license for the new
 Lua implementation and Python tooling has not yet been selected.

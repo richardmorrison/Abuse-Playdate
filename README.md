@@ -1,6 +1,14 @@
 # Abuse for Playdate
 
-**Free demo · v0.84 · Level 01 and bonus test rooms**
+**Free Playdate demo · v0.84 · Richard Morrison**
+
+Play the first level of Crack dot Com’s *Abuse* with the D-pad to move, the crank to aim, A to fire, and B to jump. Save at stations and use the Playdate menu to open the map. The Level 01 exit leads to Lockdown, a short Level 02 excerpt, followed by six traversal rooms.
+
+**Installing on Playdate.** Use the `Abuse-v0.84-Synth.pdx.zip` release asset with [Panic’s sideloading guide](https://help.play.date/games/sideloading/). The ZIP installs as **Abuse** and uses the same bundle ID as previous demo builds. [Demo on itch.io](https://unfeasible.itch.io/abuse-1996-for-playdate) · [GitHub releases](https://github.com/richardmorrison/Abuse-Playdate/releases) · [Build from source](docs/guide.md#level-01-lab) · [Credits and provenance](CREDITS.md)
+
+![Level 01 gameplay with scrolling foreground and distant scenery](docs/itch-media/v0.84/04-crossfire-parallax.gif)
+
+## About the demo
 
 Level 01 uses reusable one-bit steel bays, shaft uprights and recessed corridor panels. The remaining machinery and distant scenery use dithered shadows and raised metal edges. Local highlights pick out switches, stations, portals and the exit. A thin light edge follows solid floor, slope and wall contours, with a dark border against the steelwork. The original tile map places the materials and the city layer supplies distant parallax. See the [approved Playdate background style](docs/background-art.md).
 
@@ -8,7 +16,7 @@ Lockdown, the six bonus rooms and the movement test share the steel bays and out
 
 The Playdate card credits Richard Morrison for the adaptation. The launcher card, animated icon, wrapping paper, studio plaque and title artwork share the level’s shaded-steel palette. The Crack dot Com logo opens the demo, followed by the scrolling story and credits. Press A or B to skip to the title, or Up at the title to replay the opening.
 
-Play the complete first level with crank aiming, station saves and a synth score. After the Level 01 exit, the current build continues into the Lockdown excerpt and six Playdate test rooms. Press Right at the title to try those rooms directly, or Down for the movement test. The planned itch.io release is free with payments disabled. Player feedback will guide whether development continues beyond the demo.
+Press Right at the title to try those rooms directly, or Down for the movement test. The planned itch.io release is free with payments disabled. Player feedback will guide whether development continues beyond the demo.
 
 [Demo controls and build guide](docs/guide.md) · [itch.io page draft](docs/itch-demo.md) · [screenshots and credits](docs/itch-media/v0.84/gallery.md)
 
