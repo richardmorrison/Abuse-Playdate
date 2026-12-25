@@ -11,25 +11,27 @@ from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
 
 
-VERSION="0.81"
+VERSION="0.82"
 
 
-def shade_scenery(gray, gain):
-    """Screen continuous tones in world coordinates before cutting room images."""
-    tones = gray.filter(ImageFilter.UnsharpMask(radius=1.2, percent=140, threshold=3))
-    tones = tones.point(lambda value: max(0, min(255, (value-18)*gain)))
-    ranks = (0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
-    pattern = Image.new('L', (4, 4))
-    pattern.putdata([8+16*rank for rank in ranks])
-    # Repeat without restarting the pattern at tile or chunk boundaries.
-    while pattern.width < gray.width or pattern.height < gray.height:
-        w, h = pattern.size
-        enlarged = Image.new('L', (min(w*2, gray.width), min(h*2, gray.height)))
-        for y in range(0, enlarged.height, h):
-            for x in range(0, enlarged.width, w):
-                enlarged.paste(pattern, (x, y))
-        pattern = enlarged
-    return ImageChops.subtract(tones, pattern).point(lambda v: 255 if v else 0, '1')
+def shade_scenery(gray, gain, landmarks=()):
+    """Bake the original metalwork into one-bit shadow and reflected light."""
+    # A raised rim picks up light; the plane immediately below stays dark.
+    smooth = gray.filter(ImageFilter.BoxBlur(0.6))
+    relief = ImageChops.subtract(smooth, smooth.filter(ImageFilter.BoxBlur(2)))
+    body = smooth.point(lambda value: max(0, min(255, round((value-20)*gain))))
+    tones = ImageChops.add(body, relief.point(lambda value: min(255, value*6)))
+    if landmarks:
+        # Work in world coordinates at quarter resolution so light passes
+        # smoothly across tiles and across the final 600 x 450 chunk edges.
+        light = Image.new('L', ((gray.width+3)//4,(gray.height+3)//4), 145)
+        pen = ImageDraw.Draw(light)
+        for x,y in landmarks:
+            cx,cy = x//4,(y-32)//4
+            pen.ellipse((cx-25,cy-9,cx+25,cy+9), fill=255)
+        light = light.filter(ImageFilter.GaussianBlur(5))
+        tones = ImageChops.multiply(tones,light.resize(gray.size,Image.Resampling.BILINEAR))
+    return tones.convert('1', dither=Image.Dither.FLOYDSTEINBERG)
 
 
 def ink_material(name):
@@ -180,7 +182,10 @@ def build(out):
                 overview.paste(255,(x*180//width,y,(x+1)*180//width,y+1))
     overview.save(out/'overview.png')
     # Keep the texture of the original masonry and highlight collision edges.
-    scene = shade_scenery(scene, 1.65)
+    objects = object_table(entries)
+    landmarks = [(obj['x'],obj['y']) for obj in objects.values()
+                 if obj['type'] in ('SWITCH','RESTART_POSITION','NEXT_LEVEL','TELE_BEAM')]
+    scene = shade_scenery(scene, 2.0, landmarks)
     for tile_id,x,y in painted_cells:
         pos = (30*x,15*y)
         if tile_id in (10,11):
@@ -211,7 +216,6 @@ def build(out):
                 f.write(' {id='+str(i)+','+','.join(f'{k}={v}' for k,v in node.items())+'},\n')
             f.write('}\n')
         f.write('terrain={\n'+''.join(f'"{row}",\n' for row in rows)+'}\n')
-        objects = object_table(entries)
         for name,table in [('collisionCells',cells),('collisionShapes',shapes.values())]:
             f.write(name+'={\n')
             for row in table:

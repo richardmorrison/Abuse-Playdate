@@ -1,8 +1,8 @@
 # Abuse for Playdate
 
-**Free demo · v0.81 · Level 01 and bonus test rooms**
+**Free demo · v0.82 · Level 01 and bonus test rooms**
 
-Level 01 uses reusable one-bit steel bays, shaft uprights and recessed corridor panels. A thin light edge follows solid floor, slope and wall contours, with a dark border against the steelwork. The original tile map places the materials and the city layer supplies distant parallax. See the [approved Playdate background style](docs/background-art.md).
+Level 01 uses reusable one-bit steel bays, shaft uprights and recessed corridor panels. The remaining machinery and distant scenery use dithered shadows and raised metal edges. Local highlights pick out switches, stations, portals and the exit. A thin light edge follows solid floor, slope and wall contours, with a dark border against the steelwork. The original tile map places the materials and the city layer supplies distant parallax. See the [approved Playdate background style](docs/background-art.md).
 
 The Crack dot Com logo opens the demo, followed by the scrolling story and credits. Press A or B to skip to the title, or Up at the title to replay the opening.
 
