@@ -8,6 +8,8 @@ essential to play, correctness or hardware performance.
 
 Freeze content at the full first level and existing bonus rooms. Check the release candidate on hardware from a fresh start through the final exit, gather first-time player feedback, capture screenshots and review the packaged credits and notices. Publish the approved ZIP for free with payments disabled. Revisit the full campaign after players have had a chance to try the demo.
 
+The v0.84 candidate extends the Level 01 steel art to Lockdown, six bonus rooms and the movement test. Scripted checks cover the Level 01 exit, the bonus route, the return to title and checkpoint resume. The [release media](itch-media/v0.84/gallery.md) includes new simulator stills and GIFs. The candidate still needs an end-to-end hardware check and final itch.io draft review.
+
 ## Remaining work estimate · baseline v0.28
 
 The 24-sector prototype can be played through. **1 of 22 original layouts**

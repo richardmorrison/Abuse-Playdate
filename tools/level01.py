@@ -11,7 +11,7 @@ from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
 
 
-VERSION="0.83"
+VERSION="0.84"
 
 
 def shade_scenery(gray, gain, landmarks=()):
@@ -39,6 +39,23 @@ def ink_material(name):
     gray = Image.open(ROOT/'art/level01'/name).convert('L')
     tones = gray.point(lambda value: round(255*(value/255)**0.62))
     return tones.convert('1', dither=Image.Dither.FLOYDSTEINBERG)
+
+
+def build_preview_steel(dest):
+    """One repeatable bay shared by the Level 02 excerpt and traversal rooms."""
+    bay = Image.open(ROOT/'art/level01/service-bay.png').convert('L')
+    bay = ImageChops.offset(bay,-143,-526)
+    wall = Image.new('L',(420,240))
+    wall.paste(bay.crop((0,20,420,89)),(0,20))
+    # Restrict reflected light to the top of the playable lane. Keep its
+    # lower half dark for the player, enemies and movement markers.
+    insets = Image.open(ROOT/'art/level01/corridor-insets.png').convert('L')
+    insets = ImageChops.offset(insets,-330,-615)
+    wall.paste(insets.point(lambda v:v*0.75),(14,94))
+    wall.paste(bay.crop((0,92,150,136)).point(lambda v:v*0.58),(260,94))
+    wall.paste(bay.crop((0,45,420,100)),(0,185))
+    tones = wall.point(lambda v:round(255*(v/255)**0.62))
+    tones.convert('1',dither=Image.Dither.FLOYDSTEINBERG).save(dest/'short-steel.png')
 
 
 def mark_terrain_edges(scene, opacity, solid):
@@ -366,6 +383,7 @@ def build(out):
     (out/"preview.lua").write_text(template.replace("-- CAMPAIGN_MODULES","\n".join(modules)))
     asset_dir=out/"preview"
     asset_dir.mkdir()
+    build_preview_steel(asset_dir)
     for asset in source.glob("*.png"):
         copyfile(asset,asset_dir/asset.name)
     copyfile(ROOT/"tests/encounters.lua",out/"encounters.lua")
@@ -395,7 +413,7 @@ def verify_sideload(archive):
             if packed.read(prefix+"docs/"+name)!=source.read_bytes():
                 raise ValueError(f"Incorrect packaged document: {name}")
         info=dict(line.split("=",1) for line in packed.read(prefix+"pdxinfo").decode().splitlines() if line)
-        expected={"name":"Abuse","bundleID":"local.abuse.sector01","imagePath":"launcher","version":VERSION}
+        expected={"name":"Abuse","author":"Richard Morrison","bundleID":"local.abuse.sector01","imagePath":"launcher","version":VERSION}
         for key,value in expected.items():
             if info.get(key)!=value:
                 raise ValueError(f"Unexpected {key} in packaged pdxinfo")

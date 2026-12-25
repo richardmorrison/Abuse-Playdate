@@ -22,7 +22,7 @@ The demo is free. If you’d like to play the rest of the campaign on Playdate, 
 
 ## Getting started
 
-Download the Playdate ZIP and upload it through your Playdate account. Follow Panic’s [sideloading guide](https://help.play.date/games/sideloading/) to install it on your device.
+Download `Abuse-v0.84-Synth.pdx.zip` and upload it through your Playdate account. Follow Panic’s [sideloading guide](https://help.play.date/games/sideloading/) to install it on your device.
 
 | Control | Action |
 | --- | --- |
@@ -55,5 +55,5 @@ Did you reach the exit? Tell us which room you remember and how you held the cra
 - Release scope is the complete first level and the existing bonus rooms. Check the ending and controls against the final hardware build.
 - Set Pricing to **No payments**. This disables purchases and tips. See the [itch.io pricing guide](https://itch.io/docs/creators/pricing).
 - Select downloadable game and the Playdate, action, and shooter tags. Upload the tested versioned Synth ZIP.
-- Use the launcher card as the cover. Capture a Level 01 encounter, a save station and the pause map from the release candidate. Caption any bonus-room screenshot accordingly.
+- Use the [v0.84 cover, screenshots and captions](itch-media/v0.84/gallery.md).
 - Review the release ZIP against the project credits and upstream notices, including the audio exceptions. Confirm the source links are publicly accessible before publishing. The new implementation’s license is still open in CREDITS.md.

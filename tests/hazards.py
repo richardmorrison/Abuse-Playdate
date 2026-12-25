@@ -94,7 +94,7 @@ local function noop() end
 keys={}
 local sizes={ant=5,grenades=8,platform=2,misc=5,guns=96,missiles=32,actors=87,sect=24,door=5,teleport=21,effects=23,bold=5,gun2=27,switches=4,doors=6,trapdoors=14}
 local fades=0
-local img={draw=noop,drawFaded=function(self,x,y,alpha) assert(alpha>0 and alpha<1) fades=fades+1 end}
+local img={getSize=function() return 400,240 end,draw=noop,drawFaded=function(self,x,y,alpha) assert(alpha>0 and alpha<1) fades=fades+1 end}
 local function atlas(name)
  name=name:gsub("^preview/","")
  return {getImage=function(self,id) assert(id>=1 and id<=(sizes[name] or 100)) return img end}
@@ -123,7 +123,9 @@ Score.select=function(key) selectedMusic=key selectCue(key) end
 checkpoints={}
 lua.globals().record_checkpoint=lambda data: checkpoints.update({data.id:json.dumps(dict(data.items()))})
 lua.execute(runtime_source+"""
+local function test_demo()
 assert(atTitle and selectedMusic=="intro")
+keys={b=true} pd.update() keys={}
 local titleUpdate=pd.update
 local previousSave=saved
 keys={r=true} pd.update()
@@ -781,6 +783,8 @@ for j=0,3 do
     end
 end
 print("Ten inspection stops, all map chunks and camera limits passed")
+end
+test_demo()
 """)
 
 assert set(checkpoints)=={1,2,3}
@@ -791,6 +795,7 @@ for station,encoded in sorted(checkpoints.items()):
     fresh.globals().saved=fresh.table_from(json.loads(encoded))
     fresh.execute(runtime_source+"""
 assert(atTitle)
+keys={b=true} pd.update() keys={}
 keys={a=true} pd.update() keys={}
 assert(player.notice=="Station "..saved.id.." restored")
 assert(player.x==saved.x and player.y==saved.y and player.ammo==saved.ammo)

@@ -1,14 +1,16 @@
 # Abuse for Playdate
 
-**Free demo · v0.83 · Level 01 and bonus test rooms**
+**Free demo · v0.84 · Level 01 and bonus test rooms**
 
 Level 01 uses reusable one-bit steel bays, shaft uprights and recessed corridor panels. The remaining machinery and distant scenery use dithered shadows and raised metal edges. Local highlights pick out switches, stations, portals and the exit. A thin light edge follows solid floor, slope and wall contours, with a dark border against the steelwork. The original tile map places the materials and the city layer supplies distant parallax. See the [approved Playdate background style](docs/background-art.md).
 
-The launcher card, animated icon, wrapping paper, studio plaque and title artwork share the level’s shaded-steel palette. The Crack dot Com logo opens the demo, followed by the scrolling story and credits. Press A or B to skip to the title, or Up at the title to replay the opening.
+Lockdown, the six bonus rooms and the movement test share the steel bays and outlined floors and platforms. Ladder rungs, spring teeth, conveyor arrows and hazard stripes mark the traversal mechanics.
+
+The Playdate card credits Richard Morrison for the adaptation. The launcher card, animated icon, wrapping paper, studio plaque and title artwork share the level’s shaded-steel palette. The Crack dot Com logo opens the demo, followed by the scrolling story and credits. Press A or B to skip to the title, or Up at the title to replay the opening.
 
 Play the complete first level with crank aiming, station saves and a synth score. After the Level 01 exit, the current build continues into the Lockdown excerpt and six Playdate test rooms. Press Right at the title to try those rooms directly, or Down for the movement test. The planned itch.io release is free with payments disabled. Player feedback will guide whether development continues beyond the demo.
 
-[Demo controls and build guide](docs/guide.md) · [itch.io page draft](docs/itch-demo.md) · [screenshots and credits](docs/itch-media/v0.72/gallery.md)
+[Demo controls and build guide](docs/guide.md) · [itch.io page draft](docs/itch-demo.md) · [screenshots and credits](docs/itch-media/v0.84/gallery.md)
 
 ## Earlier campaign prototype
 
@@ -39,7 +41,7 @@ Left to walk against the belt. Walk into the stripe to test damage or jump acros
 Beyond the stripe, run right across the second spring to reach the upper walkway. Jump between its two platforms or drop to the lower passage. A ladder at the far edge of the second platform leads back down. Stop at the rails and press Down. Both paths meet at the exit. The route test also walks off the first platform and reaches the exit underneath the second platform. The pause map shows the platforms, ladders, springs, belt direction and striped damage zone.
 The exit returns to the title. **Restart sector** resets the test room.
 
-## Level 01 Lab v0.72 · playable from spawn to exit
+## Level 01 Lab · playable from spawn to exit
 
 The [Level 01 build](docs/guide.md#level-01-lab) starts at the original
 spawn on the complete 3,000 × 1,800 foreground. Shoot through the right
@@ -47,7 +49,7 @@ wall for grenades, then head left to Station 1. **Down** saves at a console,
 operates switches, rides lifts and activates the exit. The Lab uses its
 own save. Station saves remember the height of triggered supply drops. Pressing Down writes the checkpoint immediately. Station saves verify every stored field before confirming success. Sideloading this test build updates **Abuse** and replaces the
 24-sector campaign executable. Campaign progress uses a separate save key.
-The original launcher card, icons, animations and wrapping paper are back.
+The sideload includes the shaded-steel launcher card, icons, animations and wrapping paper.
 Electric pads fade the player during transfer. Destroyed boulders release
 five fragments that explode on landing.
 
@@ -65,7 +67,7 @@ Level 01 inherits the campaign crank grip until you choose a Level 01 grip.
 The Lab now scrolls the original background at one eighth of the camera
 speed and plays the campaign synth score. Open the system menu for the map
 and **Aim right** grip setting. The [build guide](docs/guide.md#level-01-lab)
-explains how to install `Abuse-v0.72-Synth.pdx.zip`.
+explains how to install `Abuse-v0.84-Synth.pdx.zip`.
 
 Ants deal melee damage during dives. Solid cover blocks boulder contact damage. Boulder and fragment hits can push the player sideways until blocked.
 

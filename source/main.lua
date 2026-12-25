@@ -361,6 +361,7 @@ local function restartPreview()
     levelPreview.endFrames=0
     weapon=levelPreview.gear.weapon
     reset(levelPreview.gear)
+    if not levelPreview.steel then levelPreview.steel=assert(g.image.new("short-steel")) end
     if levelPreview.testBay then
         room={name="Movement test",width=800,roof="",strips={},
             ladders={{x=64,radius=7,top=134,bottom=180},{x=718,radius=7,top=148,bottom=180}},
@@ -1977,41 +1978,37 @@ function pd.update()
         backdrop:draw(x-math.floor((x*layer.xm+layer.xp)/layer.xd),
                       y-math.floor((y*layer.ym+layer.yp)/layer.yd))
     end
-    if levelPreview and (levelPreview.testBay or levelPreview.stage) then
-        g.clear(g.kColorBlack)
+    if levelPreview then
+        local offset=((levelPreview.stage or 0)*73+(levelPreview.testBay and 210 or 0))%420
+        local left=((camera+offset)//420)*420-offset
+        for x=left,camera+399,420 do levelPreview.steel:draw(x,0) end
+        -- The preview collision lane runs from y=90 to y=179.
+        g.setColor(g.kColorBlack)
+        g.fillRect(0,88,room.width,4)
+        g.fillRect(0,179,room.width,4)
         g.setColor(g.kColorWhite)
-        if levelPreview.stage then
-            -- Keep overhead fittings above the playable silhouette.
-            local left=math.max(0,(camera//80)*80)
-            for x=left,math.min(room.width,camera+400),80 do
-                if levelPreview.stage==1 then
-                    g.drawRect(x,60,80,9)
-                    g.drawRect(x+4,57,5,15)
-                    g.drawRect(x+40,69,8,14)
-                else
-                    g.drawLine(x,54,x+40,77)
-                    g.drawLine(x+40,77,x+80,54)
-                    g.drawLine(x,54,x+80,54)
-                end
-            end
+        g.drawLine(0,89,room.width-1,89)
+        g.drawLine(0,180,room.width-1,180)
+        for _,platform in ipairs(room.platforms or {}) do
+            local w=platform.right-platform.left+1
+            g.setColor(g.kColorBlack)
+            g.fillRect(platform.left-1,platform.y-1,w+2,6)
+            g.setColor(g.kColorWhite)
+            g.drawRect(platform.left,platform.y,w,4)
         end
-        g.drawLine(0,180,room.width,180)
-        for _,platform in ipairs(room.platforms) do
-            g.drawRect(platform.left,platform.y,platform.right-platform.left+1,4)
-        end
-        for _,ladder in ipairs(room.ladders) do
+        for _,ladder in ipairs(room.ladders or {}) do
             for _,side in ipairs({-5,5}) do
                 g.drawLine(ladder.x+side,ladder.top,ladder.x+side,ladder.bottom)
             end
             for y=ladder.top,ladder.bottom,6 do g.drawLine(ladder.x-5,y,ladder.x+5,y) end
         end
-        for _,spring in ipairs(room.springs) do
+        for _,spring in ipairs(room.springs or {}) do
             for x=spring.left,spring.right-6,6 do
                 g.drawLine(x,spring.y,x+3,spring.y-5)
                 g.drawLine(x+3,spring.y-5,x+6,spring.y)
             end
         end
-        for _,belt in ipairs(room.pushers) do
+        for _,belt in ipairs(room.pushers or {}) do
             for x=belt.left,belt.right-4,8 do
                 local tip=belt.speed>0 and x+4 or x
                 local tail=belt.speed>0 and x or x+4
