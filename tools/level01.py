@@ -11,7 +11,7 @@ from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
 
 
-VERSION="0.80"
+VERSION="0.81"
 
 
 def shade_scenery(gray, gain):
@@ -37,6 +37,24 @@ def ink_material(name):
     gray = Image.open(ROOT/'art/level01'/name).convert('L')
     tones = gray.point(lambda value: round(255*(value/255)**0.62))
     return tones.convert('1', dither=Image.Dither.FLOYDSTEINBERG)
+
+
+def mark_terrain_edges(scene, opacity, solid):
+    """Outline only solid pixels next to open space, including sloping surfaces."""
+    width, height = solid.size
+    # The runner treats coordinates beyond the level bounds as solid.
+    padded = Image.new('L', (width+2,height+2), 255)
+    padded.paste(solid,(1,1))
+    interior = solid.copy()
+    for dx,dy in ((0,-1),(-1,0),(1,0),(0,1)):
+        neighbor = padded.crop((1+dx,1+dy,width+1+dx,height+1+dy))
+        interior = ImageChops.darker(interior,neighbor)
+    edge = ImageChops.subtract(solid,interior)
+    # One dark pixel separates the white contact line from textured masonry.
+    surround = edge.filter(ImageFilter.MaxFilter(3))
+    scene.paste(0,mask=surround)
+    scene.paste(255,mask=edge)
+    opacity.paste(255,mask=surround)
 
 
 def hazards(entries):
@@ -124,6 +142,8 @@ def build(out):
     assert all(im.width % 30 == 0 and im.height % 15 == 0 for im in (bay, insets))
     assert rail.width == 18 and rail.height % 15 == 0
     painted_cells = []
+    solid = Image.new('L', scene.size)
+    collision_tiles = {}
     shapes, cells = {}, []
     rows = []
     for y in range(height):
@@ -138,8 +158,11 @@ def build(out):
                 bitmap = Image.new('1',(30,15))
                 if count:
                     ImageDraw.Draw(bitmap).polygon(list(outline), fill=1)
+                collision_tiles[outline] = bitmap.convert('L')
                 shapes[outline] = [sum(bool(bitmap.getpixel((i,j))) << i for i in range(30))
                                    for j in range(15)]
+            if count:
+                solid.paste(collision_tiles[outline], (30*x,15*y))
             ids.append(list(shapes).index(outline)+1)
             mask = Image.frombytes("L",(30,15),tile[4:454]).point(lambda v:255 if v else 0)
             opacity.paste(mask,(30*x,15*y))
@@ -170,11 +193,7 @@ def build(out):
             v = pos[1] % sheet.height
             panel = sheet.crop((u,v,u+30,v+15))
         scene.paste(panel,pos)
-    for y,row in enumerate(rows):
-        for x,cell in enumerate(row):
-            if cell=='#' and y and rows[y-1][x]=='.' and list(shapes.values())[cells[y][x]-1][2]==(1<<30)-1:
-                scene.paste(255,(30*x,15*y,30*x+30,15*y+1))
-                opacity.paste(255,(30*x,15*y,30*x+30,15*y+1))
+    mark_terrain_edges(scene, opacity, solid)
     scene=scene.convert('RGBA')
     scene.putalpha(opacity)
     for y in range(4):
