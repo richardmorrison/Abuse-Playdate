@@ -1,6 +1,6 @@
 # Abuse for Playdate
 
-**Free demo · v0.79 · Level 01 and bonus test rooms**
+**Free demo · v0.80 · Level 01 and bonus test rooms**
 
 Level 01 uses reusable one-bit steel bays, shaft uprights and recessed corridor panels. The original tile map places the materials and the city layer supplies distant parallax. See the [approved Playdate background style](docs/background-art.md).
 

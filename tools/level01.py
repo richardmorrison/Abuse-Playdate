@@ -11,7 +11,7 @@ from contact import contact_data
 from level_objects import object_table, local_values, trap_circuit
 
 
-VERSION="0.79"
+VERSION="0.80"
 
 
 def shade_scenery(gray, gain):
@@ -30,6 +30,13 @@ def shade_scenery(gray, gain):
                 enlarged.paste(pattern, (x, y))
         pattern = enlarged
     return ImageChops.subtract(tones, pattern).point(lambda v: 255 if v else 0, '1')
+
+
+def ink_material(name):
+    """Lift shadow midtones, then diffuse them across the complete material."""
+    gray = Image.open(ROOT/'art/level01'/name).convert('L')
+    tones = gray.point(lambda value: round(255*(value/255)**0.62))
+    return tones.convert('1', dither=Image.Dither.FLOYDSTEINBERG)
 
 
 def hazards(entries):
@@ -111,11 +118,11 @@ def build(out):
     shade_scenery(back, 1.12).save(out/'backdrop.png')
     # Material patches use the original tile masks. Their larger repeating
     # artwork is registered to world cells before the room images are cut.
-    bay = Image.open(ROOT/'art/level01/service-bay.png').convert('1')
-    insets = Image.open(ROOT/'art/level01/corridor-insets.png').convert('1')
-    rail = Image.open(ROOT/'art/level01/upright.png').convert('1')
+    bay = ink_material('service-bay.png')
+    insets = ink_material('corridor-insets.png')
+    rail = ink_material('upright.png')
     assert all(im.width % 30 == 0 and im.height % 15 == 0 for im in (bay, insets))
-    assert rail.size == (18,15)
+    assert rail.width == 18 and rail.height % 15 == 0
     painted_cells = []
     shapes, cells = {}, []
     rows = []
@@ -155,11 +162,12 @@ def build(out):
         pos = (30*x,15*y)
         if tile_id in (10,11):
             panel = Image.new('1',(30,15))
-            panel.paste(rail,(3 if tile_id==10 else 9,0))
+            v = pos[1] % rail.height
+            panel.paste(rail.crop((0,v,rail.width,v+15)),(3 if tile_id==10 else 9,0))
         else:
             sheet = bay if tile_id==28 else insets
-            u = ((x-5)*30) % sheet.width
-            v = ((y-36)*15) % sheet.height
+            u = pos[0] % sheet.width
+            v = pos[1] % sheet.height
             panel = sheet.crop((u,v,u+30,v+15))
         scene.paste(panel,pos)
     for y,row in enumerate(rows):

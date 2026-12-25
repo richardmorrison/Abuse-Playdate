@@ -9,3 +9,5 @@ Use the original map geometry and industrial materials. Group stamped steel plat
 Give lifts, gates and checkpoints the most distinctive detail. Use quieter variations of the same materials along ordinary corridors. Work at 400 × 240 and check silhouettes during horizontal movement and lift travel on the console.
 
 The study includes actors and HUD for composition. The scenery sheets in `art/level01/` contain only environment artwork. The build places these sheets in world coordinates with the original tile masks.
+
+Keep grayscale masters of the stamped bays, corridor insets and full-height upright. The packager lifts their midtones and applies error diffusion to each full sheet before cutting cells. This keeps soft reflected patches and panel seams visible at the native resolution.
