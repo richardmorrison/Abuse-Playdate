@@ -1,5 +1,6 @@
 """Compile the launcher artwork from the same SPEC data as the game."""
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps, ImageFilter
+from steel_art import steel, lit, mount
 
 
 def build_launcher(out, archive, actors):
@@ -19,11 +20,10 @@ def build_launcher(out, archive, actors):
 
     art = image('title_screen_hires')
     logo = image('title_screen').crop((85, 165, 231, 197))
-    logo = logo.point(lambda v: min(255, v*1.3))
-    portrait = art.crop((62, 119, 262, 274)).point(lambda v: min(255, v*1.65))
-    card = Image.new('L', (350, 155))
-    card.paste(portrait, (150, 0))
-    card.paste(logo, (15, 60))
+    logo = lit(logo,1.6)
+    portrait = lit(art.crop((62,119,262,274)),2.05)
+    card = mount(steel((350,155),.85), portrait, (150,0))
+    card = mount(card,logo,(15,60))
     # Dither only once per light level so the shadows stay still.
     normal = card.convert('1')
     bright = card.point(lambda v: min(255, v*1.7)).convert('1')
@@ -45,14 +45,17 @@ def build_launcher(out, archive, actors):
         return actors.crop((x, y, x+64, y+48))
 
     def icon(index):
-        canvas = Image.new('L', (32, 32), 255)
+        canvas = Image.new('L', (32, 32), 0)
         sprite = actor(index)
         sprite = sprite.resize((34, 26), Image.Resampling.LANCZOS)
-        canvas.paste(sprite, (-1, 0), sprite)
+        silhouette = sprite.getchannel('A').point(lambda v:255 if v>110 else 0)
+        outline = silhouette.filter(ImageFilter.MaxFilter(3))
+        canvas.paste(200,(-1,0),outline)
+        canvas.paste(sprite.convert('L'),(-1,0),silhouette)
         pen = ImageDraw.Draw(canvas)
-        pen.line((1,26,30,26), 0, 2)
+        pen.line((1,26,30,26), 255)
         for x in range(2, 32, 5):
-            pen.line((x,30,x+2,28),0,2)
+            pen.line((x,30,x+2,28),180)
         return canvas.point(lambda v: 255 if v>135 else 0)
 
     save('icon', icon(36))
@@ -63,14 +66,9 @@ def build_launcher(out, archive, actors):
         'frames = 1x2, 2x2, 3x2, 4x2, 5x2, 6x2, 7x2, 8x2, 9x2, 10x2\n')
 
     # Follow the SDK template: paper is visible in four panels around the bow.
-    paper = Image.new('1', (400, 240), 1)
+    # White ink stock with recessed steel impressions around the ribbon.
+    paper = ImageOps.invert(steel((400,240),.9)).convert('1')
     pen = ImageDraw.Draw(paper)
-    for y in range(-25, 260, 40):
-        for x in range(-100 + ((y+25)//40%2)*40, 440, 80):
-            for n in range(3):
-                pen.line((x+n*5, y+8, x+7+n*5, y-8), 0, 3)
-            pen.rectangle((x+29, y-1, x+31, y+1), 0)
-            pen.rectangle((x+68, y-1, x+70, y+1), 0)
     ant = actor(36)
     mark = logo.resize((100, 22)).point(lambda v: 0 if v>110 else 255).convert('1')
     for x,y in ((99, 74), (302, 168)):

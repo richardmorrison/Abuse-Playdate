@@ -1,10 +1,10 @@
 # Abuse for Playdate
 
-**Free demo · v0.82 · Level 01 and bonus test rooms**
+**Free demo · v0.83 · Level 01 and bonus test rooms**
 
 Level 01 uses reusable one-bit steel bays, shaft uprights and recessed corridor panels. The remaining machinery and distant scenery use dithered shadows and raised metal edges. Local highlights pick out switches, stations, portals and the exit. A thin light edge follows solid floor, slope and wall contours, with a dark border against the steelwork. The original tile map places the materials and the city layer supplies distant parallax. See the [approved Playdate background style](docs/background-art.md).
 
-The Crack dot Com logo opens the demo, followed by the scrolling story and credits. Press A or B to skip to the title, or Up at the title to replay the opening.
+The launcher card, animated icon, wrapping paper, studio plaque and title artwork share the level’s shaded-steel palette. The Crack dot Com logo opens the demo, followed by the scrolling story and credits. Press A or B to skip to the title, or Up at the title to replay the opening.
 
 Play the complete first level with crank aiming, station saves and a synth score. After the Level 01 exit, the current build continues into the Lockdown excerpt and six Playdate test rooms. Press Right at the title to try those rooms directly, or Down for the movement test. The planned itch.io release is free with payments disabled. Player feedback will guide whether development continues beyond the demo.
 
